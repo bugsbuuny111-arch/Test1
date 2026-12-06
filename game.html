@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07050a">
+<title>Котик у саду</title>
+<style>
+/* VOICE: тепла гра на двох. IDEA: вечірній сад, у якому живе абіссинський котик.
+   PICTURE: 3D-сцена на весь екран, котик у центрі. COLOUR: сутінки #2a1650→#ff9e7a, трава #5f8f4a, рожевий акцент #ff6b9a.
+   TYPE: системний шрифт iPhone, Inter як запасний. LAYOUT: сцена на весь екран, скляний HUD зверху, джойстик ліворуч, кнопки праворуч. */
+:root{color-scheme:dark;--pink:#ff6b9a;--glass:blur(20px) saturate(160%);--line:rgba(255,255,255,.18);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#07050a;color:#fff;font:15px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.g{background:rgba(30,20,30,.5);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 24px rgba(0,0,0,.3)}
+#hud{position:fixed;left:12px;right:12px;top:calc(var(--st) + 10px);display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none}
+#hud .pill{border-radius:20px;padding:7px 12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#name{font-weight:700}
+#fish b{font-variant-numeric:tabular-nums}
+#en{flex:1;min-width:70px}
+#en .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;flex:1}
+#en .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6b9a,#ffb36b);border-radius:4px;transition:width .2s}
+#anim{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 58px);z-index:3;border-radius:16px;padding:4px 12px;font-size:13px;color:rgba(255,255,255,.85);pointer-events:none}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 92px);z-index:3;border-radius:16px;padding:6px 12px;font-size:13px;max-width:86vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#hint.on{opacity:1}
+#joy{position:fixed;left:0;bottom:0;width:50%;height:46%;z-index:2}
+#knob-base{position:absolute;width:120px;height:120px;border-radius:60px;left:calc(28px);bottom:calc(var(--sb) + 28px);display:grid;place-items:center;pointer-events:none}
+#knob{width:54px;height:54px;border-radius:27px;background:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#btns{position:fixed;right:16px;bottom:calc(var(--sb) + 24px);z-index:3;display:grid;grid-template-columns:auto auto;gap:12px;align-items:end}
+.b{border:1px solid var(--line);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;cursor:pointer;padding:0;touch-action:none}
+.b svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bJump{width:86px;height:86px;background:rgba(255,107,154,.85);color:#1a0710;grid-row:span 2;font-size:13px;gap:0}
+#bRun,#bSleep{width:58px;height:58px}
+.b.on{background:rgba(255,255,255,.9);color:#1a0710}
+#top-r{position:fixed;right:12px;top:calc(var(--st) + 10px);z-index:4;display:flex;gap:8px}
+#top-r button{width:40px;height:40px;border-radius:20px;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+#top-r svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#hud{right:112px}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(7,5,10,.55)}
+.ov[hidden]{display:none}
+.panel{width:100%;max-width:400px;border-radius:30px;padding:24px 22px;text-align:center}
+.panel h1{margin:0 0 6px;font-size:30px;letter-spacing:-.4px;line-height:1.1}
+.panel p{margin:6px 0;color:rgba(235,235,245,.8)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:14px 0 18px;font-size:14px;color:rgba(235,235,245,.85)}
+.keys b{color:#fff}
+.go{border:0;min-height:48px;border-radius:24px;padding:0 26px;background:var(--pink);color:#1a0710;font-weight:700;font-size:17px;cursor:pointer;width:100%}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#07050a;color:rgba(235,235,245,.7)}
+.burst{position:fixed;z-index:5;pointer-events:none;font-weight:800;color:#ffd36b;font-size:20px;animation:rise .9s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+</style>
+<canvas id="c" aria-label="Ігровий світ: котик у саду"></canvas>
+<div id="load">Завантажую сад…</div>
+<div id="hud">
+  <div class="pill g"><span id="name">Мурчик</span></div>
+  <div class="pill g" id="fish" aria-label="Зібрано рибок"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:#ffc45c"><ellipse cx="11" cy="12" rx="7" ry="4.2"/><path d="M17 12l5-4v8z"/><circle cx="7.5" cy="11" r="1" fill="#1a0710"/></svg> <b id="fc">0</b>/<b id="ft">8</b></div>
+  <div class="pill g" id="en" aria-label="Енергія"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill:#ffb36b"><path d="M13 3l-2 7h5l-6 11 2-8H7z"/></svg><div class="bar"><i id="eb"></i></div></div>
+</div>
+<div id="top-r"><button class="g" id="bHelp" aria-label="Як грати"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button><a class="g" id="bBack" href="./" aria-label="Назад у застосунок" style="width:40px;height:40px;border-radius:20px;color:#fff;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+<div id="anim" class="g">Спокій</div>
+<div id="hint" class="g"></div>
+<div id="joy" aria-hidden="true"><div id="knob-base" class="g"><div id="knob"></div></div></div>
+<div id="btns">
+  <button class="b g" id="bRun" aria-pressed="false" aria-label="Біг"><svg viewBox="0 0 24 24"><path d="M13 4l-2 6h5l-6 10 2-7H7z"/></svg></button>
+  <button class="b" id="bJump" aria-label="Стрибок"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Стрибок</button>
+  <button class="b g" id="bSleep" aria-pressed="false" aria-label="Сон"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+</div>
+<div class="ov" id="start"><div class="panel g">
+  <h1>Котик у саду</h1>
+  <p>Збери всі рибки. Деякі лежать на ящиках — туди доведеться застрибнути.</p>
+  <div class="keys">
+    <b>Рух</b><span>джойстик ліворуч · WASD / стрілки</span>
+    <b>Біг</b><span>кнопка з блискавкою · Shift (витрачає енергію)</span>
+    <b>Стрибок</b><span>рожева кнопка · Пробіл</span>
+    <b>Сон</b><span>кнопка з місяцем · Z — на лежанці відпочинок утричі швидший</span>
+    <b>Камера</b><span>тягни пальцем по екрану праворуч</span>
+    <b>Клубок</b><span>штовхай його — він котиться</span>
+  </div>
+  <button class="go" id="bGo">Грати</button>
+</div></div>
+<div class="ov" id="win" hidden><div class="panel g">
+  <h1>Усі рибки зібрано!</h1>
+  <p id="wt"></p>
+  <button class="go" id="bAgain" style="margin-top:14px">Ще раз</button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+if (!window.THREE){ $('#load').textContent = 'Не вдалося завантажити 3D-бібліотеку. Перевірте інтернет і оновіть сторінку.'; throw new Error('no three'); }
+const T = THREE;
+let petName = 'Мурчик';
+try { const n = new URLSearchParams(location.search).get('name'); if (n) petName = n.slice(0, 30); } catch(e){}
+$('#name').textContent = petName;
+
+// ───── Рендер і сцена ─────
+const canvas = $('#c');
+const renderer = new T.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene();
+const col = h => new T.Color(h).convertSRGBToLinear();
+scene.fog = new T.Fog(col('#3a2440'), 28, 60);
+// небо: вертикальний градієнт на великій сфері
+{
+  const g = new T.SphereGeometry(120, 32, 16), c = [], top = col('#2a1650'), mid = col('#8a3d6a'), low = col('#ff9e7a');
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){ const y = p.getY(i) / 120; const k = y > 0.15 ? top.clone().lerp(mid, Math.max(0, 1 - (y - 0.15) / 0.6)) : mid.clone().lerp(low, Math.min(1, (0.15 - y) / 0.25)); c.push(k.r, k.g, k.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+  scene.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors:true, side:T.BackSide, fog:false })));
+}
+scene.add(new T.HemisphereLight(col('#ffd9c2'), col('#3b5a2e'), 0.75));
+const sun = new T.DirectionalLight(col('#ffd2a8'), 1.6);
+sun.position.set(-12, 18, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:1, far:60 });
+sun.shadow.bias = -0.0008;
+scene.add(sun, sun.target);
+const camera = new T.PerspectiveCamera(55, 1, 0.1, 300);
+
+const std = (hex, r = 0.8, m = 0) => new T.MeshStandardMaterial({ color:col(hex), roughness:r, metalness:m });
+const shadowAll = o => o.traverse(m => { if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } });
+
+// ───── Котик: відтворено з make_abyssinian_cat.py (Blender Z-вгору → Three Y-вгору) ─────
+const B = (x, y, z) => new T.Vector3(x, z, -y);
+const AX = new T.Vector3(1,0,0), AY = new T.Vector3(0,1,0), AZ = new T.Vector3(0,0,1);
+function qB(rx, ry, rz){ const q = new T.Quaternion(), t = new T.Quaternion(); q.setFromAxisAngle(AY, rz); t.setFromAxisAngle(AZ, -ry); q.multiply(t); t.setFromAxisAngle(AX, rx); q.multiply(t); return q; }
+const lin = (r, g, b) => new T.MeshStandardMaterial({ color:new T.Color(r, g, b), roughness:0.78 });
+const M = {
+  coat: lin(0.56, 0.25, 0.105), light: lin(0.82, 0.57, 0.34), dark: lin(0.22, 0.095, 0.055),
+  ear: lin(0.62, 0.25, 0.20), eye: new T.MeshStandardMaterial({ color:new T.Color(0.62, 0.72, 0.25), roughness:0.28 }),
+  black: new T.MeshStandardMaterial({ color:new T.Color(0.035, 0.022, 0.018), roughness:0.3 }),
+  white: new T.MeshStandardMaterial({ color:new T.Color(1, 0.92, 0.72), roughness:0.2, emissive:new T.Color(0.4, 0.37, 0.3) })
+};
+const SPH = new T.SphereGeometry(1, 24, 16);
+const cat = new T.Group(); cat.name = 'CAT_ROOT';
+const REST = {};
+function ctrl(name, x, y, z){ const g = new T.Group(); g.name = name; g.position.copy(B(x, y, z)); REST[name] = [x, y, z]; cat.add(g); return g; }
+function uv(parent, loc, sc, mat){ const m = new T.Mesh(SPH, mat); m.position.copy(B(...loc)).sub(parent.position); m.scale.set(sc[0], sc[2], sc[1]); parent.add(m); return m; }
+const body = ctrl('Body_CTRL', 0, 0, 1.05), head = ctrl('Head_CTRL', 0, -0.05, 1.78), tail = ctrl('Tail_CTRL', 0, 0.42, 1.28);
+uv(body, [0,0,1.05], [0.43,0.68,0.43], M.coat);
+uv(body, [0,-0.39,1.18], [0.31,0.30,0.38], M.light);
+uv(head, [0,-0.10,1.83], [0.43,0.38,0.39], M.coat);
+uv(head, [-0.14,-0.43,1.68], [0.17,0.14,0.13], M.light);
+uv(head, [0.14,-0.43,1.68], [0.17,0.14,0.13], M.light);
+uv(head, [0,-0.565,1.72], [0.07,0.045,0.045], M.ear);
+uv(head, [0,-0.42,1.58], [0.14,0.10,0.07], M.light);
+const EAR = new T.CylinderGeometry(0.025, 0.17, 0.42, 24);
+for (const s of [-1, 1]){
+  uv(head, [s*0.19,-0.435,1.91], [0.105,0.055,0.13], M.eye);
+  uv(head, [s*0.19,-0.486,1.91], [0.027,0.018,0.09], M.black);
+  uv(head, [s*0.19-0.025,-0.505,1.96], [0.018,0.012,0.023], M.white);
+  const e = new T.Mesh(EAR, M.coat); e.position.copy(B(s*0.29,-0.04,2.18)).sub(head.position); e.quaternion.copy(qB(-10*Math.PI/180, s*12*Math.PI/180, 0)); head.add(e);
+  uv(head, [s*0.29,-0.105,2.17], [0.085,0.035,0.14], M.ear);
+}
+for (let i = 0; i < 3; i++) uv(head, [(i-1)*0.10,-0.475,2.08], [0.025,0.012,0.055], M.dark);
+const LEGS = [];
+for (const [sx, side] of [[-1,'L'],[1,'R']]) for (const [front, lab] of [[true,'F'],[false,'B']]){
+  const x = sx*0.25, y = front ? -0.42 : 0.43;
+  const up = ctrl(`Leg_${lab}${side}_CTRL`, x, y, 0.78), lo = ctrl(`Paw_${lab}${side}_CTRL`, x, y, 0.34);
+  uv(up, [x,y,0.70], [0.13,0.16,0.37], M.coat);
+  uv(lo, [x,y-0.055,0.20], [0.15,0.21,0.12], M.dark);
+  LEGS.push({ up:up.name, lo:lo.name, front, sx, x, y });
+}
+for (let i = 0; i < 5; i++) uv(tail, [Math.sin(i*0.48)*0.10, 0.50+i*0.17, 1.30+i*0.11], [0.105-i*0.008, 0.16, 0.105-i*0.008], M.coat);
+uv(tail, [0.04,1.32,1.86], [0.075,0.12,0.075], M.dark);
+shadowAll(cat);
+const catRig = new T.Group(); catRig.add(cat); cat.scale.setScalar(0.62); scene.add(catRig);
+
+// ───── 5 анімацій (ті самі назви й ключі, що в скрипті; виправлено фази ходьби та позу сну) ─────
+const FPS = 24, CTRLS = Object.keys(REST);
+function clip(name, frames, poseAt){
+  const times = frames.map(f => (f - 1) / FPS), tracks = [];
+  for (const c of CTRLS){
+    const pv = [], qv = [];
+    for (const f of frames){ const p = poseAt(f)[c] || {}; const l = p.loc || REST[c], r = p.rot || [0,0,0]; const v = B(...l); pv.push(v.x, v.y, v.z); const q = qB(...r); qv.push(q.x, q.y, q.z, q.w); }
+    tracks.push(new T.VectorKeyframeTrack(`${c}.position`, times, pv), new T.QuaternionKeyframeTrack(`${c}.quaternion`, times, qv));
+  }
+  return new T.AnimationClip(name, -1, tracks);
+}
+const L = 0.44; // від стегна до лапи
+function legs(out, upRot, loRot, hipZ = 0.78, pickFront){
+  for (const g of LEGS){
+    const a = typeof upRot === 'function' ? upRot(g) : upRot, b = typeof loRot === 'function' ? loRot(g) : loRot;
+    out[g.up] = { loc:[g.x, g.y, hipZ], rot:[a,0,0] };
+    out[g.lo] = { loc:[g.x, g.y + L*Math.sin(a), hipZ - L*Math.cos(a)], rot:[b,0,0] };
+  }
+  return out;
+}
+const range = (a, b) => Array.from({ length:b - a + 1 }, (_, i) => a + i);
+const CLIPS = {
+  Idle: clip('Idle', [1,12,24,36,48], f => {
+    const k = Math.sin((f-1)/47*2*Math.PI);
+    return legs({ Body_CTRL:{ loc:[0,0,1.05+0.0125*(1-Math.cos((f-1)/47*2*Math.PI))] }, Head_CTRL:{ rot:[0,0,0.025*k] }, Tail_CTRL:{ rot:[0, 0.08*k, 0.06 + 0.16*k] } }, 0, 0);
+  }),
+  Walk: clip('Walk', range(1,24), f => gait(f, 24, 0.38, 0.045, 0)),
+  Run: clip('Run', range(1,16), f => gait(f, 16, 0.68, 0.08, 0.06)),
+  Jump: clip('Jump', [1,8,16,24,30], f => {
+    const z = { 1:1.05, 8:1.45, 16:1.55, 24:1.05, 30:1.05 }[f], tilt = { 8:-0.18, 16:0.12 }[f] || 0, air = f === 8 || f === 16;
+    return legs({ Body_CTRL:{ loc:[0,0,z], rot:[tilt,0,0] }, Head_CTRL:{ loc:[0,-0.05,1.78+Math.max(0,z-1.05)*0.2] }, Tail_CTRL:{ rot:[0,0,0.55] } }, air ? -0.45 : 0, air ? 0.35 : 0, 0.78 + (z - 1.05) * 0.6);
+  }),
+  Sleep: clip('Sleep', [1,24,48], f => {
+    const br = f === 24 ? 0.018 : 0;
+    return legs({ Body_CTRL:{ loc:[0,0,0.62+br], rot:[0.05,0,0.1] }, Head_CTRL:{ loc:[0.12,-0.16,1.12+br], rot:[0.12,0.25,-18*Math.PI/180] }, Tail_CTRL:{ loc:[0,0.42,0.86], rot:[0.1,0,65*Math.PI/180] } },
+      g => g.front ? 1.2 : -1.25, g => g.front ? -0.9 : 0.6, 0.5);
+  })
+};
+function gait(f, end, speed, bob, pitch){
+  const ph = (f-1)/(end-1)*2*Math.PI;
+  return legs({
+    Body_CTRL:{ loc:[0,0,1.05+bob*Math.abs(Math.sin(ph))], rot:[pitch*Math.sin(2*ph),0,0] },
+    Head_CTRL:{ rot:[0,0,0.025*Math.sin(ph)] },
+    Tail_CTRL:{ rot:[0,0.25*Math.sin(ph),0.18*Math.cos(ph)] }
+  }, g => speed*Math.sin(ph + ((g.front === (g.sx < 0)) ? 0 : Math.PI)), g => -0.55*speed*Math.sin(ph + ((g.front === (g.sx < 0)) ? 0 : Math.PI)));
+}
+const mixer = new T.AnimationMixer(cat);
+const ACT = {};
+for (const [n, c] of Object.entries(CLIPS)){ ACT[n] = mixer.clipAction(c); }
+ACT.Jump.setLoop(T.LoopOnce, 1); ACT.Jump.clampWhenFinished = true;
+const UA = { Idle:'Спокій', Walk:'Ходьба', Run:'Біг', Jump:'Стрибок', Sleep:'Сон' };
+let cur = 'Idle'; ACT.Idle.play();
+function setAnim(n){
+  if (n === cur) return;
+  const next = ACT[n], prev = ACT[cur];
+  next.reset(); next.enabled = true; next.setEffectiveWeight(1);
+  if (n === 'Jump'){ next.time = 6 / FPS; next.timeScale = 1.35; }
+  if (n === 'Sleep') next.timeScale = 0.8;
+  next.play(); prev.crossFadeTo(next, n === 'Sleep' || cur === 'Sleep' ? 0.6 : 0.22, false);
+  cur = n; $('#anim').textContent = UA[n];
+}
+
+// ───── Світ ─────
+const WORLD = 18;
+{
+  const g = new T.PlaneGeometry(80, 80, 40, 40); g.rotateX(-Math.PI/2);
+  const c = [], a = col('#5f8f4a'), b = col('#4c7a3c'), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){ const n = (Math.sin(p.getX(i)*0.7)+Math.cos(p.getZ(i)*0.6)) * 0.25 + 0.5; const k = a.clone().lerp(b, n); c.push(k.r, k.g, k.b); }
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+  const ground = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors:true, roughness:1 }));
+  ground.receiveShadow = true; scene.add(ground);
+  // доріжка
+  const path = new T.Mesh(new T.RingGeometry(7, 8.6, 64), std('#c9a77d', 1)); path.rotation.x = -Math.PI/2; path.position.y = 0.01; path.receiveShadow = true; scene.add(path);
+  // паркан
+  const wood = std('#a8724a', 0.9), post = new T.BoxGeometry(0.25, 1.6, 0.25), rail = new T.BoxGeometry(1, 0.16, 0.08);
+  for (let i = -WORLD; i <= WORLD; i += 1.5){
+    for (const [x, z, rot] of [[i, -WORLD-1, 0],[i, WORLD+1, 0],[-WORLD-1, i, 1],[WORLD+1, i, 1]]){
+      const pst = new T.Mesh(post, wood); pst.position.set(x, 0.8, z); scene.add(pst); pst.castShadow = true;
+      for (const h of [0.5, 1.2]){ const r = new T.Mesh(rail, wood); r.scale.x = 1.5; r.position.set(x, h, z); if (rot) r.rotation.y = Math.PI/2; scene.add(r); }
+    }
+  }
+}
+// ящики-платформи: x, z, розмір, висота
+const BOXES = [
+  { x:6, z:-3, w:2.2, d:2.2, h:1.0 }, { x:8.4, z:-3, w:2.2, d:2.2, h:2.0 },
+  { x:-6, z:-7, w:2.4, d:2.4, h:1.1 }, { x:-11, z:4, w:3, d:1.6, h:0.7 }, { x:12, z:9, w:2.2, d:2.2, h:1.2 }
+];
+for (const b of BOXES){
+  const m = new T.Mesh(new T.BoxGeometry(b.w, b.h, b.d), std(b.h > 1.5 ? '#b5835a' : '#c99a6b', 0.85));
+  m.position.set(b.x, b.h/2, b.z); scene.add(m); shadowAll(m);
+  const edge = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color:col('#6b4a2e') })); m.add(edge);
+}
+// дерева-перешкоди
+const TREES = [{ x:-4, z:9, r:0.7 }, { x:10, z:-11, r:0.7 }, { x:-13, z:-12, r:0.7 }, { x:14, z:2, r:0.6 }, { x:2, z:13, r:0.6 }];
+for (const t of TREES){
+  const g = new T.Group(); g.position.set(t.x, 0, t.z);
+  const trunk = new T.Mesh(new T.CylinderGeometry(0.35, 0.5, 2.6, 10), std('#6b4a2e', 1)); trunk.position.y = 1.3; g.add(trunk);
+  for (const [y, r] of [[3.4, 2.2],[4.6, 1.7],[5.6, 1.1]]){ const c = new T.Mesh(new T.ConeGeometry(r, 1.8, 12), std('#3f6e3a', 0.9)); c.position.y = y; g.add(c); }
+  shadowAll(g); scene.add(g);
+}
+// квіти (декор)
+{
+  const fl = new T.SphereGeometry(0.12, 8, 6), cs = ['#ff6b9a','#ffd36b','#ffffff','#c18cff'];
+  for (let i = 0; i < 70; i++){ const a = Math.random()*Math.PI*2, r = 3 + Math.random()*14; const m = new T.Mesh(fl, std(cs[i % 4], 0.6)); m.position.set(Math.cos(a)*r, 0.12, Math.sin(a)*r); scene.add(m); }
+}
+// лежанка
+const BED = { x:-10, z:9, r:1.7 };
+{
+  const g = new T.Group(); g.position.set(BED.x, 0, BED.z);
+  const base = new T.Mesh(new T.CylinderGeometry(1.5, 1.6, 0.25, 32), std('#e2c7d6', 0.95)); base.position.y = 0.12; g.add(base);
+  const rim = new T.Mesh(new T.TorusGeometry(1.45, 0.32, 16, 40), std('#ff8fb2', 0.9)); rim.rotation.x = Math.PI/2; rim.position.y = 0.35; g.add(rim);
+  shadowAll(g); scene.add(g);
+}
+// клубок
+const ball = { pos:new T.Vector3(3, 0.5, 4), v:new T.Vector3(), r:0.5 };
+const ballMesh = new T.Group();
+{
+  const s = new T.Mesh(new T.SphereGeometry(0.5, 24, 16), std('#ff6b9a', 0.9)); ballMesh.add(s);
+  for (let i = 0; i < 4; i++){ const t = new T.Mesh(new T.TorusGeometry(0.5, 0.025, 6, 40), std('#ffa3c0', 0.9)); t.rotation.set(Math.random()*3, Math.random()*3, 0); ballMesh.add(t); }
+  shadowAll(ballMesh); scene.add(ballMesh);
+}
+// рибки
+const FISH_POS = [[0,-6,0],[4,7,0],[-8,-2,0],[6,-3,1.0],[8.4,-3,2.0],[-6,-7,1.1],[12,9,1.2],[-14,-4,0]];
+const fishGeo = new T.SphereGeometry(1, 16, 10), finGeo = new T.ConeGeometry(0.22, 0.32, 4);
+const fishMat = new T.MeshStandardMaterial({ color:col('#ffc45c'), roughness:0.35, metalness:0.3, emissive:col('#5a3200') });
+const fishes = FISH_POS.map(([x, z, h]) => {
+  const g = new T.Group(); const b = new T.Mesh(fishGeo, fishMat); b.scale.set(0.38, 0.2, 0.12); g.add(b);
+  const t = new T.Mesh(finGeo, fishMat); t.rotation.z = Math.PI/2; t.position.x = -0.45; g.add(t);
+  g.position.set(x, h + 0.6, z); shadowAll(g); scene.add(g);
+  return { g, base:h + 0.6, got:false };
+});
+$('#ft').textContent = fishes.length;
+
+// ───── Стан гри ─────
+const P = { pos:new T.Vector3(0, 0, 2), vy:0, yaw:Math.PI, vel:new T.Vector3(), grounded:true, sleeping:false, energy:100, idleT:0 };
+const CR = 0.55; // радіус колізії котика
+let camYaw = 0, camH = 4.2, score = 0, playing = false, t0 = 0, runToggle = false;
+const keys = {};
+const joy = { x:0, y:0, id:null, cx:0, cy:0 };
+
+function groundAt(x, z, y){
+  let g = 0;
+  for (const b of BOXES) if (Math.abs(x - b.x) < b.w/2 + 0.15 && Math.abs(z - b.z) < b.d/2 + 0.15 && y >= b.h - 0.35) g = Math.max(g, b.h);
+  return g;
+}
+function collide(p, y){
+  for (const b of BOXES){
+    if (y >= b.h - 0.35) continue;
+    const dx = p.x - Math.max(b.x - b.w/2, Math.min(p.x, b.x + b.w/2)), dz = p.z - Math.max(b.z - b.d/2, Math.min(p.z, b.z + b.d/2));
+    const d = Math.hypot(dx, dz);
+    if (d < CR){ if (d > 1e-4){ p.x += dx/d*(CR-d); p.z += dz/d*(CR-d); } else { p.x += CR; } }
+  }
+  for (const t of TREES){ const dx = p.x - t.x, dz = p.z - t.z, d = Math.hypot(dx, dz), m = t.r + CR; if (d < m && d > 1e-4){ p.x += dx/d*(m-d); p.z += dz/d*(m-d); } }
+  p.x = Math.max(-WORLD, Math.min(WORLD, p.x)); p.z = Math.max(-WORLD, Math.min(WORLD, p.z));
+}
+let hintT = 0;
+function hint(t, s = 2.4){ const h = $('#hint'); h.textContent = t; h.classList.add('on'); hintT = s; }
+function burst(text, worldPos){
+  const v = worldPos.clone().project(camera); const el = document.createElement('div'); el.className = 'burst'; el.textContent = text;
+  el.style.left = ((v.x + 1) / 2 * innerWidth - 14) + 'px'; el.style.top = ((1 - v.y) / 2 * innerHeight - 20) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 950);
+}
+function wake(){ if (P.sleeping){ P.sleeping = false; $('#bSleep').classList.remove('on'); $('#bSleep').setAttribute('aria-pressed','false'); } P.idleT = 0; }
+function jump(){ if (!playing) return; if (P.sleeping){ wake(); return; } if (P.grounded){ P.vy = 7.4; P.grounded = false; } P.idleT = 0; }
+function toggleSleep(){ if (!playing) return; P.sleeping = !P.sleeping; $('#bSleep').classList.toggle('on', P.sleeping); $('#bSleep').setAttribute('aria-pressed', String(P.sleeping));
+  if (P.sleeping) hint(Math.hypot(P.pos.x - BED.x, P.pos.z - BED.z) < BED.r ? `${petName} солодко спить на лежанці` : `${petName} задрімав. На лежанці відпочинок швидший`); }
+function setRun(v){ runToggle = v; $('#bRun').classList.toggle('on', v); $('#bRun').setAttribute('aria-pressed', String(v)); }
+
+// ───── Керування ─────
+addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === 'Space' && !e.repeat) jump();
+  if (e.code === 'KeyZ' && !e.repeat) toggleSleep();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+const jz = $('#joy'), base = $('#knob-base'), knob = $('#knob');
+jz.addEventListener('pointerdown', e => { joy.id = e.pointerId; jz.setPointerCapture(e.pointerId); const r = base.getBoundingClientRect(); joy.cx = r.left + r.width/2; joy.cy = r.top + r.height/2; moveJoy(e); });
+jz.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
+const endJoy = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+jz.addEventListener('pointerup', endJoy); jz.addEventListener('pointercancel', endJoy);
+function moveJoy(e){ let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy; const d = Math.hypot(dx, dy), m = 50; if (d > m){ dx = dx/d*m; dy = dy/d*m; } knob.style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx/m; joy.y = -dy/m; }
+// камера: тягнути по екрану
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { id:e.pointerId, x:e.clientX, y:e.clientY }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; camYaw -= (e.clientX - drag.x) * 0.007; camH = Math.max(1.6, Math.min(8, camH + (e.clientY - drag.y) * 0.02)); drag.x = e.clientX; drag.y = e.clientY; });
+canvas.addEventListener('pointerup', () => { drag = null; }); canvas.addEventListener('pointercancel', () => { drag = null; });
+const press = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
+press($('#bJump'), jump); press($('#bSleep'), toggleSleep); press($('#bRun'), () => setRun(!runToggle));
+$('#bHelp').addEventListener('click', () => { playing = false; $('#start').hidden = false; });
+$('#bGo').addEventListener('click', () => { $('#start').hidden = true; playing = true; if (!t0) t0 = performance.now(); });
+$('#bAgain').addEventListener('click', () => { for (const f of fishes){ f.got = false; f.g.visible = true; } score = 0; $('#fc').textContent = 0; t0 = performance.now(); $('#win').hidden = true; playing = true; });
+// посилання «назад» лише якщо гру відкрито із застосунку
+if (!/github\.io|localhost/.test(location.host)) $('#bBack').hidden = true;
+
+// ───── Цикл ─────
+const clock = new T.Clock();
+const tmp = new T.Vector3(), camPos = new T.Vector3(), look = new T.Vector3();
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const angLerp = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI*2) + Math.PI*2) % (Math.PI*2) - Math.PI; return a + d * t; };
+
+function step(dt){
+  // вхід
+  let ix = joy.x, iy = joy.y;
+  if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+  if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+  let mag = Math.min(1, Math.hypot(ix, iy));
+  if (!playing){ ix = iy = mag = 0; }
+  if (mag > 0.15 && P.sleeping) wake();
+  const wantRun = runToggle || keys.ShiftLeft || keys.ShiftRight;
+  const canRun = P.energy > 1;
+  const sp = P.sleeping ? 0 : mag > 0.15 ? (wantRun && canRun ? 7.2 : 3.2 * Math.max(0.55, mag)) : 0;
+  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+  let dx = fx*iy + rx*ix, dz = fz*iy + rz*ix; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+  const tv = tmp.set(dx*sp, 0, dz*sp);
+  P.vel.lerp(tv, 1 - Math.exp(-dt * (P.grounded ? 10 : 3)));
+  if (sp > 0.1) P.yaw = angLerp(P.yaw, Math.atan2(dx, dz), 1 - Math.exp(-dt * 10));
+  // рух і колізії
+  P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt;
+  collide(P.pos, P.pos.y);
+  P.vy -= 22 * dt; P.pos.y += P.vy * dt;
+  const g = groundAt(P.pos.x, P.pos.z, P.pos.y);
+  if (P.pos.y <= g){ if (!P.grounded && P.vy < -2) P.idleT = 0; P.pos.y = g; P.vy = 0; P.grounded = true; } else if (P.pos.y > g + 0.05) P.grounded = false;
+  const hs = Math.hypot(P.vel.x, P.vel.z);
+  // енергія
+  const onBed = Math.hypot(P.pos.x - BED.x, P.pos.z - BED.z) < BED.r && P.pos.y < 0.5;
+  if (P.sleeping) P.energy += dt * (onBed ? 30 : 10);
+  else if (hs > 5) P.energy -= dt * 14;
+  else P.energy += dt * (hs > 0.3 ? 3 : 6);
+  P.energy = Math.max(0, Math.min(100, P.energy));
+  $('#eb').style.width = P.energy + '%';
+  if (P.energy < 1 && (runToggle || keys.ShiftLeft) && hintT <= 0) hint(`${petName} втомився. Поспи трохи — кнопка з місяцем`);
+  // авто-сон після бездіяльності
+  if (playing && hs < 0.2 && P.grounded && !P.sleeping){ P.idleT += dt; if (P.idleT > 14){ P.sleeping = true; $('#bSleep').classList.add('on'); hint(`${petName} заскучав і задрімав. Рухни джойстиком, щоб розбудити`); } } else if (hs >= 0.2) P.idleT = 0;
+  // анімація
+  let a = 'Idle';
+  if (P.sleeping) a = 'Sleep'; else if (!P.grounded && (P.vy > 0.5 || P.pos.y - groundAt(P.pos.x, P.pos.z, P.pos.y) > 0.3)) a = 'Jump'; else if (hs > 5) a = 'Run'; else if (hs > 0.35) a = 'Walk';
+  setAnim(a);
+  if (cur === 'Walk') ACT.Walk.timeScale = Math.max(0.6, hs / 3.2);
+  if (cur === 'Run') ACT.Run.timeScale = Math.max(0.8, hs / 7.2);
+  catRig.position.copy(P.pos); catRig.rotation.y = P.yaw;
+  // клубок
+  const bx = ball.pos.x - P.pos.x, bz = ball.pos.z - P.pos.z, bd = Math.hypot(bx, bz);
+  if (bd < CR + ball.r && P.pos.y < 0.8 && bd > 1e-4){
+    const push = Math.max(hs, 1.5) * 1.15; ball.v.set(bx/bd*push, 0, bz/bd*push);
+    ball.pos.x = P.pos.x + bx/bd*(CR + ball.r); ball.pos.z = P.pos.z + bz/bd*(CR + ball.r);
+  }
+  ball.pos.addScaledVector(ball.v, dt); ball.v.multiplyScalar(Math.exp(-dt * 0.9));
+  for (const b of BOXES){ if (Math.abs(ball.pos.x - b.x) < b.w/2 + ball.r && Math.abs(ball.pos.z - b.z) < b.d/2 + ball.r){
+    const ox = b.w/2 + ball.r - Math.abs(ball.pos.x - b.x), oz = b.d/2 + ball.r - Math.abs(ball.pos.z - b.z);
+    if (ox < oz){ ball.pos.x += Math.sign(ball.pos.x - b.x) * ox; ball.v.x *= -0.6; } else { ball.pos.z += Math.sign(ball.pos.z - b.z) * oz; ball.v.z *= -0.6; } } }
+  for (const t of TREES){ const ex = ball.pos.x - t.x, ez = ball.pos.z - t.z, e = Math.hypot(ex, ez), m = t.r + ball.r; if (e < m && e > 1e-4){ ball.pos.x += ex/e*(m-e); ball.pos.z += ez/e*(m-e); const n = new T.Vector3(ex/e, 0, ez/e); ball.v.addScaledVector(n, -1.6 * ball.v.dot(n)); } }
+  for (const k of ['x','z']) if (Math.abs(ball.pos[k]) > WORLD){ ball.pos[k] = Math.sign(ball.pos[k]) * WORLD; ball.v[k] *= -0.6; }
+  const bs = ball.v.length();
+  if (bs > 0.01){ const ax = new T.Vector3(ball.v.z, 0, -ball.v.x).normalize(); ballMesh.rotateOnWorldAxis(ax, bs * dt / ball.r); }
+  ballMesh.position.copy(ball.pos);
+  // рибки
+  const tt = performance.now() / 1000;
+  for (const f of fishes){
+    if (f.got) continue;
+    f.g.rotation.y = tt * 1.6; f.g.position.y = f.base + Math.sin(tt * 2.4 + f.base) * 0.12;
+    if (Math.hypot(f.g.position.x - P.pos.x, f.g.position.z - P.pos.z) < 1.0 && Math.abs(f.base - 0.6 - P.pos.y) < 0.6){
+      f.got = true; f.g.visible = false; score++; $('#fc').textContent = score; burst('+1 рибка', f.g.position);
+      try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
+      if (score === fishes.length){ playing = false; const s = Math.round((performance.now() - t0) / 1000); $('#wt').textContent = `${petName} зібрав усі рибки за ${Math.floor(s/60)} хв ${s%60} с.`; setTimeout(() => { $('#win').hidden = false; }, 600); }
+    }
+  }
+  // камера
+  camPos.set(P.pos.x + Math.sin(camYaw) * 7, P.pos.y + camH, P.pos.z + Math.cos(camYaw) * 7);
+  camera.position.lerp(camPos, 1 - Math.exp(-dt * 6));
+  look.set(P.pos.x, P.pos.y + 0.9, P.pos.z); camera.lookAt(look);
+  sun.position.set(P.pos.x - 12, 18, P.pos.z + 8); sun.target.position.copy(P.pos);
+  if (hintT > 0){ hintT -= dt; if (hintT <= 0) $('#hint').classList.remove('on'); }
+}
+function loop(){
+  const dt = Math.min(0.05, clock.getDelta());
+  step(dt); mixer.update(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+camera.position.set(0, 5, 9);
+$('#load').remove();
+loop();
+}
+</script>
+</body>
+</html>
