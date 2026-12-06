@@ -44,7 +44,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi)}
 .mute{color:var(--mute)}.small{font-size:13px}
 .row{display:flex;gap:8px;align-items:center}
-.wrap{max-width:560px;margin:0 auto;padding:calc(var(--st) + 14px) 18px calc(var(--sb) + 112px)}
+.wrap{max-width:560px;margin:0 auto;padding:calc(var(--st) + 14px) 18px calc(var(--sb) + 172px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -110,6 +110,16 @@ a.ev,button.ev{width:100%;text-align:left;color:inherit;text-decoration:none;cur
 .viewer img{width:100%;border-radius:20px;display:block;max-height:65dvh;object-fit:contain;background:#000}
 #toast{position:fixed;left:50%;bottom:calc(var(--sb) + 92px);transform:translateX(-50%);z-index:30;background:rgba(40,28,40,.8);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-radius:20px;padding:10px 16px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
+.fab{position:fixed;z-index:6;right:max(18px,calc(50% - 262px));bottom:calc(var(--sb) + 92px);width:62px;height:62px;border-radius:31px;border:1px solid var(--line);background:rgba(60,32,52,.55);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi);display:grid;place-items:center;cursor:pointer;color:#fff;padding:0;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.fab .beta{position:absolute;top:-3px;right:-3px;background:var(--pink);color:#1a0710;font-size:10px;font-weight:700;border-radius:9px;padding:1px 6px;line-height:16px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 4px}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick .opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--card2);font-weight:600}
+.pick input:checked+.opt{border-color:var(--pink);background:rgba(255,107,154,.14)}
+.pick input:focus-visible+.opt{outline:2px solid var(--pink2);outline-offset:2px}
+.pet-hero{width:150px;height:150px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(255,107,154,.28),rgba(255,107,154,0) 70%);display:grid;place-items:center}
 </style>
 <div id="app"><div class="splash"><div><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">Завантаження…</p></div></div></div>
 <div id="ovl"></div>
@@ -369,6 +379,48 @@ function viewRem(){
       : `<div class="card empty">${I.bell}<div>${S.preview ? 'Нагадування зберігатимуться після підключення сервера.' : 'Нагадувань поки немає.'}</div></div>`}</div>`;
 }
 
+// ───── Улюбленець (бета) ─────
+const BREEDS = {
+  cat: [['Безпородний','#f0a46a'],['Британська короткошерста','#9aa3b5'],['Шотландська висловуха','#b8b0a8'],['Мейн-кун','#a0704a'],['Сфінкс','#e8b9a8'],['Перська','#f2efe9'],['Бенгальська','#d49a52'],['Сіамська','#e9dcc8'],['Рагдол','#efe7dc'],['Абіссинська','#c2804a'],['Російська блакитна','#8b97ad'],['Інша','#f0a46a']],
+  dog: [['Безпородний','#c99a6b'],['Лабрадор','#e8c27a'],['Золотистий ретривер','#dfa95a'],['Німецька вівчарка','#8a5a32'],['Хаскі','#c9ced8'],['Коргі','#e09a4f'],['Шпіц','#f2c27f'],['Французький бульдог','#cdb79b'],['Мопс','#e3cfa8'],['Бігль','#c98b4f'],['Йоркширський тер’єр','#9a7650'],['Такса','#8a5530'],['Чихуахуа','#e2bb8a'],['Інша','#c99a6b']]
+};
+const petColor = (k, b) => (BREEDS[k].find(x => x[0] === b) || BREEDS[k][0])[1];
+function shade(hex, f){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const t = f < 0 ? 0 : 255, a = Math.abs(f); r = Math.round(r + (t - r) * a); g = Math.round(g + (t - g) * a); b = Math.round(b + (t - b) * a); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+function petSvg(kind, color, size){
+  const d = shade(color, -0.28), l = shade(color, 0.55), ink = '#1a0710';
+  const eyes = `<ellipse cx="45" cy="62" rx="5" ry="6.5" fill="${ink}"/><ellipse cx="75" cy="62" rx="5" ry="6.5" fill="${ink}"/><circle cx="46.8" cy="59.6" r="1.8" fill="#fff"/><circle cx="76.8" cy="59.6" r="1.8" fill="#fff"/><circle cx="36" cy="76" r="6" fill="rgba(255,107,154,.35)"/><circle cx="84" cy="76" r="6" fill="rgba(255,107,154,.35)"/>`;
+  const body = kind === 'cat'
+    ? `<path d="M24 52 L28 12 L56 36 Z" fill="${color}"/><path d="M96 52 L92 12 L64 36 Z" fill="${color}"/><path d="M31 44 L33 22 L48 35 Z" fill="#ffb3c7"/><path d="M89 44 L87 22 L72 35 Z" fill="#ffb3c7"/><ellipse cx="60" cy="66" rx="40" ry="35" fill="${color}"/>${eyes}<path d="M56 75 h8 l-4 5 z" fill="#ff6b9a"/><path d="M60 80 q-4 6 -9 3 M60 80 q4 6 9 3" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 72 h-16 M31 78 l-15 4 M90 72 h16 M89 78 l15 4" stroke="rgba(26,7,16,.45)" stroke-width="1.6" stroke-linecap="round"/>`
+    : `<ellipse cx="60" cy="64" rx="38" ry="36" fill="${color}"/><ellipse cx="23" cy="60" rx="12" ry="27" transform="rotate(16 23 60)" fill="${d}"/><ellipse cx="97" cy="60" rx="12" ry="27" transform="rotate(-16 97 60)" fill="${d}"/>${eyes}<ellipse cx="60" cy="82" rx="20" ry="15" fill="${l}"/><ellipse cx="60" cy="74" rx="8" ry="6" fill="${ink}"/><ellipse cx="60" cy="93" rx="4.5" ry="5.5" fill="#ff6b9a"/><path d="M60 80 v6 q-5 5 -10 1 M60 86 q5 5 10 1" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
+const PAW = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="var(--pink)"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="6" cy="10.5" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18" cy="10.5" r="2.2"/></svg>';
+function petSheet(){
+  const p = S.pet; if (!p) return petEditSheet();
+  sheet(`<div style="text-align:center"><div class="pet-hero">${petSvg(p.kind, petColor(p.kind, p.breed), 128)}</div>
+    <h2>${esc(p.name)}</h2><p class="mute" style="margin:4px 0">${p.kind === 'cat' ? 'Кіт' : 'Собака'}${p.breed ? ' · ' + esc(p.breed) : ''}</p>
+    <p class="small mute" style="margin:0 0 14px">З вами з ${esc(fmtD(ymd(new Date(p.created_at))))} · завів(ла) ${esc(nameOf(p.author_id))}</p></div>
+    <div class="banner info">Бета-тест. Незабаром: годування, настрій, ігри та догляд — разом.</div>
+    <div class="row"><button class="btn ghost" style="flex:1" data-act="petEdit">Змінити</button><button class="btn danger" style="flex:1" data-act="petDel">Почати заново</button></div>`);
+}
+function petEditSheet(){
+  const p = S.pet, k = p?.kind || 'cat';
+  const opts = kind => BREEDS[kind].map(([n]) => `<option${p && p.kind === kind && p.breed === n ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  sheet(`<h2>${p ? 'Змінити улюбленця' : 'Ваш спільний улюбленець'} <span class="badge" style="vertical-align:middle">бета</span></h2>
+    <p class="small mute" style="margin:0 0 6px">Один на двох: усе, що ви оберете, побачить і партнер.</p>
+    <form data-form="pet">
+      <div class="pick" role="radiogroup" aria-label="Хто це буде">
+        <label><input type="radio" name="kind" value="cat"${k === 'cat' ? ' checked' : ''}><span class="opt">${petSvg('cat', '#f0a46a', 72)}Кіт</span></label>
+        <label><input type="radio" name="kind" value="dog"${k === 'dog' ? ' checked' : ''}><span class="opt">${petSvg('dog', '#c99a6b', 72)}Собака</span></label>
+      </div>
+      <label class="f" for="pnm">Ім’я</label><input id="pnm" name="name" maxlength="30" required value="${esc(p?.name || '')}" placeholder="Наприклад, Мурчик" autocomplete="off">
+      <div data-breed="cat"${k === 'cat' ? '' : ' hidden'}><label class="f" for="pbc">Порода</label><select id="pbc" name="breed_cat">${opts('cat')}</select></div>
+      <div data-breed="dog"${k === 'dog' ? '' : ' hidden'}><label class="f" for="pbd">Порода</label><select id="pbd" name="breed_dog">${opts('dog')}</select></div>
+      <button class="btn w" style="margin-top:16px">${p ? 'Зберегти' : 'Завести улюбленця'}</button>
+    </form>`);
+}
+async function loadPet(){ S.pet = await q(S.sb.from('pets').select('*').eq('couple_id', cid()).maybeSingle()); }
+
 const TABS = [['home','Головна',I.home,viewHome],['photos','Фото',I.photo,viewPhotos],['notes','Нотатки',I.note,viewNotes],['cal','Календар',I.cal,viewCal],['rem','Нагадування',I.bell,viewRem]];
 function viewShell(){
   const t = TABS.find(x => x[0] === S.tab) || TABS[0];
@@ -382,6 +434,7 @@ function viewShell(){
   const sub = t[0] === 'photos' ? `<div class="sub">${S.photos.length} спільних фото</div>` : '';
   return `<div class="wrap"><div class="top"><div><h1>${head}</h1>${sub}</div>${right}</div>
     ${note}<main id="view">${t[3]()}</main></div>
+    <button class="fab" data-act="pet" aria-label="${S.pet ? 'Улюбленець ' + esc(S.pet.name) : 'Завести улюбленця'} (бета)">${S.pet ? petSvg(S.pet.kind, petColor(S.pet.kind, S.pet.breed), 46) : PAW}<span class="beta">β</span></button>
     <nav class="tabs">${TABS.map(x => `<button class="tab ${x[0] === S.tab ? 'on' : ''}" data-act="tab" data-id="${x[0]}">${x[2]}<span>${x[1]}</span></button>`).join('')}</nav>`;
 }
 
@@ -506,14 +559,14 @@ async function loadPhotos(){
     res.forEach(r => { if (r.signedUrl) S.urls[r.path] = r.signedUrl; });
   }
 }
-const LOADERS = { messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow };
+const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow };
 
 async function loadCouple(){
   const mem = await q(S.sb.from('couple_members').select('couple_id').eq('user_id', uid()).maybeSingle());
   if (!mem){ S.couple = null; return; }
   S.couple = { id: mem.couple_id };
   await loadCoupleRow();
-  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos()]);
+  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos(), loadPet().catch(() => { S.pet = null; })]);
   subscribe();
 }
 let chan;
@@ -534,6 +587,7 @@ async function afterAuth(){
     if (S.user){ await loadCouple(); syncPush(); } else { S.couple = null; if (chan){ S.sb.removeChannel(chan); chan = null; } }
   } catch(e){ console.error(e); S.err = errMsg(e); }
   S.loading = false; render();
+  if (S.openPet && S.couple){ S.openPet = false; petSheet(); }
 }
 async function initSb(){
   S.loading = true; S.err = null; render();
@@ -591,6 +645,9 @@ const ACT = {
   delNote: id => ask('Видалити нотатку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('notes').delete().eq('id', id)); await loadNotes(); render(); }),
   openPhoto: id => photoSheet(id),
   photoF: id => { S.photoF = id; render(); },
+  pet: () => petSheet(),
+  petEdit: () => petEditSheet(),
+  petDel: () => ask('Почати заново? Улюбленця буде видалено для вас обох.', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('pets').delete().eq('id', S.pet.id)); await loadPet(); render(); toast('Улюбленця видалено'); }),
   delPhoto: id => ask('Видалити фото?', 'Видалити', async () => {
     const p = S.photos.find(x => x.id === id); if (!p || !guard()) return;
     await q(S.sb.from('photos').delete().eq('id', id));
@@ -656,6 +713,14 @@ const FORM = {
     else await q(S.sb.from('notes').insert({ couple_id:cid(), author_id:uid(), title:d.title.trim(), body:d.body }));
     closeSheet(); await loadNotes(); render(); toast('Нотатку збережено');
   },
+  pet: async d => {
+    if (!guard()) return;
+    const kind = d.kind === 'dog' ? 'dog' : 'cat', name = d.name.trim(), breed = d['breed_' + kind] || '';
+    if (!name) return toast('Дайте улюбленцю ім’я');
+    if (S.pet) await q(S.sb.from('pets').update({ kind, name, breed }).eq('id', S.pet.id));
+    else await q(S.sb.from('pets').insert({ couple_id:cid(), author_id:uid(), kind, name, breed }));
+    await loadPet(); render(); petSheet(); toast(kind === 'cat' ? `Котик ${name} тепер з вами ♥` : `Песик ${name} тепер з вами ♥`);
+  },
   event: async d => {
     if (!guard()) return;
     await q(S.sb.from('events').insert({ couple_id:cid(), author_id:uid(), title:d.title.trim(), date:d.date, kind:d.kind, yearly:!!d.yearly }));
@@ -674,7 +739,8 @@ document.addEventListener('submit', async e => {
   try { await h(Object.fromEntries(new FormData(f)), f); } catch(err){ console.error(err); toast(errMsg(err), 4500); }
   if (btn && btn.isConnected) btn.disabled = false;
 });
-document.addEventListener('change', e => { if (e.target.id === 'fileIn'){ const fs = [...e.target.files]; e.target.value = ''; upload(fs); } });
+document.addEventListener('change', e => {
+  if (e.target.name === 'kind'){ document.querySelectorAll('[data-breed]').forEach(el => { el.hidden = el.dataset.breed !== e.target.value; }); return; } if (e.target.id === 'fileIn'){ const fs = [...e.target.files]; e.target.value = ''; upload(fs); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 // ───── Старт ─────
@@ -683,7 +749,7 @@ try {
   const inv = sp.get('invite') || (location.hash.match(/^#invite-([A-Za-z0-9]{6})$/) || [])[1];
   if (inv){ LS.set('mi_invite', inv.toUpperCase()); S.pairMode = 'join'; history.replaceState(null, '', location.pathname); }
 } catch(e){}
-const goTab = t => { if (TABS.some(x => x[0] === t)){ S.tab = t; if (!S.loading) render(); } };
+const goTab = t => { if (t === 'pet'){ S.openPet = true; if (!S.loading && S.couple){ S.openPet = false; petSheet(); } return; } if (TABS.some(x => x[0] === t)){ S.tab = t; if (!S.loading) render(); } };
 goTab(location.hash.slice(1));
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
