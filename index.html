@@ -110,7 +110,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 <script>
 {
 // Можна вписати сюди дані проєкту Supabase при розгортанні (anon/publishable key — публічний).
-const DEFAULT_CFG = { url: '', key: '' };
+const DEFAULT_CFG = { url: 'https://qoqajsupdkyfmslxjvxy.supabase.co', key: 'sb_publishable_7j7mv4qvFtpkJShY8SDJwg_Z-hfZSu2' };
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -604,7 +604,7 @@ try {
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-S.cfg = LS.get('mi_cfg') || (DEFAULT_CFG.url && DEFAULT_CFG.key ? DEFAULT_CFG : null);
+S.cfg = (DEFAULT_CFG.url && DEFAULT_CFG.key) ? DEFAULT_CFG : LS.get('mi_cfg');
 if (S.cfg) initSb(); else { S.loading = false; render(); }
 }
 </script>
