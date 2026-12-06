@@ -112,6 +112,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 // Можна вписати сюди дані проєкту Supabase при розгортанні (anon/publishable key — публічний).
 const DEFAULT_CFG = { url: 'https://qoqajsupdkyfmslxjvxy.supabase.co', key: 'sb_publishable_7j7mv4qvFtpkJShY8SDJwg_Z-hfZSu2' };
 
+const VAPID_PUBLIC = 'BKfUA6r-ICdlMxiHPf6sU_YIUaQer_Bg9_jZdbwYON0lJc2l02vr_yLr9fXnLPSjFzOFkuddaq7gGyuPYkqj4Q8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {
@@ -337,7 +338,7 @@ function viewCal(){
 function viewRem(){
   const now = Date.now();
   const list = [...S.rems].sort((a,b) => (a.done - b.done) || ((a.remind_at ? Date.parse(a.remind_at) : 9e15) - (b.remind_at ? Date.parse(b.remind_at) : 9e15)));
-  return `<div class="banner info">Push-сповіщення ще не налаштовані: нагадування синхронізуються між телефонами, але телефон не подасть сигнал, коли застосунок закритий.</div>
+  return `<div class="banner info">Сповіщення про нагадування приходять обом у призначений час, якщо їх увімкнено в налаштуваннях (⚙️) на кожному телефоні.</div>
     <form class="card" data-form="rem">
       <input name="text" maxlength="200" placeholder="Про що нагадати?" required autocomplete="off">
       <div class="row" style="margin-top:10px"><input name="at" type="datetime-local" aria-label="Коли"><button class="btn">Додати</button></div>
@@ -401,8 +402,44 @@ function settingsSheet(){
       : `<div class="card" style="padding:14px;text-align:center"><div class="small mute">Партнер ще не приєднався. Надішліть код або посилання:</div>
         <div class="code">${esc(S.couple?.invite_code || '——————')}</div>
         ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
+    <label class="f">Сповіщення на цьому телефоні</label><div id="pushBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
     <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
     ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
+  refreshPush();
+}
+
+// ───── Push-сповіщення ─────
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function currentSub(){
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function saveSub(sub){
+  const j = sub.toJSON();
+  await q(S.sb.rpc('save_push_subscription', { p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_ua:navigator.userAgent }));
+}
+async function refreshPush(){
+  const box = $('#pushBox'); if (!box) return;
+  let h;
+  if (S.preview) h = '<span class="small mute">Сповіщення запрацюють після підключення сервера.</span>';
+  else if (isIOS() && !isStandalone()) h = '<span class="small">На iPhone сповіщення працюють лише в застосунку з початкового екрана: Safari → «Поділитися» → «На початковий екран», потім відкрийте «Ми» звідти. Потрібна iOS 16.4 або новіша.</span>';
+  else if (!pushSupported()) h = '<span class="small mute">Цей браузер не підтримує push-сповіщення. На Android відкрийте застосунок у Chrome.</span>';
+  else if (Notification.permission === 'denied') h = '<span class="small">Сповіщення заблоковані для цього сайту. Дозвольте їх у налаштуваннях телефона (Сповіщення → Ми / Chrome), потім поверніться сюди.</span>';
+  else {
+    let sub = null; try { sub = await currentSub(); } catch(e){}
+    h = sub && Notification.permission === 'granted'
+      ? `<div class="small" style="margin-bottom:10px"><span class="dot ok"></span>Увімкнено: повідомлення, фото, нотатки, події й нагадування</div>
+         <div class="row"><button class="btn ghost" style="flex:1" data-act="pushTest">Тест</button><button class="btn danger" style="flex:1" data-act="pushOff">Вимкнути</button></div>`
+      : `<div class="small mute" style="margin-bottom:10px">Отримуйте сповіщення про нагадування та все, що додає партнер.</div><button class="btn w" data-act="pushOn">Увімкнути сповіщення</button>`;
+  }
+  if ($('#pushBox')) $('#pushBox').innerHTML = h;
+}
+async function syncPush(){
+  try { if (!pushSupported() || Notification.permission !== 'granted') return; const sub = await currentSub(); if (sub) await saveSub(sub); } catch(e){ console.warn('push sync', e); }
 }
 function noteSheet(id){
   const n = id ? S.notes.find(x => x.id === id) : null;
@@ -472,7 +509,7 @@ function subscribe(){
 async function afterAuth(){
   S.loading = true; S.err = null; render();
   try {
-    if (S.user) await loadCouple(); else { S.couple = null; if (chan){ S.sb.removeChannel(chan); chan = null; } }
+    if (S.user){ await loadCouple(); syncPush(); } else { S.couple = null; if (chan){ S.sb.removeChannel(chan); chan = null; } }
   } catch(e){ console.error(e); S.err = errMsg(e); }
   S.loading = false; render();
 }
@@ -540,6 +577,28 @@ const ACT = {
   calDay: d => { S.calSel = S.calSel === d ? null : d; const p = parseD(d); S.cal = { y:p.getFullYear(), m:p.getMonth() }; render(); },
   event: () => eventSheet(),
   delEvent: id => ask('Видалити подію?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('events').delete().eq('id', id)); await loadEvents(); render(); }),
+  pushOn: run(async () => {
+    if (!guard()) return;
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted'){ toast('Без дозволу сповіщення не надходитимуть.', 3500); return refreshPush(); }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUBLIC) });
+    await saveSub(sub);
+    toast('Сповіщення увімкнено ♥'); refreshPush();
+  }),
+  pushOff: run(async () => {
+    const sub = await currentSub();
+    if (sub){ await q(S.sb.rpc('remove_push_subscription', { p_endpoint:sub.endpoint })); await sub.unsubscribe(); }
+    toast('Сповіщення вимкнено'); refreshPush();
+  }),
+  pushTest: run(async () => {
+    const { data } = await S.sb.auth.getSession();
+    const r = await fetch(`${S.cfg.url}/functions/v1/push`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:S.cfg.key, Authorization:'Bearer ' + data.session.access_token }, body:JSON.stringify({ kind:'test' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    toast(j.sent ? 'Надіслано — сповіщення має з’явитися за кілька секунд.' : 'Сервер не знайшов підписку цього телефона. Вимкніть і увімкніть сповіщення ще раз.', 4500);
+  }),
   toggleRem: run(async id => { if (!guard()) return; const r = S.rems.find(x => x.id === id); await q(S.sb.from('reminders').update({ done: !r.done }).eq('id', id)); await loadRems(); render(); }),
   delRem: id => ask('Видалити нагадування?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('reminders').delete().eq('id', id)); await loadRems(); render(); })
 };
@@ -601,8 +660,11 @@ try {
   const inv = sp.get('invite') || (location.hash.match(/^#invite-([A-Za-z0-9]{6})$/) || [])[1];
   if (inv){ LS.set('mi_invite', inv.toUpperCase()); S.pairMode = 'join'; history.replaceState(null, '', location.pathname); }
 } catch(e){}
+const goTab = t => { if (TABS.some(x => x[0] === t)){ S.tab = t; if (!S.loading) render(); } };
+goTab(location.hash.slice(1));
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tab) goTab(e.data.tab); });
 }
 S.cfg = (DEFAULT_CFG.url && DEFAULT_CFG.key) ? DEFAULT_CFG : LS.get('mi_cfg');
 if (S.cfg) initSb(); else { S.loading = false; render(); }
