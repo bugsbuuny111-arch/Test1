@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f3c9d6">
+<title>Мій котик</title>
+<link rel="preload" as="image" href="pet/sit_body.webp">
+<style>
+/* VOICE: теплий, дитячо-затишний, як у концепті. IDEA: кімната котика ввечері — вікно, дряпка, килимок з лапками.
+   PICTURE: сам котик із концепту на килимку в центрі. COLOUR: стіна рожево-бузкова, дерев'яна підлога, синій килимок, зелені кнопки, рожеве серце.
+   TYPE: системний шрифт, жирні круглі підписи. LAYOUT: HUD зверху, шкали потреб, сцена, 5 зелених кнопок унизу. */
+:root{--U:300px;--floor:300px;--base:170px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ink:#3a2530}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3c9d6;color:var(--ink);font:15px/1.35 -apple-system,"SF Pro Rounded","SF Pro Text",Inter,system-ui,sans-serif;touch-action:manipulation}
+img{-webkit-user-drag:none;user-drag:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#room{position:fixed;inset:0;overflow:hidden}
+#wall{position:absolute;inset:0;background:linear-gradient(180deg,#e9c2e3 0%,#f6cfd8 45%,#ffd9c8 100%)}
+#floor{position:absolute;left:0;right:0;bottom:0;height:var(--floor);background:repeating-linear-gradient(90deg,rgba(120,60,20,.10) 0 2px,transparent 2px 92px),linear-gradient(180deg,#d89a62 0%,#e8ad73 30%,#c98450 100%);box-shadow:0 -6px 18px rgba(120,60,30,.18) inset}
+#floor::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:#f6e3cf;box-shadow:0 3px 6px rgba(80,40,20,.18)}
+.deco{position:absolute;pointer-events:none}
+#win{left:4%;bottom:calc(var(--floor) + 26px);width:min(52vw,270px)}
+#garland{left:0;right:0;top:calc(var(--st) + 150px);width:100%;height:60px}
+#tree{right:3%;bottom:calc(var(--floor) - 40px);width:min(26vw,128px)}
+#shelf{left:56%;bottom:calc(var(--floor) + 150px);width:min(22vw,110px)}
+#rug{left:50%;transform:translateX(-50%);bottom:calc(var(--base) - 46px);width:min(92vw,470px)}
+#night{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 70%,rgba(30,25,80,.25),rgba(15,10,50,.62));opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:4}
+#night.on{opacity:1}
+</style>
+<div id="room">
+  <div id="wall"></div>
+  <svg id="win" class="deco" viewBox="0 0 230 250" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc7ea"/><stop offset=".65" stop-color="#ffe0b5"/><stop offset="1" stop-color="#ffc39a"/></linearGradient></defs>
+    <rect x="22" y="14" width="186" height="210" rx="16" fill="#fff4e6"/>
+    <rect x="34" y="26" width="162" height="186" rx="8" fill="url(#sky)"/>
+    <g fill="#b9c3e3"><rect x="40" y="120" width="26" height="92"/><rect x="70" y="96" width="34" height="116"/><rect x="146" y="110" width="30" height="102"/><rect x="178" y="140" width="18" height="72"/></g>
+    <g fill="#7fb26a"><circle cx="58" cy="182" r="26"/><circle cx="92" cy="170" r="30"/><circle cx="160" cy="180" r="28"/><circle cx="125" cy="192" r="24"/></g>
+    <rect x="110" y="26" width="10" height="186" fill="#fff4e6"/><rect x="34" y="112" width="162" height="10" fill="#fff4e6"/>
+    <rect x="16" y="214" width="198" height="14" rx="6" fill="#f2dcc4"/>
+    <path d="M6 4 h44 c-6 60 -2 160 8 236 h-52 z" fill="#ff9fbf" opacity=".95"/><path d="M224 4 h-44 c6 60 2 160 -8 236 h52 z" fill="#ff9fbf" opacity=".95"/>
+    <rect x="0" y="0" width="230" height="10" rx="5" fill="#c98a5a"/>
+  </svg>
+  <svg id="garland" class="deco" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q100 44 200 14 T400 10" stroke="#8a6a7a" stroke-width="1.5" fill="none"/>
+    <g><circle cx="14" cy="18.7" r="5" fill="#ffd36b"/><circle cx="42" cy="26.2" r="5" fill="#ff8fb2"/><circle cx="70" cy="31.1" r="5" fill="#9fd3ff"/><circle cx="98" cy="33.4" r="5" fill="#c6a8ff"/><circle cx="126" cy="33.2" r="5" fill="#ffd36b"/><circle cx="154" cy="30.3" r="5" fill="#ff8fb2"/><circle cx="182" cy="24.9" r="5" fill="#9fd3ff"/><circle cx="210" cy="17.1" r="5" fill="#c6a8ff"/><circle cx="238" cy="10.6" r="5" fill="#ffd36b"/><circle cx="266" cy="6.3" r="5" fill="#ff8fb2"/><circle cx="294" cy="4.2" r="5" fill="#9fd3ff"/><circle cx="322" cy="4.2" r="5" fill="#c6a8ff"/><circle cx="350" cy="6.5" r="5" fill="#ffd36b"/><circle cx="378" cy="11.0" r="5" fill="#ff8fb2"/></g></svg>
+  <svg id="shelf" class="deco" viewBox="0 0 110 110" aria-hidden="true">
+    <rect x="0" y="86" width="110" height="10" rx="4" fill="#c98a5a"/>
+    <path d="M30 86 l6 -28 h30 l6 28z" fill="#e58a6b"/><g fill="#5f9b56"><ellipse cx="38" cy="44" rx="10" ry="22" transform="rotate(-25 38 44)"/><ellipse cx="62" cy="40" rx="10" ry="24" transform="rotate(22 62 40)"/><ellipse cx="50" cy="34" rx="9" ry="26"/></g>
+  </svg>
+  <div id="floor"></div>
+  <svg id="tree" class="deco" viewBox="0 0 128 360" aria-hidden="true">
+    <rect x="52" y="40" width="22" height="300" rx="8" fill="#d9b37f"/><g stroke="#b88e58" stroke-width="2" opacity=".6"><path d="M52 70 h22M52 90 h22M52 110 h22M52 130 h22M52 150 h22M52 170 h22M52 190 h22M52 210 h22M52 230 h22M52 250 h22M52 270 h22M52 290 h22"/></g>
+    <ellipse cx="64" cy="44" rx="58" ry="14" fill="#c7a6e6"/><ellipse cx="64" cy="38" rx="58" ry="14" fill="#dcc3f4"/>
+    <ellipse cx="64" cy="186" rx="48" ry="12" fill="#c7a6e6"/><ellipse cx="64" cy="180" rx="48" ry="12" fill="#dcc3f4"/>
+    <ellipse cx="64" cy="344" rx="62" ry="14" fill="#b997d9"/>
+    <path d="M100 186 v40" stroke="#8a6a52" stroke-width="2"/><circle cx="100" cy="232" r="9" fill="#ff7aa5"/>
+  </svg>
+  <svg id="rug" class="deco" viewBox="0 0 470 150" aria-hidden="true">
+    <ellipse cx="235" cy="78" rx="232" ry="70" fill="#6f83cf"/><ellipse cx="235" cy="75" rx="214" ry="60" fill="#7f93dc"/>
+    <g fill="#9fb1ee" opacity=".9">
+      <g transform="translate(90 60)"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx="-12" cy="-6" r="5"/><circle cx="-4" cy="-12" r="5"/><circle cx="5" cy="-12" r="5"/><circle cx="13" cy="-6" r="5"/></g>
+      <g transform="translate(380 64)"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx="-12" cy="-6" r="5"/><circle cx="-4" cy="-12" r="5"/><circle cx="5" cy="-12" r="5"/><circle cx="13" cy="-6" r="5"/></g>
+      <g transform="translate(160 108) scale(.8)"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx="-12" cy="-6" r="5"/><circle cx="-4" cy="-12" r="5"/><circle cx="5" cy="-12" r="5"/><circle cx="13" cy="-6" r="5"/></g>
+      <g transform="translate(315 110) scale(.8)"><ellipse cx="0" cy="8" rx="13" ry="10"/><circle cx="-12" cy="-6" r="5"/><circle cx="-4" cy="-12" r="5"/><circle cx="5" cy="-12" r="5"/><circle cx="13" cy="-6" r="5"/></g>
+    </g>
+  </svg>
+</div>
+
+<style>
+.prop{position:absolute;z-index:2;border:0;background:none;padding:0;cursor:pointer;transition:opacity .3s}
+.prop.off{opacity:0;pointer-events:none}
+#food{left:27%;bottom:calc(var(--base) + 6px);width:74px}
+#water{left:3%;bottom:calc(var(--base) - 14px);width:62px}
+#yarn{left:70%;bottom:calc(var(--base) - 34px);width:40px}
+#wand{position:fixed;z-index:3;right:12%;top:calc(var(--st) + 150px);width:120px;transform-origin:100% 0;opacity:0;transition:opacity .3s;pointer-events:none}
+#wand.on{opacity:1;animation:swing 1.1s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+#shower{position:fixed;z-index:3;left:56%;transform:translateX(-50%);bottom:calc(var(--base) + var(--U) * .95);width:110px;opacity:0;transition:opacity .3s;pointer-events:none}
+#shower.on{opacity:1}
+</style>
+<button class="prop" id="food" aria-label="Миска з кормом — годувати"><svg viewBox="0 0 74 40" aria-hidden="true"><ellipse cx="37" cy="12" rx="30" ry="8" fill="#e8a24c"/><g fill="#c97a2c"><circle cx="25" cy="10" r="3"/><circle cx="34" cy="8" r="3"/><circle cx="44" cy="10" r="3"/><circle cx="50" cy="12" r="2.5"/><circle cx="30" cy="13" r="2.5"/></g><path d="M5 13 Q8 38 37 38 Q66 38 69 13 Q60 20 37 20 Q14 20 5 13z" fill="#3f8ee8"/><ellipse cx="37" cy="13" rx="32" ry="8" fill="none" stroke="#2f74c9" stroke-width="3"/><g fill="#fff"><ellipse cx="37" cy="30" rx="4" ry="3"/><circle cx="31" cy="25" r="1.6"/><circle cx="35" cy="23.5" r="1.6"/><circle cx="39" cy="23.5" r="1.6"/><circle cx="43" cy="25" r="1.6"/></g></svg></button>
+<button class="prop" id="water" aria-label="Миска з водою — напоїти"><svg viewBox="0 0 62 34" aria-hidden="true"><ellipse cx="31" cy="10" rx="26" ry="7" fill="#8fd6ff"/><ellipse cx="25" cy="8" rx="8" ry="2" fill="#e4f7ff"/><path d="M4 11 Q7 32 31 32 Q55 32 58 11 Q50 17 31 17 Q12 17 4 11z" fill="#9b7be0"/><ellipse cx="31" cy="11" rx="27" ry="7" fill="none" stroke="#7c5ccc" stroke-width="3"/></svg></button>
+<button class="prop" id="yarn" aria-label="Клубок — гратися"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#ff7aa5"/><g fill="none" stroke="#ffb3cb" stroke-width="2"><path d="M6 14 q14 6 28 -2"/><path d="M5 22 q15 8 30 0"/><path d="M10 30 q10 4 22 -4"/><path d="M14 4 q-4 16 4 32"/></g><path d="M36 26 q8 6 2 12" stroke="#ff7aa5" stroke-width="2" fill="none"/></svg></button>
+<svg id="wand" viewBox="0 0 120 220" aria-hidden="true"><path d="M118 2 L60 60" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M60 60 Q40 110 52 150" stroke="#7a6a8a" stroke-width="2" fill="none"/><g transform="translate(52 150) rotate(-15)"><path d="M0 0 C-22 20 -20 56 0 70 C20 56 22 20 0 0z" fill="#b57af0"/><path d="M0 4 V66" stroke="#7d45c9" stroke-width="2"/><path d="M0 18 l-10 -6M0 30 l-12 -6M0 42 l-11 -5M0 18 l10 -6M0 30 l12 -6M0 42 l11 -5" stroke="#d6b0ff" stroke-width="1.5"/></g><circle cx="52" cy="148" r="5" fill="#ff6e91"/></svg>
+<svg id="shower" viewBox="0 0 110 70" aria-hidden="true"><path d="M100 0 V20 Q100 30 88 30 H70" stroke="#c8d3de" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 40 Q55 6 90 40 Z" fill="#dfe7ef" stroke="#b5c2cf" stroke-width="3"/><g fill="#9fd3ff"><circle cx="35" cy="48" r="2"/><circle cx="48" cy="52" r="2"/><circle cx="60" cy="52" r="2"/><circle cx="72" cy="48" r="2"/></g></svg>
+
+<style>
+#cat{position:fixed;z-index:3;bottom:var(--base);left:50%;width:0;height:0;transform:translate(0,var(--jy,0px))}
+.pose{position:absolute;bottom:0;left:0;transform:translateX(-50%);opacity:0;transition:opacity .28s ease,transform .28s ease;pointer-events:none}
+.pose.on{opacity:1;pointer-events:auto;cursor:pointer}
+.pose img{display:block;width:100%;height:auto;transform-origin:50% 100%}
+#cat.flip .pose[data-flip] .fl{transform:scaleX(-1)}
+.fl{transform-origin:50% 100%}
+.shadow{position:absolute;left:0;bottom:-10px;width:calc(var(--U)*.62);height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(70,30,20,.32),rgba(70,30,20,0));pointer-events:none}
+/* Спокій: дихання, хвіст, кліпання */
+.sit{position:relative;width:100%;aspect-ratio:542/1036;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.sit img{position:absolute;inset:0;width:100%;height:100%}
+.sit .tail{transform-origin:22.9% 74.9%;animation:tail 2.8s ease-in-out infinite alternate}
+@keyframes breathe{50%{transform:scale(1.008,1.016)}}
+@keyframes tail{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+.lid{position:absolute;border-radius:50%;background:radial-gradient(120% 90% at 50% 10%,#c98a4e,#9a5a2a 70%);border-bottom:2px solid #3a1d0e;transform:scaleY(0);transform-origin:50% 0;opacity:.98}
+.blink .lid{animation:blink .18s ease-in-out}
+@keyframes blink{50%{transform:scaleY(1)}}
+.acc{position:absolute;pointer-events:none;display:none}
+.acc.on{display:block}
+/* Рух */
+.walk img{animation:walk .42s ease-in-out infinite}
+@keyframes walk{50%{transform:translateY(-5px) rotate(1deg)}}
+.run img{animation:run .26s ease-in-out infinite}
+@keyframes run{0%,100%{transform:scale(1.03,.97)}50%{transform:translateY(-9px) scale(.98,1.03)}}
+.jump img{animation:none}
+.eat img{animation:eat .55s ease-in-out infinite}
+@keyframes eat{50%{transform:translateY(3px) rotate(.8deg)}}
+.play img{animation:play .5s ease-in-out infinite alternate}
+@keyframes play{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-22px) rotate(2deg)}}
+.bath img{animation:bath 1.2s ease-in-out infinite}
+@keyframes bath{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.sleep img,.nap img{animation:snooze 3.6s ease-in-out infinite}
+@keyframes snooze{50%{transform:scale(1.012,1.025)}}
+.watercover{position:absolute;left:47%;top:72.5%;width:30%;height:9%;border-radius:50%;background:radial-gradient(60% 60% at 40% 40%,#d9f3ff,#7fcaf5 70%,#5fb1e6);display:none;box-shadow:0 0 0 2px rgba(255,255,255,.4) inset}
+.drinking .watercover{display:block}
+#bubble{position:fixed;z-index:6;left:0;bottom:0;transform:translate(-10%,0) scale(.6);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1);background:#fff;border-radius:22px;padding:9px 14px;font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(80,40,60,.22);white-space:nowrap;display:flex;align-items:center;gap:8px;pointer-events:none}
+#bubble.on{opacity:1;transform:translate(-10%,0) scale(1)}
+#bubble::after{content:"";position:absolute;left:18px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+#bubble svg{width:22px;height:22px;flex:none}
+.fx{position:fixed;z-index:5;pointer-events:none;animation:fx 1.4s ease-out forwards}
+@keyframes fx{to{transform:translate(var(--dx,0),-90px) scale(1.15);opacity:0}}
+.zz{position:fixed;z-index:5;pointer-events:none;font-weight:900;color:#5a6be0;font-size:26px;animation:zz 2.6s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes zz{to{transform:translate(34px,-120px) rotate(12deg) scale(1.4);opacity:0}}
+.drop{position:fixed;z-index:5;width:4px;height:12px;border-radius:3px;background:#8fd0ff;pointer-events:none;animation:drop .7s linear forwards}
+@keyframes drop{to{transform:translateY(120px);opacity:.2}}
+.bub{position:fixed;z-index:5;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(180,220,255,.35) 60%,rgba(255,255,255,.1));pointer-events:none;animation:bub 2s ease-out forwards}
+@keyframes bub{to{transform:translate(var(--dx,0),-150px);opacity:0}}
+</style>
+<div id="cat" aria-label="Котик">
+  <div class="shadow"></div>
+  <div class="pose on" data-p="idle" id="pIdle"><div class="sit" id="sit">
+    <img class="tail" src="pet/sit_tail.webp" alt="">
+    <img src="pet/sit_body.webp" alt="Котик сидить на килимку">
+    <span class="lid" style="left:42.1%;top:25.6%;width:19.6%;height:9.6%"></span>
+    <span class="lid" style="left:75.6%;top:19.2%;width:15.6%;height:10.4%;transform-origin:50% 0"></span>
+    <svg class="acc" id="acc-bow" viewBox="0 0 80 50" style="left:62%;top:10%;width:30%;transform:rotate(18deg)"><path d="M40 25 L6 6 Q0 25 6 44 Z" fill="#ff5c8a"/><path d="M40 25 L74 6 Q80 25 74 44 Z" fill="#ff5c8a"/><path d="M40 25 L12 14 M40 25 L68 14" stroke="#ff9fbf" stroke-width="3"/><circle cx="40" cy="25" r="9" fill="#e23f71"/></svg>
+    <svg class="acc" id="acc-crown" viewBox="0 0 90 60" style="left:49%;top:7%;width:30%;transform:rotate(-18deg)"><path d="M6 54 L2 14 L24 34 L45 4 L66 34 L88 14 L84 54 Z" fill="#ffcf4d" stroke="#e0a21a" stroke-width="3" stroke-linejoin="round"/><circle cx="45" cy="38" r="6" fill="#ff5c8a"/><circle cx="22" cy="44" r="4" fill="#7fd1ff"/><circle cx="68" cy="44" r="4" fill="#7fd1ff"/></svg>
+    <svg class="acc" id="acc-glasses" viewBox="0 0 160 60" style="left:33.7%;top:20.6%;width:68%;transform:rotate(-20deg)"><path d="M40 10 C20 -6 -6 14 12 34 L40 56 L68 34 C86 14 60 -6 40 10z" fill="rgba(255,92,138,.45)" stroke="#ff2d6f" stroke-width="5"/><path d="M118 10 C98 -6 72 14 90 34 L118 56 L146 34 C164 14 138 -6 118 10z" fill="rgba(255,92,138,.45)" stroke="#ff2d6f" stroke-width="5"/><path d="M68 22 Q79 14 90 22" stroke="#ff2d6f" stroke-width="5" fill="none"/></svg>
+    <svg class="acc" id="acc-scarf" viewBox="0 0 140 90" style="left:39%;top:37.5%;width:52%;transform:rotate(-8deg)"><path d="M6 20 Q70 52 134 14 L130 36 Q70 74 10 42 Z" fill="#6f83cf"/><path d="M84 46 L96 88 L78 86 L72 50 Z" fill="#5a6fc0"/><g stroke="#ffd36b" stroke-width="4"><path d="M30 34 l-4 14M60 44 l-2 14M100 36 l2 12"/></g></svg>
+  </div></div>
+  <div class="pose walk" data-p="walk" data-flip><div class="fl"><img src="pet/i_walk.webp" alt=""></div></div>
+  <div class="pose run" data-p="run" data-flip><div class="fl"><img src="pet/i_run.webp" alt=""></div></div>
+  <div class="pose jump" data-p="jump" data-flip><div class="fl"><img src="pet/i_jump.webp" alt=""></div></div>
+  <div class="pose eat" data-p="eat" id="pEat" data-flip><div class="fl" style="position:relative"><img src="pet/eat.webp" alt=""><span class="watercover"></span></div></div>
+  <div class="pose play" data-p="play"><img src="pet/play.webp" alt=""></div>
+  <div class="pose bath" data-p="bath"><img src="pet/bath.webp" alt=""></div>
+  <div class="pose sleep" data-p="sleep"><img src="pet/bed.webp" alt=""></div>
+  <div class="pose nap" data-p="nap" data-flip><div class="fl"><img src="pet/i_sleep.webp" alt=""></div></div>
+</div>
+<div id="night"></div>
+<div id="bubble" role="status"></div>
+
+<style>
+#hud{position:fixed;z-index:7;left:12px;right:12px;top:calc(var(--st) + 10px);display:flex;align-items:center;gap:10px}
+#heart{position:relative;width:74px;height:66px;flex:none;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 4px 8px rgba(180,30,80,.35))}
+#heart svg{position:absolute;inset:0;width:100%;height:100%}
+#heart b{position:relative;display:block;color:#fff;font-size:25px;font-weight:900;text-shadow:0 2px 0 rgba(150,20,60,.5);padding-top:12px;text-align:center}
+#coins{display:flex;align-items:center;gap:8px;background:rgba(60,40,60,.55);color:#fff;border-radius:22px;padding:4px 4px 4px 4px;font-weight:800;font-size:19px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#coins .c{width:34px;height:34px}
+#coins b{min-width:44px;font-variant-numeric:tabular-nums}
+#plus,#gear,#back{border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+#plus{width:34px;height:34px;border-radius:17px;background:linear-gradient(#6ed46a,#3fae3c);box-shadow:0 3px 0 #2e8a2c}
+#plus svg{width:20px;height:20px;stroke:#fff;stroke-width:4;stroke-linecap:round}
+#gear,#back{margin-left:auto;width:46px;height:46px;border-radius:23px;background:rgba(60,40,60,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#back{margin-left:0;text-decoration:none}
+#back[hidden]{display:none}
+#gear svg,#back svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#needs{position:fixed;z-index:7;left:12px;right:12px;top:calc(var(--st) + 84px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nd{background:rgba(255,255,255,.72);border-radius:12px;padding:5px 6px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;box-shadow:0 2px 6px rgba(120,60,80,.12)}
+.nd .lbl{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:#5b3b4a;white-space:nowrap}
+.nd svg{width:13px;height:13px;flex:none}
+.nd .tr{width:100%;height:6px;border-radius:3px;background:rgba(90,50,70,.15);overflow:hidden}
+.nd .tr i{display:block;height:100%;border-radius:3px;background:#5cc76a;transition:width .4s,background .4s}
+#bar{position:fixed;z-index:7;left:8px;right:8px;bottom:calc(var(--sb) + 10px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.act{border:0;border-radius:20px;padding:8px 2px 7px;background:linear-gradient(#a6ec8f,#6dcf5c);box-shadow:0 5px 0 #3f9c38,0 8px 14px rgba(40,90,30,.3),inset 0 2px 0 rgba(255,255,255,.6);color:#1e4d1a;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:76px;justify-content:center}
+.act svg{width:36px;height:36px}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 #3f9c38,inset 0 2px 0 rgba(255,255,255,.6)}
+.act[disabled]{filter:saturate(.4) brightness(.95)}
+.act.wake{background:linear-gradient(#ffd76b,#f5b43b);box-shadow:0 5px 0 #c98a1a,inset 0 2px 0 rgba(255,255,255,.6);color:#5a3a00}
+:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+</style>
+<div id="hud">
+  <button id="heart" aria-label="Самопочуття котика"><svg viewBox="0 0 74 66" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b8e"/><stop offset="1" stop-color="#e3215a"/></linearGradient></defs><path d="M37 64 C14 48 2 34 2 20 C2 9 11 2 21 2 C28 2 34 6 37 12 C40 6 46 2 53 2 C63 2 72 9 72 20 C72 34 60 48 37 64z" fill="url(#hg)" stroke="#fff" stroke-width="3"/><ellipse cx="22" cy="14" rx="8" ry="5" fill="rgba(255,255,255,.45)" transform="rotate(-25 22 14)"/></svg><b id="hv">100</b></button>
+  <div id="coins"><svg class="c" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#f5b52a"/><circle cx="17" cy="17" r="12.5" fill="#ffd34d"/><g fill="#e0951a"><ellipse cx="17" cy="20.5" rx="4.6" ry="3.6"/><circle cx="11.6" cy="15.6" r="2"/><circle cx="14.6" cy="12" r="2"/><circle cx="19.4" cy="12" r="2"/><circle cx="22.4" cy="15.6" r="2"/></g></svg><b id="cv">250</b><button id="plus" aria-label="Як заробити монети"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button></div>
+  <a id="back" href="./" aria-label="Назад у застосунок" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+  <button id="gear" aria-label="Налаштування"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+<div id="needs"></div>
+<nav id="bar">
+  <button class="act" id="aFeed"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 3v12a4 4 0 0 0 3 3.9V33h3V18.9A4 4 0 0 0 18 15V3h-2v10h-1.5V3h-2v10H11V3z" fill="#e8473f"/><path d="M27 3c-4 0-5 6-5 10 0 3 1.5 5 3.5 5.6V33h3V3z" fill="#2e7d32"/></svg>Годувати</button>
+  <button class="act" id="aPlay"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M10 10h16a7 7 0 0 1 7 7v4a5 5 0 0 1-8.7 3.4L22 22h-8l-2.3 2.4A5 5 0 0 1 3 21v-4a7 7 0 0 1 7-7z" fill="#5b5fd6"/><path d="M10 14v6M7 17h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15.5" r="1.8" fill="#ffd34d"/><circle cx="27.5" cy="19" r="1.8" fill="#ff6b8e"/></svg>Грати</button>
+  <button class="act" id="aBath"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 18h30v3a9 9 0 0 1-9 9H12a9 9 0 0 1-9-9z" fill="#3fa5e8"/><path d="M8 18V8a4 4 0 0 1 8 0" stroke="#7a8a99" stroke-width="2.5" fill="none" stroke-linecap="round"/><g fill="#8fd6ff"><circle cx="12" cy="13" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="14" cy="15.5" r="1.5"/></g><g fill="#fff"><circle cx="20" cy="17" r="3"/><circle cx="25" cy="16" r="3.5"/><circle cx="29" cy="17.5" r="2.5"/></g></svg>Купати</button>
+  <button class="act" id="aSleep"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M27 23A12 12 0 1 1 14 6a9.5 9.5 0 0 0 13 17z" fill="#4b55c9"/><path d="M26 5l1 2.4 2.5 1-2.5 1L26 12l-1-2.6-2.5-1 2.5-1z" fill="#ffd34d"/></svg><span id="sleepLbl">Спати</span></button>
+  <button class="act" id="aShop"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 6h5l3.5 16h17l3-11H10" fill="none" stroke="#e8473f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="28" r="2.6" fill="#e8473f"/><circle cx="26" cy="28" r="2.6" fill="#e8473f"/><path d="M13 14h16M14 18h13" stroke="#e8473f" stroke-width="2"/></svg>Магазин</button>
+</nav>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(60,30,50,.35);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.ov[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;background:#fff8f1;border-radius:28px 28px 0 0;padding:16px 18px calc(var(--sb) + 18px);animation:up .28s cubic-bezier(.2,.9,.3,1);user-select:text;-webkit-user-select:text}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#e3d2d8;margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:24px}
+.sheet p{margin:4px 0 12px;color:#7a6070}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(120,60,80,.08)}
+.item .ic{width:52px;height:44px;flex:none;display:grid;place-items:center;background:#fdeef3;border-radius:12px}
+.item .ic svg{width:44px;height:30px}
+.item .nm{flex:1;font-weight:800}
+.item .nm small{display:block;font-weight:500;color:#8a7080}
+.pbtn{border:0;border-radius:16px;min-height:40px;padding:0 14px;font-weight:800;cursor:pointer;background:linear-gradient(#ffd76b,#f5b43b);color:#5a3a00;box-shadow:0 3px 0 #c98a1a}
+.pbtn.alt{background:#efe4ea;color:#5b3b4a;box-shadow:none}
+.pbtn.on{background:linear-gradient(#a6ec8f,#6dcf5c);color:#1e4d1a;box-shadow:0 3px 0 #3f9c38}
+.row{display:flex;gap:10px}
+.inp{width:100%;font:inherit;font-size:16px;border:2px solid #f0dde4;border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
+.mb{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:8px 0 14px;font-weight:700}
+.mb .tr{height:10px;border-radius:5px;background:#f0dde4;overflow:hidden}.mb .tr i{display:block;height:100%;border-radius:5px}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LS = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+let qName = ''; try { qName = (new URLSearchParams(location.search).get('name') || '').slice(0, 30); } catch(e){}
+const KEY = 'mi-pet-cat-v1';
+const DEF = { name: qName || 'Мурчик', food:76, water:80, clean:88, energy:78, mood:72, coins:250, owned:[], wear:'', t:Date.now() };
+const S = Object.assign({}, DEF, LS.get(KEY) || {});
+if (qName) S.name = qName;
+// потреби падають з часом, навіть коли гру закрито (максимум за 2 доби)
+{ const h = Math.min(48, Math.max(0, (Date.now() - (S.t || Date.now())) / 36e5)); S.food -= 7*h; S.water -= 9*h; S.clean -= 4*h; S.energy -= 3*h; S.mood -= 5*h; clampAll(); }
+function clampAll(){ for (const k of ['food','water','clean','energy','mood']) S[k] = Math.max(0, Math.min(100, S[k])); }
+const save = () => { S.t = Date.now(); LS.set(KEY, S); };
+if (/github\.io|localhost/.test(location.host)) $('#back').hidden = false;
+
+const NEEDS = [
+  ['food','Ситість','<svg viewBox="0 0 16 16"><path d="M4 1v6a2 2 0 0 0 1.5 1.9V15h1.5V8.9A2 2 0 0 0 8.5 7V1h-1v4.5h-.8V1h-1v4.5h-.7V1z" fill="#e8473f"/><path d="M12 1c-2 0-2.5 3-2.5 5 0 1.5.8 2.5 1.8 2.8V15H13V1z" fill="#2e7d32"/></svg>'],
+  ['water','Вода','<svg viewBox="0 0 16 16"><path d="M8 1C6 5 3 7.5 3 10.5a5 5 0 0 0 10 0C13 7.5 10 5 8 1z" fill="#3fa5e8"/></svg>'],
+  ['clean','Чистота','<svg viewBox="0 0 16 16"><circle cx="6" cy="9" r="4" fill="#8fd6ff"/><circle cx="11" cy="6" r="3" fill="#bfe8ff"/><circle cx="11.5" cy="12" r="2" fill="#d9f3ff"/></svg>'],
+  ['energy','Енергія','<svg viewBox="0 0 16 16"><path d="M9 1L3 9h4l-1 6 6-8H8z" fill="#f5a623"/></svg>'],
+  ['mood','Настрій','<svg viewBox="0 0 16 16"><path d="M8 14.5C3 11 1 8.5 1 5.6 1 3.4 2.8 2 4.6 2 6 2 7.3 2.8 8 4c.7-1.2 2-2 3.4-2C13.2 2 15 3.4 15 5.6c0 2.9-2 5.4-7 8.9z" fill="#ff5c8a"/></svg>']
+];
+$('#needs').innerHTML = NEEDS.map(([k, l, ic]) => `<div class="nd" id="nd-${k}" aria-label="${l}"><span class="lbl">${ic}${l}</span><span class="tr"><i></i></span></div>`).join('');
+const ncol = v => v < 25 ? '#f07878' : v < 55 ? '#f2bd61' : '#5cc76a';
+function hud(){
+  for (const [k] of NEEDS){ const i = $(`#nd-${k} i`); i.style.width = S[k] + '%'; i.style.background = ncol(S[k]); }
+  $('#hv').textContent = Math.round((S.food + S.water + S.clean + S.energy + S.mood) / 5);
+  $('#cv').textContent = Math.round(S.coins);
+}
+
+// ───── Розміри сцени ─────
+// у концепті різні пози намальовано в різному масштабі; ці множники вирівнюють котика за розміром голови
+const NAT = { idle:[271,518,1], walk:[92,86,4.3], run:[103,83,4.3], jump:[122,93,4.3], eat:[268,275,1.3], play:[229,312,1.9], bath:[268,329,1.5], sleep:[333,274,1.55], nap:[129,76,4.3] };
+let U = 300, W = innerWidth, BASE = 170;
+function layout(){
+  W = innerWidth; const H = innerHeight;
+  U = Math.round(Math.min(380, H * 0.43, W * 0.88));
+  BASE = Math.round(96 + 14 + Math.max(36, H * 0.06));
+  document.documentElement.style.setProperty('--U', U + 'px');
+  document.documentElement.style.setProperty('--base', BASE + 'px');
+  document.documentElement.style.setProperty('--floor', (BASE + U * 0.42) + 'px');
+  for (const p of $$('.pose')){ const [w, h, f] = NAT[p.dataset.p]; const sh = h * f * U / 518; p.style.width = (w / h * sh) + 'px'; p.dataset.h = sh; }
+  if (!moving) X = clampX(X);
+  place();
+}
+
+// ───── Котик: стани й переходи ─────
+const cat = $('#cat');
+let pose = 'idle', X = innerWidth * 0.58, facing = 1, busy = false, moving = null, jy = 0, sleepT = null;
+const poseEl = p => $(`.pose[data-p="${p}"]`);
+function setPose(p){
+  if (p === pose) return;
+  poseEl(pose).classList.remove('on'); poseEl(p).classList.add('on'); pose = p;
+  $('#pEat').classList.remove('drinking');
+}
+function place(){ cat.style.left = X + 'px'; cat.style.setProperty('--jy', jy + 'px'); cat.classList.toggle('flip', facing < 0); placeBubble(); }
+const clampX = x => Math.max(U * 0.24, Math.min(W - U * 0.28, x));
+function moveTo(tx, run, done, free){
+  if (!free) tx = clampX(tx);
+  const dist = Math.abs(tx - X); if (dist < 4){ done && done(); return; }
+  facing = tx < X ? -1 : 1;
+  const useRun = run ?? dist > W * 0.38; const sp = (useRun ? 2.1 : 0.9) * U;
+  setPose(useRun ? 'run' : 'walk');
+  moving = { tx, sp, done };
+}
+function jumpTo(tx, h, dur, done){
+  tx = clampX(tx); facing = tx < X ? -1 : 1; setPose('jump');
+  const x0 = X, t0 = performance.now();
+  moving = { jump:true, step(now){ const k = Math.min(1, (now - t0) / dur); X = x0 + (tx - x0) * k; jy = -4 * h * k * (1 - k); if (k >= 1){ jy = 0; moving = null; done && done(); } } };
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (moving){
+    if (moving.jump) moving.step(now);
+    else { const d = moving.tx - X, s = moving.sp * dt; if (Math.abs(d) <= s){ X = moving.tx; const cb = moving.done; moving = null; setPose('idle'); cb && cb(); } else X += Math.sign(d) * s; }
+    place();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ───── Бульбашка, ефекти ─────
+const ICON = {
+  ok:'<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#3fbf55"/><path d="M6 11.5l3.2 3.2L16 8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pad:'<svg viewBox="0 0 22 22"><path d="M6 6h10a4.5 4.5 0 0 1 4.5 4.5v2.5a3 3 0 0 1-5.2 2L14 13.5H8L6.7 15a3 3 0 0 1-5.2-2v-2.5A4.5 4.5 0 0 1 6 6z" fill="#5b5fd6"/><path d="M6 8.5v4M4 10.5h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  drop:'<svg viewBox="0 0 22 22"><path d="M11 2C8 7 5 10 5 14a6 6 0 0 0 12 0c0-4-3-7-6-12z" fill="#3fa5e8"/></svg>',
+  moon:'<svg viewBox="0 0 22 22"><path d="M17 14A8 8 0 1 1 9 3a6 6 0 0 0 8 11z" fill="#4b55c9"/></svg>',
+  bowl:'<svg viewBox="0 0 22 22"><ellipse cx="11" cy="9" rx="8" ry="2.5" fill="#e8a24c"/><path d="M3 9.5Q4 18 11 18t8-8.5Q16 12 11 12T3 9.5z" fill="#3f8ee8"/></svg>',
+  heart:'<svg viewBox="0 0 22 22"><path d="M11 19C4 14.5 1.5 11 1.5 7.5 1.5 4.6 3.8 2.5 6.4 2.5c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.6 0 4.9 2.1 4.9 5 0 3.5-2.5 7-9.5 11.5z" fill="#ff5c8a"/></svg>',
+  sad:'<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#ffd34d"/><circle cx="7.5" cy="9" r="1.4" fill="#5a3a00"/><circle cx="14.5" cy="9" r="1.4" fill="#5a3a00"/><path d="M7 15.5q4-3 8 0" stroke="#5a3a00" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+  smile:'<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#ffd34d"/><circle cx="7.5" cy="9" r="1.4" fill="#5a3a00"/><circle cx="14.5" cy="9" r="1.4" fill="#5a3a00"/><path d="M6.5 13q4.5 4 9 0" stroke="#5a3a00" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
+};
+let bubT;
+function say(text, icon = 'smile', ms = 2400){
+  const b = $('#bubble'); b.innerHTML = ''; const t = document.createElement('span'); t.textContent = text; b.insertAdjacentHTML('afterbegin', ICON[icon] || '');
+  b.appendChild(t); b.classList.add('on'); placeBubble(); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), ms);
+}
+function placeBubble(){
+  const b = $('#bubble'), p = poseEl(pose), h = +p.dataset.h || U;
+  const x = Math.min(W - b.offsetWidth - 10, Math.max(10, X + U * 0.05));
+  b.style.left = x + 'px'; b.style.bottom = (BASE + h * 0.86 - jy) + 'px';
+}
+function fx(html, x, y, cls = 'fx', dx = 0){ const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--dx', dx + 'px'); e.innerHTML = html; document.body.appendChild(e); setTimeout(() => e.remove(), 2700); return e; }
+const catTop = () => innerHeight - BASE - (+poseEl(pose).dataset.h || U);
+function hearts(n = 4){ for (let i = 0; i < n; i++) setTimeout(() => fx(`<svg width="${18 + Math.random()*12}" viewBox="0 0 22 22">${ICON.heart.replace(/<\/?svg[^>]*>/g, '')}</svg>`, X - U*0.25 + Math.random()*U*0.5, catTop() + U*0.2 + Math.random()*40, 'fx', (Math.random()-.5)*50), i * 140); }
+function coinFx(n){ fx(`<span style="font-weight:900;color:#c98a00;font-size:20px;text-shadow:0 2px 0 #fff">+${n}</span>`, X + U*0.15, catTop() + 20); }
+
+// ───── Дії ─────
+function lock(v){ busy = v; for (const b of $$('.act')) if (b.id !== 'aSleep' && b.id !== 'aShop') b.disabled = v; }
+function needBusy(){ if (busy){ say(pose === 'sleep' ? 'Ш-ш-ш… котик спить' : 'Зачекай, я зайнятий', 'smile', 1400); return true; } return false; }
+const later = (ms, fn) => setTimeout(fn, ms);
+function bowlCenter(el){ const r = el.getBoundingClientRect(); return r.left + r.width / 2; }
+function feed(){
+  if (needBusy()) return;
+  if (S.coins < 8){ say('Потрібно 8 монет на корм', 'sad'); return; }
+  lock(true); const bx = bowlCenter($('#food')), ew = parseFloat(poseEl('eat').style.width);
+  moveTo(bx - 0.12 * ew, undefined, () => {
+    $('#food').classList.add('off'); facing = 1; place(); setPose('eat'); S.coins -= 8; say('Смачно!', 'ok', 3200);
+    const iv = setInterval(() => fx('<span style="display:block;width:6px;height:6px;border-radius:3px;background:#e8a24c"></span>', bx - 20 + Math.random()*40, innerHeight - BASE - 40, 'fx', (Math.random()-.5)*30), 420);
+    later(3600, () => { clearInterval(iv); S.food = Math.min(100, S.food + 30); S.mood = Math.min(100, S.mood + 5); save(); hud(); setPose('idle'); $('#food').classList.remove('off'); hearts(3); lock(false); });
+  });
+}
+function drink(){
+  if (needBusy()) return;
+  lock(true); const bx = bowlCenter($('#water')), ew = parseFloat(poseEl('eat').style.width);
+  moveTo(Math.max(ew * 0.36, bx + 0.12 * ew), false, () => {
+    $('#water').classList.add('off'); facing = -1; place(); setPose('eat'); $('#pEat').classList.add('drinking'); say('Буль-буль!', 'drop', 3000);
+    later(3000, () => { S.water = Math.min(100, S.water + 35); save(); hud(); facing = 1; setPose('idle'); place(); $('#water').classList.remove('off'); lock(false); });
+  });
+}
+function play(){
+  if (needBusy()) return;
+  if (S.energy < 12){ say('Я втомився… спершу поспати', 'sad'); return; }
+  lock(true); const wand = $('#wand'); wand.classList.add('on'); say('Граємо!', 'pad', 2000);
+  const fxp = W * 0.74;
+  moveTo(fxp - U * 0.95, true, () => {
+    jumpTo(fxp - U * 0.45, U * 0.42, 620, () => {
+      facing = 1; setPose('play'); place(); hearts(3);
+      later(3200, () => { wand.classList.remove('on'); S.mood = Math.min(100, S.mood + 25); S.energy = Math.max(0, S.energy - 17); S.food = Math.max(0, S.food - 5); S.coins += 10; coinFx(10); save(); hud(); setPose('idle'); lock(false); });
+    });
+  });
+}
+function bath(){
+  if (needBusy()) return;
+  lock(true);
+  moveTo(W * 0.56, undefined, () => {
+    setPose('bath'); $('#shower').classList.add('on'); say('Чисто!', 'ok', 3600);
+    const top = catTop(), iv = setInterval(() => {
+      for (let i = 0; i < 3; i++) fx('', X - 30 + Math.random()*60, top - U*0.15 + Math.random()*20, 'drop');
+      const s = 10 + Math.random()*22; const b = fx('', X - U*0.4 + Math.random()*U*0.8, top + U*0.45 + Math.random()*U*0.2, 'bub', (Math.random()-.5)*60); b.style.width = b.style.height = s + 'px';
+    }, 180);
+    later(3800, () => { clearInterval(iv); $('#shower').classList.remove('on'); S.clean = Math.min(100, S.clean + 45); S.mood = Math.max(0, S.mood - 3); save(); hud(); setPose('idle'); hearts(2); lock(false); });
+  });
+}
+function sleep(){
+  if (pose === 'sleep' || pose === 'nap'){ wake(); return; }
+  if (needBusy()) return;
+  lock(true);
+  moveTo(W * 0.56, undefined, () => {
+    setPose('sleep'); $('#night').classList.add('on'); say('Добраніч!', 'moon', 2600);
+    $('#sleepLbl').textContent = 'Збудити'; $('#aSleep').classList.add('wake');
+    sleepT = setInterval(() => { const z = fx('Z', X + U*0.05 + Math.random()*20, catTop() + U*0.1, 'zz'); z.style.fontSize = (18 + Math.random()*14) + 'px'; }, 1300);
+  });
+}
+function nap(){ lock(true); setPose('nap'); say('Хр-р-р…', 'moon', 2600); $('#sleepLbl').textContent = 'Збудити'; $('#aSleep').classList.add('wake'); sleepT = setInterval(() => fx('Z', X + U*0.2, catTop(), 'zz'), 1500); }
+function wake(){
+  if (pose !== 'sleep' && pose !== 'nap') return;
+  clearInterval(sleepT); sleepT = null; $('#night').classList.remove('on');
+  setPose('idle'); $('#sleepLbl').textContent = 'Спати'; $('#aSleep').classList.remove('wake'); say('Мяу! Я виспався', 'smile'); lock(false);
+}
+function pet(){
+  if (pose === 'sleep' || pose === 'nap'){ wake(); return; }
+  if (busy || pose !== 'idle') return;
+  S.mood = Math.min(100, S.mood + 8); if (Math.random() < 0.5){ S.coins += 1; coinFx(1); }
+  save(); hud(); hearts(5); say('Мур-р-р', 'heart', 1800);
+  $('#sit').animate([{ transform:'scale(1)' }, { transform:'scale(1.04,.97)' }, { transform:'scale(1)' }], { duration:420, easing:'ease-out' });
+}
+
+// ───── Магазин і налаштування ─────
+const SHOP = [
+  ['bow','Рожевий бантик',30,'<svg viewBox="0 0 80 50"><path d="M40 25 L6 6 Q0 25 6 44 Z" fill="#ff5c8a"/><path d="M40 25 L74 6 Q80 25 74 44 Z" fill="#ff5c8a"/><circle cx="40" cy="25" r="9" fill="#e23f71"/></svg>'],
+  ['scarf','Синій шарфик',50,'<svg viewBox="0 0 140 90"><path d="M6 20 Q70 52 134 14 L130 36 Q70 74 10 42 Z" fill="#6f83cf"/><path d="M84 46 L96 88 L78 86 L72 50 Z" fill="#5a6fc0"/></svg>'],
+  ['glasses','Окуляри-серця',60,'<svg viewBox="0 0 160 60"><path d="M40 10 C20 -6 -6 14 12 34 L40 56 L68 34 C86 14 60 -6 40 10z" fill="rgba(255,92,138,.45)" stroke="#ff2d6f" stroke-width="5"/><path d="M118 10 C98 -6 72 14 90 34 L118 56 L146 34 C164 14 138 -6 118 10z" fill="rgba(255,92,138,.45)" stroke="#ff2d6f" stroke-width="5"/></svg>'],
+  ['crown','Золота корона',90,'<svg viewBox="0 0 90 60"><path d="M6 54 L2 14 L24 34 L45 4 L66 34 L88 14 L84 54 Z" fill="#ffcf4d" stroke="#e0a21a" stroke-width="3"/></svg>']
+];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#ov').hidden = false; }
+const closeSheet = () => { $('#ov').hidden = true; };
+function wear(){ for (const [id] of SHOP) $('#acc-' + id).classList.toggle('on', S.wear === id); }
+function shop(){
+  openSheet(`<h2>Магазин</h2><p>Аксесуари видно, коли котик сидить на килимку. Монети: <b>${Math.round(S.coins)}</b></p>` + SHOP.map(([id, n, price, ic]) => {
+    const own = S.owned.includes(id), on = S.wear === id;
+    return `<div class="item"><span class="ic">${ic}</span><span class="nm">${n}<small>${own ? (on ? 'Одягнено' : 'Куплено') : price + ' монет'}</small></span>
+      <button class="pbtn ${own ? (on ? 'on' : 'alt') : ''}" data-shop="${id}">${own ? (on ? 'Зняти' : 'Одягнути') : 'Купити'}</button></div>`;
+  }).join(''));
+}
+function settings(){
+  const avg = Math.round((S.food + S.water + S.clean + S.energy + S.mood) / 5);
+  openSheet(`<h2>${esc(S.name)}</h2><p>Абіссинський котик · самопочуття ${avg} з 100</p>
+    <div class="mb">${NEEDS.map(([k, l]) => `<span>${l}</span><span class="tr"><i style="width:${S[k]}%;background:${ncol(S[k])}"></i></span><span>${Math.round(S[k])}</span>`).join('')}</div>
+    <label for="nm" style="font-weight:800">Ім’я котика</label>
+    <div class="row" style="margin:6px 0 14px"><input class="inp" id="nm" maxlength="30" value="${esc(S.name)}"><button class="pbtn on" data-set="name">OK</button></div>
+    <p style="font-size:13px">Прогрес зберігається на цьому телефоні. Потреби поволі падають, навіть коли гру закрито.</p>
+    <button class="pbtn alt" data-set="reset" style="width:100%">Почати спочатку</button>`);
+}
+$('#ov').addEventListener('click', e => {
+  if (e.target.id === 'ov'){ closeSheet(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.shop){
+    const id = b.dataset.shop, it = SHOP.find(x => x[0] === id);
+    if (!S.owned.includes(id)){ if (S.coins < it[2]){ say(`Потрібно ${it[2]} монет`, 'sad'); return; } S.coins -= it[2]; S.owned.push(id); S.wear = id; say('Обнова!', 'ok'); hearts(3); }
+    else S.wear = S.wear === id ? '' : id;
+    wear(); save(); hud(); shop();
+  }
+  if (b.dataset.set === 'name'){ const v = $('#nm').value.trim().slice(0, 30); if (v){ S.name = v; save(); closeSheet(); say(`Тепер я ${v}!`, 'heart'); } }
+  if (b.dataset.set === 'reset'){ if (b.dataset.sure){ Object.assign(S, DEF, { owned:[], name:S.name }); save(); wear(); hud(); closeSheet(); say('Привіт! Почнемо спочатку', 'smile'); } else { b.dataset.sure = '1'; b.textContent = 'Точно? Натисни ще раз'; } }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ───── Події ─────
+$('#aFeed').onclick = feed; $('#aPlay').onclick = play; $('#aBath').onclick = bath; $('#aSleep').onclick = sleep; $('#aShop').onclick = shop;
+$('#food').onclick = feed; $('#water').onclick = drink; $('#yarn').onclick = play;
+$('#gear').onclick = settings; $('#heart').onclick = settings;
+$('#plus').onclick = () => say('Монети: гратися +10, гладити — іноді +1', 'heart', 3200);
+cat.addEventListener('click', e => { if (e.target.closest('.pose.on')) pet(); });
+// дотик до підлоги — котик іде туди (далеко — біжить)
+$('#room').addEventListener('click', e => {
+  if (busy) return;
+  const floorTop = innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--floor'));
+  if (e.clientY < floorTop) { say('Мяу?', 'smile', 1000); return; }
+  if (pose !== 'idle' && !moving) return;
+  moveTo(e.clientX);
+});
+// кліпання, бездіяльність, підказки потреб
+(function blink(){ setTimeout(() => { if (pose === 'idle'){ const s = $('#sit'); s.classList.remove('blink'); void s.offsetWidth; s.classList.add('blink'); } blink(); }, 2400 + Math.random()*3600); })();
+let idleT = 0;
+setInterval(() => {
+  const asleep = pose === 'sleep' || pose === 'nap';
+  if (asleep){ S.energy = Math.min(100, S.energy + (pose === 'sleep' ? 3 : 1.5)); if (S.energy >= 100) wake(); }
+  else { S.food -= 0.12; S.water -= 0.15; S.clean -= 0.05; S.energy -= 0.06; S.mood -= 0.08; }
+  clampAll(); hud(); save();
+  if (!busy && pose === 'idle' && !moving){
+    idleT++;
+    if (S.energy < 8){ nap(); return; }
+    if (idleT % 9 === 0){
+      const low = NEEDS.filter(([k]) => S[k] < 30);
+      if (low.length){ const k = low[0][0]; say({ food:'Хочу їсти!', water:'Хочу пити!', clean:'Мене б помити…', energy:'Я втомився', mood:'Мені сумно, пограй зі мною' }[k], 'sad', 2600); }
+      else if (Math.random() < 0.6) moveTo(W * (0.42 + Math.random() * 0.32), false);
+    }
+  } else idleT = 0;
+}, 1000);
+addEventListener('resize', layout);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+layout(); hud(); wear(); requestAnimationFrame(frame);
+setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2600), 600);
+}
+</script>
+</body>
+</html>

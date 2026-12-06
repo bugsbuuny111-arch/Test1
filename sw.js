@@ -1,6 +1,6 @@
 // Кешує лише оболонку застосунку. Дані пари завжди беруться із Supabase і не кешуються.
-const CACHE = 'mi-shell-v6';
-const SHELL = ['./', './index.html', './game.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './badge-72.png'];
+const CACHE = 'mi-shell-v7';
+const SHELL = ['./', './index.html', './pet.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './badge-72.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

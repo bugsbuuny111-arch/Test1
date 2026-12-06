@@ -400,8 +400,8 @@ function petSheet(){
   sheet(`<div style="text-align:center"><div class="pet-hero">${petSvg(p.kind, petColor(p.kind, p.breed), 128)}</div>
     <h2>${esc(p.name)}</h2><p class="mute" style="margin:4px 0">${p.kind === 'cat' ? 'Кіт' : 'Собака'}${p.breed ? ' · ' + esc(p.breed) : ''}</p>
     <p class="small mute" style="margin:0 0 14px">З вами з ${esc(fmtD(ymd(new Date(p.created_at))))} · завів(ла) ${esc(nameOf(p.author_id))}</p></div>
-    ${p.kind === 'cat' ? `<a class="btn w" style="margin-bottom:12px;text-decoration:none" href="game.html?name=${encodeURIComponent(p.name)}">Пограти з ${esc(p.name)} у саду</a>` : ''}
-    <div class="banner info">Бета-тест. ${p.kind === 'cat' ? 'Міні-гра вже є; незабаром годування, настрій і догляд.' : 'Міні-гра поки лише для котиків; незабаром годування, настрій і догляд.'}</div>
+    ${p.kind === 'cat' ? `<a class="btn w" style="margin-bottom:12px;text-decoration:none" href="pet.html?name=${encodeURIComponent(p.name)}">Доглядати за ${esc(p.name)}</a>` : ''}
+    <div class="banner info">Бета-тест. ${p.kind === 'cat' ? 'Гра-догляд уже є: годування, вода, ігри, купання, сон і магазин.' : 'Міні-гра поки лише для котиків; незабаром годування, настрій і догляд.'}</div>
     <div class="row"><button class="btn ghost" style="flex:1" data-act="petEdit">Змінити</button><button class="btn danger" style="flex:1" data-act="petDel">Почати заново</button></div>`);
 }
 function petEditSheet(){
