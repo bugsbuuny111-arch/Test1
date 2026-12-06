@@ -181,6 +181,8 @@ img{-webkit-user-drag:none;user-drag:none}
 .nd svg{width:13px;height:13px;flex:none}
 .nd .tr{width:100%;height:6px;border-radius:3px;background:rgba(90,50,70,.15);overflow:hidden}
 .nd .tr i{display:block;height:100%;border-radius:3px;background:#5cc76a;transition:width .4s,background .4s}
+#sync{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:calc(var(--st) + 128px);background:rgba(255,255,255,.72);border-radius:12px;padding:3px 10px;font-size:11.5px;font-weight:700;color:#6b4a5a;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#sync i{width:7px;height:7px;border-radius:50%;background:#bbb;display:block}#sync.ok i{background:#3fbf55}
 #bar{position:fixed;z-index:7;left:8px;right:8px;bottom:calc(var(--sb) + 10px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .act{border:0;border-radius:20px;padding:8px 2px 7px;background:linear-gradient(#a6ec8f,#6dcf5c);box-shadow:0 5px 0 #3f9c38,0 8px 14px rgba(40,90,30,.3),inset 0 2px 0 rgba(255,255,255,.6);color:#1e4d1a;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:76px;justify-content:center}
 .act svg{width:36px;height:36px}
@@ -196,6 +198,7 @@ img{-webkit-user-drag:none;user-drag:none}
   <button id="gear" aria-label="Налаштування"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <div id="needs"></div>
+<div id="sync" role="status"><i></i><span id="syncT">Підключаю…</span></div>
 <nav id="bar">
   <button class="act" id="aFeed"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 3v12a4 4 0 0 0 3 3.9V33h3V18.9A4 4 0 0 0 18 15V3h-2v10h-1.5V3h-2v10H11V3z" fill="#e8473f"/><path d="M27 3c-4 0-5 6-5 10 0 3 1.5 5 3.5 5.6V33h3V3z" fill="#2e7d32"/></svg>Годувати</button>
   <button class="act" id="aPlay"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M10 10h16a7 7 0 0 1 7 7v4a5 5 0 0 1-8.7 3.4L22 22h-8l-2.3 2.4A5 5 0 0 1 3 21v-4a7 7 0 0 1 7-7z" fill="#5b5fd6"/><path d="M10 14v6M7 17h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="15.5" r="1.8" fill="#ffd34d"/><circle cx="27.5" cy="19" r="1.8" fill="#ff6b8e"/></svg>Грати</button>
@@ -228,6 +231,7 @@ img{-webkit-user-drag:none;user-drag:none}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -238,9 +242,12 @@ const DEF = { name: qName || 'Мурчик', food:76, water:80, clean:88, energy
 const S = Object.assign({}, DEF, LS.get(KEY) || {});
 if (qName) S.name = qName;
 // потреби падають з часом, навіть коли гру закрито (максимум за 2 доби)
-{ const h = Math.min(48, Math.max(0, (Date.now() - (S.t || Date.now())) / 36e5)); S.food -= 7*h; S.water -= 9*h; S.clean -= 4*h; S.energy -= 3*h; S.mood -= 5*h; clampAll(); }
+const RATE = { food:8, water:10, clean:4, energy:4, mood:6 }; // за годину
+function decay(o, h){ h = Math.min(48, Math.max(0, h)); for (const k in RATE) o[k] -= RATE[k] * h; }
+decay(S, (Date.now() - (S.t || Date.now())) / 36e5); clampAll();
 function clampAll(){ for (const k of ['food','water','clean','energy','mood']) S[k] = Math.max(0, Math.min(100, S[k])); }
-const save = () => { S.t = Date.now(); LS.set(KEY, S); };
+let REMOTE = null; // { sb, uid, petId, partner }
+const save = () => { S.t = Date.now(); if (!REMOTE) LS.set(KEY, S); };
 if (/github\.io|localhost/.test(location.host)) $('#back').hidden = false;
 
 const NEEDS = [
@@ -347,7 +354,7 @@ function feed(){
   moveTo(bx - 0.12 * ew, undefined, () => {
     $('#food').classList.add('off'); facing = 1; place(); setPose('eat'); S.coins -= 8; say('Смачно!', 'ok', 3200);
     const iv = setInterval(() => fx('<span style="display:block;width:6px;height:6px;border-radius:3px;background:#e8a24c"></span>', bx - 20 + Math.random()*40, innerHeight - BASE - 40, 'fx', (Math.random()-.5)*30), 420);
-    later(3600, () => { clearInterval(iv); S.food = Math.min(100, S.food + 30); S.mood = Math.min(100, S.mood + 5); save(); hud(); setPose('idle'); $('#food').classList.remove('off'); hearts(3); lock(false); });
+    later(3600, () => { clearInterval(iv); S.food = Math.min(100, S.food + 30); S.mood = Math.min(100, S.mood + 5); save(); hud(); commit('feed'); setPose('idle'); $('#food').classList.remove('off'); hearts(3); lock(false); });
   });
 }
 function drink(){
@@ -355,7 +362,7 @@ function drink(){
   lock(true); const bx = bowlCenter($('#water')), ew = parseFloat(poseEl('eat').style.width);
   moveTo(Math.max(ew * 0.36, bx + 0.12 * ew), false, () => {
     $('#water').classList.add('off'); facing = -1; place(); setPose('eat'); $('#pEat').classList.add('drinking'); say('Буль-буль!', 'drop', 3000);
-    later(3000, () => { S.water = Math.min(100, S.water + 35); save(); hud(); facing = 1; setPose('idle'); place(); $('#water').classList.remove('off'); lock(false); });
+    later(3000, () => { S.water = Math.min(100, S.water + 35); save(); hud(); commit('drink'); facing = 1; setPose('idle'); place(); $('#water').classList.remove('off'); lock(false); });
   });
 }
 function play(){
@@ -366,7 +373,7 @@ function play(){
   moveTo(fxp - U * 0.95, true, () => {
     jumpTo(fxp - U * 0.45, U * 0.42, 620, () => {
       facing = 1; setPose('play'); place(); hearts(3);
-      later(3200, () => { wand.classList.remove('on'); S.mood = Math.min(100, S.mood + 25); S.energy = Math.max(0, S.energy - 17); S.food = Math.max(0, S.food - 5); S.coins += 10; coinFx(10); save(); hud(); setPose('idle'); lock(false); });
+      later(3200, () => { wand.classList.remove('on'); S.mood = Math.min(100, S.mood + 25); S.energy = Math.max(0, S.energy - 17); S.food = Math.max(0, S.food - 5); S.coins += 10; coinFx(10); save(); hud(); commit('play'); setPose('idle'); lock(false); });
     });
   });
 }
@@ -379,7 +386,7 @@ function bath(){
       for (let i = 0; i < 3; i++) fx('', X - 30 + Math.random()*60, top - U*0.15 + Math.random()*20, 'drop');
       const s = 10 + Math.random()*22; const b = fx('', X - U*0.4 + Math.random()*U*0.8, top + U*0.45 + Math.random()*U*0.2, 'bub', (Math.random()-.5)*60); b.style.width = b.style.height = s + 'px';
     }, 180);
-    later(3800, () => { clearInterval(iv); $('#shower').classList.remove('on'); S.clean = Math.min(100, S.clean + 45); S.mood = Math.max(0, S.mood - 3); save(); hud(); setPose('idle'); hearts(2); lock(false); });
+    later(3800, () => { clearInterval(iv); $('#shower').classList.remove('on'); S.clean = Math.min(100, S.clean + 45); S.mood = Math.max(0, S.mood - 3); save(); hud(); commit('bath'); setPose('idle'); hearts(2); lock(false); });
   });
 }
 function sleep(){
@@ -396,13 +403,13 @@ function nap(){ lock(true); setPose('nap'); say('Хр-р-р…', 'moon', 2600); 
 function wake(){
   if (pose !== 'sleep' && pose !== 'nap') return;
   clearInterval(sleepT); sleepT = null; $('#night').classList.remove('on');
-  setPose('idle'); $('#sleepLbl').textContent = 'Спати'; $('#aSleep').classList.remove('wake'); say('Мяу! Я виспався', 'smile'); lock(false);
+  setPose('idle'); $('#sleepLbl').textContent = 'Спати'; $('#aSleep').classList.remove('wake'); say('Мяу! Я виспався', 'smile'); lock(false); commit('sleep');
 }
 function pet(){
   if (pose === 'sleep' || pose === 'nap'){ wake(); return; }
   if (busy || pose !== 'idle') return;
   S.mood = Math.min(100, S.mood + 8); if (Math.random() < 0.5){ S.coins += 1; coinFx(1); }
-  save(); hud(); hearts(5); say('Мур-р-р', 'heart', 1800);
+  save(); hud(); hearts(5); say('Мур-р-р', 'heart', 1800); commit('pet', 4000);
   $('#sit').animate([{ transform:'scale(1)' }, { transform:'scale(1.04,.97)' }, { transform:'scale(1)' }], { duration:420, easing:'ease-out' });
 }
 
@@ -430,7 +437,7 @@ function settings(){
     <div class="mb">${NEEDS.map(([k, l]) => `<span>${l}</span><span class="tr"><i style="width:${S[k]}%;background:${ncol(S[k])}"></i></span><span>${Math.round(S[k])}</span>`).join('')}</div>
     <label for="nm" style="font-weight:800">Ім’я котика</label>
     <div class="row" style="margin:6px 0 14px"><input class="inp" id="nm" maxlength="30" value="${esc(S.name)}"><button class="pbtn on" data-set="name">OK</button></div>
-    <p style="font-size:13px">Прогрес зберігається на цьому телефоні. Потреби поволі падають, навіть коли гру закрито.</p>
+    <p style="font-size:13px">${REMOTE ? `Котик спільний${REMOTE.partner ? ' з ' + esc(REMOTE.partner) : ''}: дії бачите ви обоє.` : 'Прогрес зберігається лише на цьому телефоні. Увійдіть у застосунок «Ми», щоб котик став спільним.'} Потреби поволі падають, навіть коли гру закрито.</p>
     <button class="pbtn alt" data-set="reset" style="width:100%">Почати спочатку</button>`);
 }
 $('#ov').addEventListener('click', e => {
@@ -440,12 +447,60 @@ $('#ov').addEventListener('click', e => {
     const id = b.dataset.shop, it = SHOP.find(x => x[0] === id);
     if (!S.owned.includes(id)){ if (S.coins < it[2]){ say(`Потрібно ${it[2]} монет`, 'sad'); return; } S.coins -= it[2]; S.owned.push(id); S.wear = id; say('Обнова!', 'ok'); hearts(3); }
     else S.wear = S.wear === id ? '' : id;
-    wear(); save(); hud(); shop();
+    wear(); save(); hud(); shop(); commit('shop');
   }
-  if (b.dataset.set === 'name'){ const v = $('#nm').value.trim().slice(0, 30); if (v){ S.name = v; save(); closeSheet(); say(`Тепер я ${v}!`, 'heart'); } }
-  if (b.dataset.set === 'reset'){ if (b.dataset.sure){ Object.assign(S, DEF, { owned:[], name:S.name }); save(); wear(); hud(); closeSheet(); say('Привіт! Почнемо спочатку', 'smile'); } else { b.dataset.sure = '1'; b.textContent = 'Точно? Натисни ще раз'; } }
+  if (b.dataset.set === 'name'){ const v = $('#nm').value.trim().slice(0, 30); if (v){ S.name = v; save(); closeSheet(); say(`Тепер я ${v}!`, 'heart'); commit('rename'); } }
+  if (b.dataset.set === 'reset'){ if (b.dataset.sure){ Object.assign(S, DEF, { owned:[], name:S.name }); save(); wear(); hud(); closeSheet(); say('Привіт! Почнемо спочатку', 'smile'); commit('reset'); } else { b.dataset.sure = '1'; b.textContent = 'Точно? Натисни ще раз'; } }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ───── Спільний котик (Supabase) ─────
+const SB_URL = 'https://qoqajsupdkyfmslxjvxy.supabase.co', SB_KEY = 'sb_publishable_7j7mv4qvFtpkJShY8SDJwg_Z-hfZSu2';
+const VERB = { feed:'погодував(ла) котика', drink:'напоїв(ла) котика', play:'погрався(лася) з котиком', bath:'викупав(ла) котика', sleep:'вклав(ла) котика поспати', pet:'погладив(ла) котика', shop:'купив(ла) котику обнову', rename:'дав(ла) котику нове ім’я', reset:'почав(ла) догляд спочатку' };
+const syncState = (t, ok) => { $('#syncT').textContent = t; $('#sync').classList.toggle('ok', !!ok); };
+const pending = {}; let lastLocalAt = 0;
+function fromRow(r){
+  const o = { food:r.food, water:r.water, clean:r.clean, energy:r.energy, mood:r.mood };
+  decay(o, (Date.now() - Date.parse(r.stats_at)) / 36e5);
+  Object.assign(S, o, { coins:r.coins, owned:r.owned || [], wear:r.wear || '', name:r.name }); clampAll(); wear(); hud();
+}
+function commit(action, throttle = 0){
+  if (!REMOTE) return;
+  const run = async () => {
+    const now = new Date().toISOString(); lastLocalAt = Date.now();
+    const row = { food:S.food, water:S.water, clean:S.clean, energy:S.energy, mood:S.mood, coins:Math.round(S.coins), owned:S.owned, wear:S.wear, name:S.name, stats_at:now, last_action:action, last_by:REMOTE.uid, last_at:now };
+    const { error } = await REMOTE.sb.from('pets').update(row).eq('id', REMOTE.petId);
+    if (error){ console.error(error); syncState('Не вдалося зберегти — перевір інтернет'); } else syncState(`Спільний${REMOTE.partner ? ' з ' + REMOTE.partner : ''} · збережено`, true);
+  };
+  if (!throttle) return run();
+  clearTimeout(pending[action]); pending[action] = setTimeout(run, throttle);
+}
+async function connect(){
+  if (!window.supabase){ syncState('Лише на цьому телефоні'); return; }
+  try {
+    const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth:{ persistSession:true, autoRefreshToken:true } });
+    const { data:{ session } } = await sb.auth.getSession();
+    if (!session){ syncState('Лише на цьому телефоні · увійди в «Ми»'); return; }
+    const uid = session.user.id;
+    const m = await sb.from('couple_members').select('couple_id').eq('user_id', uid).maybeSingle();
+    if (m.error || !m.data){ syncState('Лише на цьому телефоні · немає пари'); return; }
+    const [pr, ms] = await Promise.all([ sb.from('pets').select('*').eq('couple_id', m.data.couple_id).maybeSingle(), sb.from('couple_members').select('user_id,display_name').eq('couple_id', m.data.couple_id) ]);
+    if (pr.error) throw pr.error;
+    if (!pr.data || pr.data.kind !== 'cat'){ syncState('Лише на цьому телефоні · спершу заведіть котика в «Ми»'); return; }
+    const partner = (ms.data || []).find(x => x.user_id !== uid)?.display_name || '';
+    REMOTE = { sb, uid, petId:pr.data.id, partner };
+    fromRow(pr.data);
+    syncState(`Спільний${partner ? ' з ' + partner : ''}`, true);
+    sb.channel('pet-' + pr.data.id).on('postgres_changes', { event:'UPDATE', schema:'public', table:'pets', filter:`id=eq.${pr.data.id}` }, ev => {
+      const r = ev.new; if (!r) return;
+      if (r.last_by === uid && Date.now() - lastLocalAt < 8000) return;
+      const asleep = pose === 'sleep' || pose === 'nap'; const e = S.energy;
+      fromRow(r); if (asleep) S.energy = Math.max(S.energy, e);
+      if (r.last_by && r.last_by !== uid && VERB[r.last_action]) { say(`${partner || 'Партнер'} ${VERB[r.last_action]}`, 'heart', 3400); hearts(2); }
+    }).subscribe(st => { if (st === 'SUBSCRIBED') syncState(`Спільний${partner ? ' з ' + partner : ''} · наживо`, true); });
+    document.addEventListener('visibilitychange', async () => { if (!document.hidden && REMOTE){ const r = await sb.from('pets').select('*').eq('id', REMOTE.petId).maybeSingle(); if (r.data) fromRow(r.data); } });
+  } catch(e){ console.error(e); syncState('Немає зв’язку · дані лише на цьому телефоні'); }
+}
 
 // ───── Події ─────
 $('#aFeed').onclick = feed; $('#aPlay').onclick = play; $('#aBath').onclick = bath; $('#aSleep').onclick = sleep; $('#aShop').onclick = shop;
@@ -467,7 +522,7 @@ let idleT = 0;
 setInterval(() => {
   const asleep = pose === 'sleep' || pose === 'nap';
   if (asleep){ S.energy = Math.min(100, S.energy + (pose === 'sleep' ? 3 : 1.5)); if (S.energy >= 100) wake(); }
-  else { S.food -= 0.12; S.water -= 0.15; S.clean -= 0.05; S.energy -= 0.06; S.mood -= 0.08; }
+  else decay(S, 1 / 3600);
   clampAll(); hud(); save();
   if (!busy && pose === 'idle' && !moving){
     idleT++;
@@ -482,7 +537,7 @@ setInterval(() => {
 addEventListener('resize', layout);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 layout(); hud(); wear(); requestAnimationFrame(frame);
-setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2600), 600);
+connect().finally(() => setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2600), 300));
 }
 </script>
 </body>
