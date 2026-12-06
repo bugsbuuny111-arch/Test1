@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ми ❤️</title>
+<meta name="theme-color" content="#120c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ми">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ніжний, тихий, на двох. IDEA: нічний лист у конверті — темний папір, рожеве світло.
+   PICTURE: великий лічильник днів як сяюча цифра. COLOUR: ніч #120c10, слива, рожевий #ff5c8a.
+   TYPE: Cormorant Garamond для цифр і заголовків, Onest для тексту. LAYOUT: одна колонка, нижня навігація. */
+:root{color-scheme:dark;--bg:#120c10;--card:#1c1418;--card2:#251a20;--line:#362830;--ink:#f7eef2;--mute:#a8939d;--pink:#ff5c8a;--pink2:#ff9bb8;--plum:#5a2340;--ok:#7fd1a8;--warn:#ffb86b;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--pink)}
+textarea{resize:vertical;min-height:120px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.btn{min-height:46px;border:0;border-radius:14px;padding:0 18px;background:var(--pink);color:#1a0710;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:#ff7b8f;border:1px solid #5a2a33}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.icon svg,.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{max-width:560px;margin:0 auto;padding:calc(var(--st) + 12px) 16px calc(var(--sb) + 96px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:34px}
+.banner{border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:14px;background:#2a1a12;border:1px solid #5b3a1f;color:#ffd7ae}
+.banner.info{background:#1a1622;border-color:#3a2f4d;color:#d8ccf2}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(18,12,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(var(--sb) + 6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tab{border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;min-height:52px;cursor:pointer}
+.tab.on{color:var(--pink)}
+.hero{position:relative;overflow:hidden;text-align:center;padding:34px 18px 26px;background:radial-gradient(120% 90% at 50% 0%,#4a1b34 0%,#24121b 45%,var(--card) 100%)}
+.hero .num{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(84px,30vw,140px);line-height:.9;background:linear-gradient(180deg,#fff 0%,var(--pink2) 55%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:lining-nums}
+.hero .lab{font-size:18px;margin-top:6px;letter-spacing:.02em}
+.hero .sub{color:var(--mute);font-size:14px;margin-top:10px}
+.hero .heart{position:absolute;opacity:.12;color:var(--pink);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-6deg)}}
+.stack{display:grid;gap:12px;margin-top:12px}
+.msg{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;line-height:1.2;margin:8px 0 4px;overflow-wrap:anywhere}
+.ttl{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.ev{display:flex;gap:14px;align-items:center}
+.ev .d{flex:none;width:56px;height:60px;border-radius:14px;background:var(--plum);display:grid;place-items:center;text-align:center;line-height:1.05}
+.ev .d b{font-family:"Cormorant Garamond",serif;font-size:26px}.ev .d span{font-size:11px;color:var(--pink2)}
+.empty{text-align:center;padding:36px 18px;color:var(--mute)}
+.empty svg{width:44px;height:44px;stroke:var(--pink);fill:none;stroke-width:1.4;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:18px;overflow:hidden}
+.grid button{border:0;padding:0;aspect-ratio:1;background:var(--card2);cursor:pointer}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.list{display:grid;gap:10px}
+.note{cursor:pointer;text-align:left;width:100%;color:inherit}
+.note h3{font-size:22px}
+.note p{margin:6px 0 10px;color:#d9c9d0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--mute);padding:4px 0}
+.cal button{border:0;background:none;aspect-ratio:1;border-radius:12px;cursor:pointer;position:relative;font-size:15px}
+.cal button.o{color:#5d4c54}.cal button.t{outline:1px solid var(--pink)}.cal button.s{background:var(--pink);color:#1a0710}
+.cal button i{position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--pink2)}
+.cal button.s i{background:#1a0710}
+.rem{display:flex;gap:12px;align-items:flex-start}
+.chk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--pink);background:none;cursor:pointer;display:grid;place-items:center;margin-top:2px}
+.chk.on{background:var(--pink)}
+.chk svg{width:16px;height:16px;stroke:#1a0710;fill:none;stroke-width:3}
+.rem.done .tx{text-decoration:line-through;color:var(--mute)}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:2px 8px;background:#4a1d26;color:#ffb3c0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;border-radius:10px;min-height:40px;background:none;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--pink);color:#1a0710;font-weight:600}
+.code{font-family:"Cormorant Garamond",serif;font-size:44px;letter-spacing:.12em;text-align:center;color:var(--pink2);margin:6px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}.dot.ok{background:var(--ok)}
+.splash{min-height:100dvh;display:grid;place-items:center;text-align:center;padding:24px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:64px;line-height:1}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(5,2,4,.7);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 18px calc(var(--sb) + 18px)}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:28px;margin-bottom:6px}
+.viewer img{width:100%;border-radius:16px;display:block;max-height:65dvh;object-fit:contain;background:#000}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 84px);transform:translateX(-50%);z-index:30;background:#2e2128;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<div id="app"><div class="splash"><div><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">Завантаження…</p></div></div></div>
+<div id="ovl"></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+// Можна вписати сюди дані проєкту Supabase при розгортанні (anon/publishable key — публічний).
+const DEFAULT_CFG = { url: '', key: '' };
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const I = {
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  photo:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>',
+  left:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  right:'<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+
+const S = { cfg:null, sb:null, user:null, couple:null, members:[], tab:'home', preview:false, loading:true, err:null,
+  msgs:[], notes:[], events:[], rems:[], photos:[], urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
+
+// ───── Дати ─────
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const parseD = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const dayDiff = (a,b) => Math.round((b - a) / 864e5);
+const fmtD = s => parseD(s).toLocaleDateString('uk-UA', { day:'numeric', month:'long', year:'numeric' });
+const fmtDT = iso => new Date(iso).toLocaleString('uk-UA', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+const plural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return (a > 10 && a < 20) ? many : b === 1 ? one : (b >= 2 && b <= 4) ? few : many; };
+const MON = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const MONS = ['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
+
+function ymdDiff(s, t){
+  let y = t.getFullYear() - s.getFullYear(), m = t.getMonth() - s.getMonth(), d = t.getDate() - s.getDate();
+  if (d < 0){ m--; d += new Date(t.getFullYear(), t.getMonth(), 0).getDate(); }
+  if (m < 0){ y--; m += 12; }
+  return { y, m, d };
+}
+function allEvents(){
+  const list = S.events.map(e => ({ ...e }));
+  if (S.couple?.start_date) list.push({ id:'auto', title:'Річниця стосунків', date:S.couple.start_date, kind:'anniversary', yearly:true, auto:true });
+  return list;
+}
+function nextOcc(e){
+  const t = today(), d = parseD(e.date);
+  if (!e.yearly) return d;
+  const n = new Date(t.getFullYear(), d.getMonth(), d.getDate());
+  if (n < t) n.setFullYear(n.getFullYear() + 1);
+  return n;
+}
+function upcoming(){
+  const t = today();
+  return allEvents().map(e => ({ e, when: nextOcc(e) })).filter(x => x.when >= t && !(x.e.auto && x.when.getTime() === parseD(x.e.date).getTime())).sort((a,b) => a.when - b.when);
+}
+function occursOn(e, d){
+  const o = parseD(e.date);
+  if (!e.yearly) return o.getTime() === d.getTime();
+  return o.getMonth() === d.getMonth() && o.getDate() === d.getDate() && d.getFullYear() >= o.getFullYear();
+}
+const whenLabel = d => { const n = dayDiff(today(), d); return n === 0 ? 'сьогодні' : n === 1 ? 'завтра' : `через ${n} ${plural(n,'день','дні','днів')}`; };
+const kindName = k => ({ event:'Подія', anniversary:'Річниця', moment:'Важливий момент' }[k] || 'Подія');
+
+// ───── Допоміжне ─────
+let tt;
+function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); if (ms) tt = setTimeout(() => t.classList.remove('on'), ms); }
+const uid = () => S.user?.id;
+const nameOf = id => S.members.find(m => m.user_id === id)?.display_name || (id ? 'Партнер' : '—');
+const partner = () => S.members.find(m => m.user_id !== uid());
+function errMsg(e){
+  const m = String(e?.message || e || '');
+  if (/Failed to fetch|NetworkError|Load failed|TypeError/i.test(m)) return 'Немає з’єднання із сервером Supabase. Перевірте адресу проєкту та інтернет.';
+  if (/42P01|PGRST205|PGRST202|does not exist|schema cache/i.test(m)) return 'На сервері ще немає потрібних таблиць. Виконайте schema.sql у Supabase.';
+  if (/Invalid login credentials/i.test(m)) return 'Неправильна пошта або пароль.';
+  if (/Email not confirmed/i.test(m)) return 'Пошту ще не підтверджено. Відкрийте лист від Supabase.';
+  if (/already registered/i.test(m)) return 'Ця пошта вже зареєстрована. Увійдіть.';
+  if (/invalid_code/.test(m)) return 'Код запрошення не знайдено.';
+  if (/couple_full/.test(m)) return 'У цій парі вже двоє людей.';
+  if (/already_in_couple/.test(m)) return 'Ви вже в парі.';
+  if (/Password should be/i.test(m)) return 'Пароль має містити щонайменше 6 символів.';
+  return m || 'Щось пішло не так.';
+}
+const run = fn => async (...a) => { try { await fn(...a); } catch(e){ console.error(e); toast(errMsg(e), 4500); } };
+function guard(){
+  if (S.preview){ toast('Сервер не підключено — це перегляд інтерфейсу, нічого не зберігається.', 3800); return false; }
+  return true;
+}
+const q = async p => { const { data, error } = await p; if (error) throw error; return data; };
+
+// ───── Екрани до входу ─────
+function viewSetup(){
+  return `<div class="wrap" style="padding-bottom:40px">
+  <div style="text-align:center;margin:28px 0 22px"><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">Простір для двох</p></div>
+  <div class="banner">Сервер ще не підключено. Без нього реєстрація, синхронізація, фото й збереження не працюють.</div>
+  <div class="card">
+    <h2 style="font-size:26px">Підключення Supabase</h2>
+    <ol class="small mute" style="padding-left:18px;margin:10px 0 4px">
+      <li>Створіть проєкт на supabase.com.</li>
+      <li>У SQL Editor виконайте файл <b>schema.sql</b>.</li>
+      <li>Скопіюйте Project URL і anon (publishable) key з Settings → API.</li>
+    </ol>
+    <form data-form="cfg">
+      <label class="f" for="cu">Project URL</label><input id="cu" name="url" type="url" required placeholder="https://xxxx.supabase.co" autocomplete="off">
+      <label class="f" for="ck">Anon / publishable key</label><input id="ck" name="key" required autocomplete="off">
+      <p class="small mute">Ніколи не вставляйте сюди service_role або secret key.</p>
+      <button class="btn w" style="margin-top:6px">Підключити</button>
+    </form>
+  </div>
+  <button class="btn ghost w" style="margin-top:12px" data-act="preview">Переглянути інтерфейс без сервера</button>
+  </div>`;
+}
+function viewAuth(){
+  const reg = S.authMode === 'register';
+  return `<div class="wrap" style="padding-bottom:40px">
+  <div style="text-align:center;margin:28px 0 22px"><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">${reg ? 'Створіть акаунт' : 'З поверненням'}</p></div>
+  <div class="seg"><button data-act="authMode" data-id="login" class="${reg?'':'on'}">Вхід</button><button data-act="authMode" data-id="register" class="${reg?'on':''}">Реєстрація</button></div>
+  ${S.authMsg ? `<div class="banner info">${esc(S.authMsg)}</div>` : ''}
+  ${LS.get('mi_invite') ? `<div class="banner info">Вас запрошено в пару. Після входу код <b>${esc(LS.get('mi_invite'))}</b> підставиться автоматично.</div>` : ''}
+  <form class="card" data-form="auth">
+    <label class="f" for="ae">Пошта</label><input id="ae" name="email" type="email" required autocomplete="email">
+    <label class="f" for="ap">Пароль</label><input id="ap" name="password" type="password" minlength="6" required autocomplete="${reg?'new-password':'current-password'}">
+    <button class="btn w" style="margin-top:16px">${reg ? 'Зареєструватися' : 'Увійти'}</button>
+  </form>
+  <p class="small mute" style="text-align:center;margin-top:14px">Сервер: ${esc(hostOf(S.cfg.url))} · <button class="btn ghost" style="min-height:36px;padding:0 10px;font-size:13px" data-act="changeServer">змінити</button></p>
+  </div>`;
+}
+const hostOf = u => { try { return new URL(u).host; } catch(e){ return u; } };
+function viewPair(){
+  const inv = LS.get('mi_invite');
+  const mode = inv ? 'join' : S.pairMode;
+  return `<div class="wrap" style="padding-bottom:40px">
+  <div class="top"><h1>Ваша пара</h1><button class="icon" data-act="signOut" aria-label="Вийти">${I.left}</button></div>
+  <p class="mute">Створіть пару й надішліть код партнеру — або приєднайтеся за кодом, який отримали.</p>
+  <div class="seg"><button data-act="pairMode" data-id="create" class="${mode==='create'?'on':''}">Створити</button><button data-act="pairMode" data-id="join" class="${mode==='join'?'on':''}">Приєднатися</button></div>
+  ${mode === 'create' ? `<form class="card" data-form="create">
+    <label class="f" for="pn">Ваше ім’я</label><input id="pn" name="name" required maxlength="40">
+    <label class="f" for="ps">Дата початку стосунків</label><input id="ps" name="start" type="date" required max="${ymd(today())}">
+    <button class="btn w" style="margin-top:16px">Створити пару</button></form>`
+  : `<form class="card" data-form="join">
+    <label class="f" for="jn">Ваше ім’я</label><input id="jn" name="name" required maxlength="40">
+    <label class="f" for="jc">Код запрошення</label><input id="jc" name="code" required maxlength="6" value="${esc(inv || '')}" style="text-transform:uppercase;letter-spacing:.2em;font-size:20px;text-align:center" autocomplete="off">
+    <button class="btn w" style="margin-top:16px">Приєднатися</button></form>`}
+  </div>`;
+}
+
+// ───── Основні розділи ─────
+function viewHome(){
+  const st = S.couple?.start_date;
+  let hero;
+  if (st){
+    const s = parseD(st), n = dayDiff(s, today()), b = ymdDiff(s, today());
+    const parts = [];
+    if (b.y) parts.push(`${b.y} ${plural(b.y,'рік','роки','років')}`);
+    if (b.m) parts.push(`${b.m} ${plural(b.m,'місяць','місяці','місяців')}`);
+    if (b.d || !parts.length) parts.push(`${b.d} ${plural(b.d,'день','дні','днів')}`);
+    hero = `<div class="num">${n}</div><div class="lab">${plural(n,'день','дні','днів')} разом</div>
+      <div class="sub">${esc(parts.join(' · '))}<br>з ${esc(fmtD(st))} <button class="icon" style="display:inline-grid;width:36px;height:36px;vertical-align:middle" data-act="settings" aria-label="Змінити дату">${I.edit}</button></div>`;
+  } else {
+    hero = `<div class="num">—</div><div class="lab">днів разом</div><div class="sub">${S.preview ? 'Лічильник з’явиться після підключення сервера.' : 'Вкажіть дату початку стосунків.'}<br><button class="btn ghost" style="margin-top:10px" data-act="settings">Вказати дату</button></div>`;
+  }
+  const p = partner();
+  const fromP = S.msgs.find(m => m.author_id !== uid());
+  const mine = S.msgs.find(m => m.author_id === uid());
+  const nx = upcoming()[0];
+  return `<div class="card hero">
+      <span class="heart" style="left:8%;top:14%;width:34px">${I.heart}</span><span class="heart" style="right:10%;top:40%;width:22px;animation-delay:-3s">${I.heart}</span>
+      ${hero}</div>
+    <div class="stack">
+    <div class="card">
+      <div class="ttl"><span>${p ? `Від ${esc(p.display_name)}` : 'Повідомлення від партнера'}</span>${fromP ? `<span>${esc(fmtDT(fromP.created_at))}</span>` : ''}</div>
+      ${fromP ? `<p class="msg">«${esc(fromP.text)}»</p>` : `<p class="mute" style="margin:8px 0">${p ? 'Поки що тиша. Напишіть першим.' : S.preview ? 'Тут з’явиться повідомлення від партнера.' : 'Партнер ще не приєднався.'}</p>`}
+      <form data-form="msg" class="row" style="margin-top:10px"><input name="text" maxlength="500" placeholder="Коротке повідомлення…" autocomplete="off" required><button class="btn" aria-label="Надіслати">♥</button></form>
+      ${mine ? `<p class="small mute" style="margin:8px 0 0">Ваше останнє: «${esc(mine.text)}»</p>` : ''}
+    </div>
+    <div class="card">
+      <div class="ttl"><span>Найближча подія</span><button class="btn ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-act="tab" data-id="cal">календар</button></div>
+      ${nx ? `<div class="ev" style="margin-top:10px"><div class="d"><b>${nx.when.getDate()}</b><span>${MONS[nx.when.getMonth()]}</span></div><div><div style="font-weight:600">${esc(nx.e.title)}</div><div class="small mute">${esc(kindName(nx.e.kind))} · ${whenLabel(nx.when)}</div></div></div>`
+        : `<p class="mute" style="margin:8px 0 0">Немає запланованих подій.</p>`}
+    </div></div>`;
+}
+function viewPhotos(){
+  return `<label class="btn w" style="margin-bottom:14px" for="fileIn">${I.plus.replace('<svg','<svg style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2"')} Додати фото</label>
+    <input id="fileIn" type="file" accept="image/*" multiple hidden>
+    ${S.photos.length ? `<div class="grid">${S.photos.map(p => `<button data-act="openPhoto" data-id="${esc(p.id)}" aria-label="Фото">${S.urls[p.path] ? `<img src="${esc(S.urls[p.path])}" alt="" loading="lazy">` : ''}</button>`).join('')}</div>`
+      : `<div class="card empty">${I.photo}<div>${S.preview ? 'Галерея запрацює після підключення сервера та сховища Supabase.' : 'Спільна галерея порожня. Додайте перше фото.'}</div></div>`}`;
+}
+function viewNotes(){
+  return `<button class="btn w" style="margin-bottom:14px" data-act="note">Нова нотатка</button>
+    ${S.notes.length ? `<div class="list">${S.notes.map(n => `<button class="card note" data-act="note" data-id="${esc(n.id)}">
+      <h3>${esc(n.title || 'Без назви')}</h3><p>${esc(n.body)}</p>
+      <div class="small mute">${esc(nameOf(n.author_id))} · ${esc(fmtDT(n.created_at))}${n.updated_at && n.updated_at !== n.created_at && n.updated_by ? ` · змінено ${esc(nameOf(n.updated_by))} ${esc(fmtDT(n.updated_at))}` : ''}</div></button>`).join('')}</div>`
+      : `<div class="card empty">${I.note}<div>${S.preview ? 'Нотатки зберігатимуться після підключення сервера.' : 'Тут будуть ваші спільні нотатки: списки, плани, мрії.'}</div></div>`}`;
+}
+function viewCal(){
+  const t = today();
+  if (!S.cal) S.cal = { y:t.getFullYear(), m:t.getMonth() };
+  const { y, m } = S.cal, first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, start = new Date(y, m, 1 - off);
+  const evs = allEvents(), sel = S.calSel ? parseD(S.calSel) : null;
+  let cells = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(h => `<div class="h">${h}</div>`).join('');
+  for (let i = 0; i < 42; i++){
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const has = evs.some(e => occursOn(e, d));
+    const cls = [d.getMonth() !== m ? 'o' : '', d.getTime() === t.getTime() ? 't' : '', sel && d.getTime() === sel.getTime() ? 's' : ''].join(' ');
+    cells += `<button class="${cls}" data-act="calDay" data-id="${ymd(d)}">${d.getDate()}${has ? '<i></i>' : ''}</button>`;
+  }
+  const dayList = sel ? evs.filter(e => occursOn(e, sel)) : null;
+  const evRow = (e, when) => `<div class="card ev"><div class="d"><b>${when.getDate()}</b><span>${MONS[when.getMonth()]}</span></div>
+    <div style="flex:1"><div style="font-weight:600">${esc(e.title)}</div><div class="small mute">${esc(kindName(e.kind))}${e.yearly ? ' · щороку' : ''}${e.auto ? ' · з дати початку' : ` · ${esc(nameOf(e.author_id))}`} · ${whenLabel(when)}</div></div>
+    ${e.auto ? '' : `<button class="icon" data-act="delEvent" data-id="${esc(e.id)}" aria-label="Видалити">✕</button>`}</div>`;
+  const up = upcoming().slice(0, 12);
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="icon" data-act="calNav" data-id="-1" aria-label="Попередній місяць">${I.left}</button>
+    <h2 style="font-size:26px">${MON[m]} ${y}</h2><button class="icon" data-act="calNav" data-id="1" aria-label="Наступний місяць">${I.right}</button></div>
+    <div class="cal">${cells}</div></div>
+    <button class="btn w" style="margin:12px 0" data-act="event">Додати подію${sel ? ` на ${sel.getDate()} ${MONS[sel.getMonth()]}` : ''}</button>
+    ${sel ? `<h3 style="font-size:22px;margin:6px 0 10px">${esc(fmtD(S.calSel))}</h3>${dayList.length ? `<div class="list">${dayList.map(e => evRow(e, sel)).join('')}</div>` : '<p class="mute">Цього дня подій немає.</p>'}`
+      : `<h3 style="font-size:22px;margin:6px 0 10px">Найближчі</h3>${up.length ? `<div class="list">${up.map(x => evRow(x.e, x.when)).join('')}</div>` : `<div class="card empty">${I.cal}<div>${S.preview ? 'Події з’являться після підключення сервера.' : 'Додайте річниці, побачення та важливі дати.'}</div></div>`}`}`;
+}
+function viewRem(){
+  const now = Date.now();
+  const list = [...S.rems].sort((a,b) => (a.done - b.done) || ((a.remind_at ? Date.parse(a.remind_at) : 9e15) - (b.remind_at ? Date.parse(b.remind_at) : 9e15)));
+  return `<div class="banner info">Push-сповіщення ще не налаштовані: нагадування синхронізуються між телефонами, але телефон не подасть сигнал, коли застосунок закритий.</div>
+    <form class="card" data-form="rem">
+      <input name="text" maxlength="200" placeholder="Про що нагадати?" required autocomplete="off">
+      <div class="row" style="margin-top:10px"><input name="at" type="datetime-local" aria-label="Коли"><button class="btn">Додати</button></div>
+    </form>
+    <div class="list" style="margin-top:12px">${list.length ? list.map(r => {
+      const late = !r.done && r.remind_at && Date.parse(r.remind_at) < now;
+      return `<div class="card rem ${r.done ? 'done' : ''}"><button class="chk ${r.done ? 'on' : ''}" data-act="toggleRem" data-id="${esc(r.id)}" aria-label="Виконано">${r.done ? I.check : ''}</button>
+      <div style="flex:1"><div class="tx" style="overflow-wrap:anywhere">${esc(r.text)}</div><div class="small mute">${r.remind_at ? esc(fmtDT(r.remind_at)) : 'Без часу'} · ${esc(nameOf(r.author_id))} ${late ? '<span class="badge">прострочено</span>' : ''}</div></div>
+      <button class="icon" data-act="delRem" data-id="${esc(r.id)}" aria-label="Видалити">✕</button></div>`; }).join('')
+      : `<div class="card empty">${I.bell}<div>${S.preview ? 'Нагадування зберігатимуться після підключення сервера.' : 'Нагадувань поки немає.'}</div></div>`}</div>`;
+}
+
+const TABS = [['home','Головна',I.home,viewHome],['photos','Фото',I.photo,viewPhotos],['notes','Нотатки',I.note,viewNotes],['cal','Календар',I.cal,viewCal],['rem','Нагадування',I.bell,viewRem]];
+function viewShell(){
+  const t = TABS.find(x => x[0] === S.tab) || TABS[0];
+  const head = t[0] === 'home' ? `Ми <span style="color:var(--pink)">♥</span>` : t[1];
+  let note = '';
+  if (S.preview) note = `<div class="banner">Режим перегляду: сервер не підключено, тож дані не зберігаються й не синхронізуються. <button class="btn ghost" style="min-height:34px;padding:0 10px;font-size:13px;margin-top:6px" data-act="exitPreview">Підключити сервер</button></div>`;
+  else if (S.rt !== 'on') note = `<div class="banner info">Синхронізація в реальному часі ${S.rt === 'wait' ? 'підключається…' : 'недоступна — зміни партнера з’являться після оновлення сторінки.'}</div>`;
+  return `<div class="wrap"><div class="top"><h1>${head}</h1><button class="icon" data-act="settings" aria-label="Налаштування">${I.gear}</button></div>
+    ${note}<main id="view">${t[3]()}</main></div>
+    <nav class="tabs">${TABS.map(x => `<button class="tab ${x[0] === S.tab ? 'on' : ''}" data-act="tab" data-id="${x[0]}">${x[2]}<span>${x[1]}</span></button>`).join('')}</nav>`;
+}
+
+function render(){
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA/.test(a.tagName) && $('#app').contains(a) && a.value){ S.pendingDirty = true; return; }
+  S.pendingDirty = false;
+  let html;
+  if (S.loading) html = `<div class="splash"><div><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">Завантаження…</p></div></div>`;
+  else if (S.err) html = `<div class="wrap"><div style="text-align:center;margin:28px 0"><div class="logo">Ми <span style="color:var(--pink)">♥</span></div></div>
+    <div class="banner">${esc(S.err)}</div><button class="btn w" data-act="retry">Спробувати ще раз</button>
+    <button class="btn ghost w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>
+    <button class="btn ghost w" style="margin-top:10px" data-act="preview">Переглянути інтерфейс без сервера</button></div>`;
+  else if (S.preview) html = viewShell();
+  else if (!S.cfg) html = viewSetup();
+  else if (!S.user) html = viewAuth();
+  else if (!S.couple) html = viewPair();
+  else html = viewShell();
+  $('#app').innerHTML = html;
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingDirty && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(); }, 50));
+
+// ───── Аркуші (діалоги) ─────
+function sheet(html){ $('#ovl').innerHTML = `<div class="ov" data-act="closeOv"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
+const closeSheet = () => { $('#ovl').innerHTML = ''; };
+function ask(text, okLabel, fn){
+  S.askFn = fn;
+  sheet(`<h2>${esc(text)}</h2><div class="row" style="margin-top:16px"><button class="btn ghost" style="flex:1" data-act="close">Скасувати</button><button class="btn danger" style="flex:1" data-act="askOk">${esc(okLabel)}</button></div>`);
+}
+function settingsSheet(){
+  const me = S.members.find(m => m.user_id === uid());
+  const p = partner();
+  const link = S.couple ? `${location.origin}${location.pathname}?invite=${S.couple.invite_code}` : '';
+  sheet(`<h2>Налаштування</h2>
+    ${S.preview ? '<div class="banner">Сервер не підключено — зміни тут не збережуться.</div>' : ''}
+    <form data-form="me"><label class="f" for="sn">Ваше ім’я</label><div class="row"><input id="sn" name="name" maxlength="40" value="${esc(me?.display_name || '')}" required><button class="btn">OK</button></div></form>
+    <form data-form="start"><label class="f" for="sd">Дата початку стосунків</label><div class="row"><input id="sd" name="start" type="date" max="${ymd(today())}" value="${esc(S.couple?.start_date || '')}" required><button class="btn">OK</button></div></form>
+    <label class="f">Партнер</label>
+    ${p ? `<div class="card" style="padding:14px">${esc(p.display_name)} <span class="small mute">· з ${esc(fmtD(ymd(new Date(p.joined_at))))}</span></div>`
+      : `<div class="card" style="padding:14px;text-align:center"><div class="small mute">Партнер ще не приєднався. Надішліть код або посилання:</div>
+        <div class="code">${esc(S.couple?.invite_code || '——————')}</div>
+        ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
+    <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
+    ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
+}
+function noteSheet(id){
+  const n = id ? S.notes.find(x => x.id === id) : null;
+  sheet(`<h2>${n ? 'Нотатка' : 'Нова нотатка'}</h2>
+    ${n ? `<p class="small mute">Автор: ${esc(nameOf(n.author_id))}, ${esc(fmtDT(n.created_at))}${n.updated_by ? ` · востаннє змінено: ${esc(nameOf(n.updated_by))}, ${esc(fmtDT(n.updated_at))}` : ''}</p>` : ''}
+    <form data-form="note" data-id="${esc(id || '')}">
+      <label class="f" for="nt">Назва</label><input id="nt" name="title" maxlength="120" value="${esc(n?.title || '')}">
+      <label class="f" for="nb">Текст</label><textarea id="nb" name="body" rows="8">${esc(n?.body || '')}</textarea>
+      <button class="btn w" style="margin-top:14px">Зберегти</button></form>
+    ${n ? `<button class="btn danger w" style="margin-top:10px" data-act="delNote" data-id="${esc(n.id)}">Видалити</button>` : ''}`);
+}
+function eventSheet(){
+  const d = S.calSel || ymd(today());
+  sheet(`<h2>Нова подія</h2><form data-form="event">
+    <label class="f" for="et">Назва</label><input id="et" name="title" maxlength="120" required placeholder="Наше перше побачення">
+    <label class="f" for="ed">Дата</label><input id="ed" name="date" type="date" value="${esc(d)}" required>
+    <label class="f" for="ek">Тип</label><select id="ek" name="kind"><option value="event">Подія</option><option value="anniversary">Річниця</option><option value="moment">Важливий момент</option></select>
+    <label class="row" style="margin-top:14px;cursor:pointer"><input type="checkbox" name="yearly" style="width:22px;height:22px;flex:none;accent-color:#ff5c8a"> Повторювати щороку</label>
+    <button class="btn w" style="margin-top:16px">Зберегти</button></form>`);
+}
+function photoSheet(id){
+  const p = S.photos.find(x => x.id === id); if (!p) return;
+  sheet(`<div class="viewer">${S.urls[p.path] ? `<img src="${esc(S.urls[p.path])}" alt="">` : '<p class="mute">Не вдалося завантажити зображення.</p>'}
+    <p class="small mute" style="margin:10px 0">Додав(ла): ${esc(nameOf(p.author_id))} · ${esc(fmtDT(p.created_at))}</p>
+    ${p.author_id === uid() ? `<button class="btn danger w" data-act="delPhoto" data-id="${esc(p.id)}">Видалити фото</button>` : ''}
+    <button class="btn ghost w" style="margin-top:10px" data-act="close">Закрити</button></div>`);
+}
+
+// ───── Supabase: дані ─────
+const cid = () => S.couple.id;
+async function loadMembers(){ S.members = await q(S.sb.from('couple_members').select('*').eq('couple_id', cid()).order('joined_at')); }
+async function loadCoupleRow(){ S.couple = await q(S.sb.from('couples').select('*').eq('id', cid()).single()); }
+async function loadMsgs(){ S.msgs = await q(S.sb.from('messages').select('*').eq('couple_id', cid()).order('created_at', { ascending:false }).limit(30)); }
+async function loadNotes(){ S.notes = await q(S.sb.from('notes').select('*').eq('couple_id', cid()).order('updated_at', { ascending:false })); }
+async function loadEvents(){ S.events = await q(S.sb.from('events').select('*').eq('couple_id', cid()).order('date')); }
+async function loadRems(){ S.rems = await q(S.sb.from('reminders').select('*').eq('couple_id', cid())); }
+async function loadPhotos(){
+  S.photos = await q(S.sb.from('photos').select('*').eq('couple_id', cid()).order('created_at', { ascending:false }));
+  const need = S.photos.map(p => p.path).filter(p => !S.urls[p]);
+  if (need.length){
+    const res = await q(S.sb.storage.from('photos').createSignedUrls(need, 3600));
+    res.forEach(r => { if (r.signedUrl) S.urls[r.path] = r.signedUrl; });
+  }
+}
+const LOADERS = { messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow };
+
+async function loadCouple(){
+  const mem = await q(S.sb.from('couple_members').select('couple_id').eq('user_id', uid()).maybeSingle());
+  if (!mem){ S.couple = null; return; }
+  S.couple = { id: mem.couple_id };
+  await loadCoupleRow();
+  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos()]);
+  subscribe();
+}
+let chan;
+function subscribe(){
+  if (chan) S.sb.removeChannel(chan);
+  S.rt = 'wait';
+  chan = S.sb.channel('couple-' + cid());
+  Object.keys(LOADERS).forEach(t => {
+    chan.on('postgres_changes', { event:'*', schema:'public', table:t, filter: t === 'couples' ? `id=eq.${cid()}` : `couple_id=eq.${cid()}` },
+      run(async () => { await LOADERS[t](); render(); }));
+  });
+  chan.subscribe(status => { S.rt = status === 'SUBSCRIBED' ? 'on' : (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') ? 'off' : 'wait'; render(); });
+}
+
+async function afterAuth(){
+  S.loading = true; S.err = null; render();
+  try {
+    if (S.user) await loadCouple(); else { S.couple = null; if (chan){ S.sb.removeChannel(chan); chan = null; } }
+  } catch(e){ console.error(e); S.err = errMsg(e); }
+  S.loading = false; render();
+}
+async function initSb(){
+  S.loading = true; S.err = null; render();
+  if (!window.supabase){ S.loading = false; S.err = 'Не вдалося завантажити бібліотеку Supabase. Перевірте інтернет.'; render(); return; }
+  try {
+    S.sb = window.supabase.createClient(S.cfg.url, S.cfg.key, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+    const { data, error } = await S.sb.auth.getSession();
+    if (error) throw error;
+    S.user = data.session?.user || null;
+    S.sb.auth.onAuthStateChange((ev, s) => { const u = s?.user || null; if ((u?.id) !== (S.user?.id)){ S.user = u; afterAuth(); } else S.user = u; });
+  } catch(e){ S.loading = false; S.err = errMsg(e); render(); return; }
+  await afterAuth();
+}
+
+async function shrink(file){
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    return b || file;
+  } catch(e){ return file; }
+}
+const upload = run(async files => {
+  if (!guard() || !files.length) return;
+  for (let i = 0; i < files.length; i++){
+    toast(`Завантаження ${i + 1} з ${files.length}…`, 0);
+    const blob = await shrink(files[i]);
+    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+    const path = `${cid()}/${id}.jpg`;
+    const up = await S.sb.storage.from('photos').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+    if (up.error) throw up.error;
+    await q(S.sb.from('photos').insert({ couple_id:cid(), author_id:uid(), path }));
+  }
+  await loadPhotos(); render(); toast(files.length > 1 ? 'Фото додано' : 'Фото додано');
+});
+
+// ───── Дії ─────
+const ACT = {
+  tab: id => { S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
+  settings: () => settingsSheet(),
+  close: closeSheet,
+  closeOv: (id, el, e) => { if (e.target === el) closeSheet(); },
+  askOk: run(async () => { const f = S.askFn; closeSheet(); if (f) await f(); }),
+  preview: () => { S.preview = true; S.err = null; S.loading = false; S.couple = null; S.members = []; render(); },
+  exitPreview: () => { S.preview = false; closeSheet(); if (S.cfg) initSb(); else render(); },
+  retry: () => S.cfg ? initSb() : render(),
+  changeServer: () => ask('Відключити поточний сервер?', 'Так', async () => { try { if (S.sb) await S.sb.auth.signOut(); } catch(e){} LS.del('mi_cfg'); S.cfg = null; S.sb = null; S.user = null; S.couple = null; S.err = null; S.preview = false; render(); }),
+  authMode: id => { S.authMode = id; S.authMsg = ''; render(); },
+  pairMode: id => { S.pairMode = id; if (id === 'create') LS.del('mi_invite'); render(); },
+  signOut: run(async () => { closeSheet(); await S.sb.auth.signOut(); }),
+  copyInvite: run(async () => { await navigator.clipboard.writeText(`${location.origin}${location.pathname}?invite=${S.couple.invite_code}`); toast('Посилання скопійовано'); }),
+  note: id => noteSheet(id),
+  delNote: id => ask('Видалити нотатку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('notes').delete().eq('id', id)); await loadNotes(); render(); }),
+  openPhoto: id => photoSheet(id),
+  delPhoto: id => ask('Видалити фото?', 'Видалити', async () => {
+    const p = S.photos.find(x => x.id === id); if (!p || !guard()) return;
+    await q(S.sb.from('photos').delete().eq('id', id));
+    await S.sb.storage.from('photos').remove([p.path]);
+    await loadPhotos(); render(); }),
+  calNav: d => { let { y, m } = S.cal; m += +d; if (m < 0){ m = 11; y--; } if (m > 11){ m = 0; y++; } S.cal = { y, m }; S.calSel = null; render(); },
+  calDay: d => { S.calSel = S.calSel === d ? null : d; const p = parseD(d); S.cal = { y:p.getFullYear(), m:p.getMonth() }; render(); },
+  event: () => eventSheet(),
+  delEvent: id => ask('Видалити подію?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('events').delete().eq('id', id)); await loadEvents(); render(); }),
+  toggleRem: run(async id => { if (!guard()) return; const r = S.rems.find(x => x.id === id); await q(S.sb.from('reminders').update({ done: !r.done }).eq('id', id)); await loadRems(); render(); }),
+  delRem: id => ask('Видалити нагадування?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('reminders').delete().eq('id', id)); await loadRems(); render(); })
+};
+const FORM = {
+  cfg: async d => {
+    const url = d.url.trim().replace(/\/+$/, ''), key = d.key.trim();
+    if (!/^https:\/\//.test(url)) return toast('Адреса має починатися з https://');
+    if (/^sb_secret_/.test(key)) return toast('Це секретний ключ. Потрібен anon / publishable key.', 4500);
+    try { const p = JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if (p.role === 'service_role') return toast('Це service_role ключ — він небезпечний. Потрібен anon key.', 4500); } catch(e){}
+    S.cfg = { url, key }; LS.set('mi_cfg', S.cfg); S.preview = false; await initSb();
+  },
+  auth: async d => {
+    if (S.authMode === 'register'){
+      const { data, error } = await S.sb.auth.signUp({ email:d.email.trim(), password:d.password, options:{ emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw error;
+      if (!data.session){ S.authMode = 'login'; S.authMsg = `Ми надіслали лист на ${d.email.trim()}. Підтвердіть пошту й увійдіть.`; render(); }
+    } else {
+      const { error } = await S.sb.auth.signInWithPassword({ email:d.email.trim(), password:d.password });
+      if (error) throw error;
+    }
+  },
+  create: async d => { await q(S.sb.rpc('create_couple', { p_start:d.start, p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); settingsSheet(); },
+  join: async d => { await q(S.sb.rpc('join_couple', { p_code:d.code.trim().toUpperCase(), p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); toast('Ви тепер разом ♥'); },
+  msg: async (d, f) => { if (!guard()) return; await q(S.sb.from('messages').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim() })); f.reset(); document.activeElement?.blur(); await loadMsgs(); render(); toast('Надіслано ♥'); },
+  me: async d => { if (!guard()) return; await q(S.sb.from('couple_members').update({ display_name:d.name.trim() }).eq('user_id', uid())); await loadMembers(); closeSheet(); render(); toast('Збережено'); },
+  start: async d => { if (!guard()) return; await q(S.sb.from('couples').update({ start_date:d.start }).eq('id', cid())); await loadCoupleRow(); closeSheet(); render(); toast('Дату збережено'); },
+  note: async (d, f) => {
+    if (!guard()) return;
+    if (!d.title.trim() && !d.body.trim()) return toast('Нотатка порожня');
+    const id = f.dataset.id;
+    if (id) await q(S.sb.from('notes').update({ title:d.title.trim(), body:d.body }).eq('id', id));
+    else await q(S.sb.from('notes').insert({ couple_id:cid(), author_id:uid(), title:d.title.trim(), body:d.body }));
+    closeSheet(); await loadNotes(); render(); toast('Нотатку збережено');
+  },
+  event: async d => {
+    if (!guard()) return;
+    await q(S.sb.from('events').insert({ couple_id:cid(), author_id:uid(), title:d.title.trim(), date:d.date, kind:d.kind, yearly:!!d.yearly }));
+    closeSheet(); await loadEvents(); render(); toast('Подію додано');
+  },
+  rem: async (d, f) => {
+    if (!guard()) return;
+    await q(S.sb.from('reminders').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim(), remind_at: d.at ? new Date(d.at).toISOString() : null }));
+    f.reset(); document.activeElement?.blur(); await loadRems(); render(); toast('Нагадування додано');
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const f = ACT[b.dataset.act]; if (f) f(b.dataset.id, b, e); });
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, h = FORM[f.dataset.form]; if (!h) return;
+  const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
+  try { await h(Object.fromEntries(new FormData(f)), f); } catch(err){ console.error(err); toast(errMsg(err), 4500); }
+  if (btn && btn.isConnected) btn.disabled = false;
+});
+document.addEventListener('change', e => { if (e.target.id === 'fileIn'){ const fs = [...e.target.files]; e.target.value = ''; upload(fs); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ───── Старт ─────
+try {
+  const sp = new URLSearchParams(location.search);
+  const inv = sp.get('invite') || (location.hash.match(/^#invite-([A-Za-z0-9]{6})$/) || [])[1];
+  if (inv){ LS.set('mi_invite', inv.toUpperCase()); S.pairMode = 'join'; history.replaceState(null, '', location.pathname); }
+} catch(e){}
+if ('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+S.cfg = LS.get('mi_cfg') || (DEFAULT_CFG.url && DEFAULT_CFG.key ? DEFAULT_CFG : null);
+if (S.cfg) initSb(); else { S.loading = false; render(); }
+}
+</script>
+</body>
+</html>
