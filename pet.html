@@ -174,6 +174,8 @@ img{-webkit-user-drag:none;user-drag:none}
 #gear,#back{margin-left:auto;width:46px;height:46px;border-radius:23px;background:rgba(60,40,60,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #back{margin-left:0;text-decoration:none}
 #back[hidden]{display:none}
+#b3d{margin-left:auto;height:46px;min-width:52px;border-radius:23px;border:0;background:linear-gradient(#a6ec8f,#6dcf5c);box-shadow:0 4px 0 #3f9c38;color:#1e4d1a;font-weight:900;font-size:17px;cursor:pointer;padding:0 12px}
+#b3d + #gear{margin-left:0}
 #gear svg,#back svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #needs{position:fixed;z-index:7;left:12px;right:12px;top:calc(var(--st) + 84px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .nd{background:rgba(255,255,255,.72);border-radius:12px;padding:5px 6px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;box-shadow:0 2px 6px rgba(120,60,80,.12)}
@@ -195,6 +197,7 @@ img{-webkit-user-drag:none;user-drag:none}
   <button id="heart" aria-label="Самопочуття котика"><svg viewBox="0 0 74 66" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b8e"/><stop offset="1" stop-color="#e3215a"/></linearGradient></defs><path d="M37 64 C14 48 2 34 2 20 C2 9 11 2 21 2 C28 2 34 6 37 12 C40 6 46 2 53 2 C63 2 72 9 72 20 C72 34 60 48 37 64z" fill="url(#hg)" stroke="#fff" stroke-width="3"/><ellipse cx="22" cy="14" rx="8" ry="5" fill="rgba(255,255,255,.45)" transform="rotate(-25 22 14)"/></svg><b id="hv">100</b></button>
   <div id="coins"><svg class="c" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#f5b52a"/><circle cx="17" cy="17" r="12.5" fill="#ffd34d"/><g fill="#e0951a"><ellipse cx="17" cy="20.5" rx="4.6" ry="3.6"/><circle cx="11.6" cy="15.6" r="2"/><circle cx="14.6" cy="12" r="2"/><circle cx="19.4" cy="12" r="2"/><circle cx="22.4" cy="15.6" r="2"/></g></svg><b id="cv">250</b><button id="plus" aria-label="Як заробити монети"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button></div>
   <a id="back" href="./" aria-label="Назад у застосунок" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+  <button id="b3d" aria-label="3D-котик">3D</button>
   <button id="gear" aria-label="Налаштування"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <div id="needs"></div>
@@ -229,6 +232,27 @@ img{-webkit-user-drag:none;user-drag:none}
 .mb{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:8px 0 14px;font-weight:700}
 .mb .tr{height:10px;border-radius:5px;background:#f0dde4;overflow:hidden}.mb .tr i{display:block;height:100%;border-radius:5px}
 </style>
+<style>
+#v3d{position:fixed;inset:0;z-index:30;background:linear-gradient(180deg,#e9c2e3,#ffd9c8 55%,#d89a62 55%,#c98450);display:flex;flex-direction:column}
+#v3d[hidden]{display:none}
+#v3c{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+#v3top{position:absolute;left:12px;right:12px;top:calc(var(--st) + 10px);display:flex;align-items:center;gap:10px;pointer-events:none}
+#v3top h2{margin:0;font-size:20px;flex:1;color:#3a2530;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#v3top button{pointer-events:auto;width:46px;height:46px;border-radius:23px;border:0;background:rgba(60,40,60,.55);color:#fff;font-size:22px;cursor:pointer}
+#v3msg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(255,255,255,.85);border-radius:16px;padding:10px 16px;font-weight:700;text-align:center;max-width:80vw}
+#v3msg[hidden]{display:none}
+#v3acts{display:flex;gap:8px;overflow-x:auto;padding:10px 12px calc(var(--sb) + 14px);scroll-snap-type:x mandatory}
+#v3acts button{flex:none;scroll-snap-align:start;border:0;border-radius:18px;min-height:44px;padding:0 16px;background:#fff8f1;color:#5b3b4a;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(120,60,80,.25);cursor:pointer}
+#v3acts button.on{background:linear-gradient(#a6ec8f,#6dcf5c);color:#1e4d1a;box-shadow:0 3px 0 #3f9c38}
+#v3hint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 74px);text-align:center;font-size:12px;color:#6b4a5a;font-weight:700;pointer-events:none}
+</style>
+<div id="v3d" hidden role="dialog" aria-label="3D-котик">
+  <canvas id="v3c" aria-label="3D-модель котика"></canvas>
+  <div id="v3top"><h2>3D-котик · бета</h2><button id="v3x" aria-label="Закрити">✕</button></div>
+  <div id="v3msg">Завантажую 3D-модель…</div>
+  <div id="v3hint">Тягни, щоб покрутити · щипок або коліщатко — наблизити</div>
+  <div id="v3acts"></div>
+</div>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -501,6 +525,74 @@ async function connect(){
     document.addEventListener('visibilitychange', async () => { if (!document.hidden && REMOTE){ const r = await sb.from('pets').select('*').eq('id', REMOTE.petId).maybeSingle(); if (r.data) fromRow(r.data); } });
   } catch(e){ console.error(e); syncState('Немає зв’язку · дані лише на цьому телефоні'); }
 }
+
+// ───── 3D-котик (модель з Blender) ─────
+const V3 = { ready:false, loading:null, cur:null, acts:{}, spin:0.5, tilt:0.16, dist:3.5, raf:0 };
+const ANIMS = [['Sit','Сидить'],['Idle','Спокій'],['Walk','Ходьба'],['Run','Біг'],['Jump','Стрибок'],['Eat','Їсть'],['Play','Грає'],['Sleep','Спить']];
+const loadScript = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => no(new Error('script ' + src)); document.head.appendChild(e); });
+async function open3d(){
+  $('#v3d').hidden = false;
+  $('#v3acts').innerHTML = ANIMS.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('');
+  try {
+    if (!V3.loading) V3.loading = (async () => {
+      if (!window.THREE) await loadScript('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js');
+      if (!THREE.GLTFLoader) await loadScript('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js');
+      init3d();
+      const gltf = await new Promise((ok, no) => new THREE.GLTFLoader().load('pet/kitten3d.glb', ok, ev => { if (ev.total) $('#v3msg').textContent = `Завантажую 3D-модель… ${Math.round(ev.loaded / ev.total * 100)}%`; }, no));
+      const m = gltf.scene; m.traverse(o => { if (o.isMesh){ o.castShadow = true; o.receiveShadow = false; if (o.material && o.material.transparent) o.renderOrder = 2; } });
+      V3.scene.add(m); V3.model = m;
+      V3.mixer = new THREE.AnimationMixer(m);
+      for (const c of gltf.animations){ const a = V3.mixer.clipAction(c); if (c.name === 'Jump'){ a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } V3.acts[c.name] = a; }
+      V3.mixer.addEventListener('finished', e => { if (e.action === V3.acts.Jump) play3d('Idle'); });
+      V3.ready = true;
+    })();
+    await V3.loading;
+    $('#v3msg').hidden = true;
+    play3d(pose === 'sleep' || pose === 'nap' ? 'Sleep' : pose === 'eat' ? 'Eat' : pose === 'play' ? 'Play' : 'Sit');
+    resize3d(); cancelAnimationFrame(V3.raf); loop3d();
+  } catch(e){ console.error(e); $('#v3msg').hidden = false; $('#v3msg').textContent = 'Не вдалося завантажити 3D-модель. Перевір інтернет і спробуй ще раз.'; V3.loading = null; }
+}
+function init3d(){
+  const T = THREE, r = new T.WebGLRenderer({ canvas:$('#v3c'), antialias:true, alpha:true });
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(35, 1, 0.05, 50);
+  sc.add(new T.HemisphereLight(0xffe6d6, 0x8a5a3a, 0.9));
+  const sun = new T.DirectionalLight(0xfff0dc, 1.5); sun.position.set(-1.5, 3, 2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left:-1.5, right:1.5, top:1.5, bottom:-1.5 }); sun.shadow.bias = -0.0005; sc.add(sun);
+  const fill = new T.DirectionalLight(0xd8e2ff, 0.45); fill.position.set(2, 1.2, 1); sc.add(fill);
+  const rug = new T.Mesh(new T.CircleGeometry(0.85, 48), new T.MeshStandardMaterial({ color:new T.Color(0x6f83cf).convertSRGBToLinear(), roughness:1 })); rug.rotation.x = -Math.PI/2; rug.receiveShadow = true; sc.add(rug);
+  Object.assign(V3, { r, sc, cam, scene:sc, clock:new T.Clock() });
+  const cv = $('#v3c'); let drag = null, pinch = null; const pts = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; const d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch) V3.dist = Math.max(1.2, Math.min(5, V3.dist * pinch / d)); pinch = d; return; }
+    if (drag){ V3.spin -= (e.clientX - drag[0]) * 0.01; V3.tilt = Math.max(-0.1, Math.min(0.9, V3.tilt + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); V3.dist = Math.max(1.2, Math.min(5, V3.dist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive:false });
+}
+function play3d(name){
+  const a = V3.acts[name]; if (!a) return;
+  for (const b of $$('#v3acts button')) b.classList.toggle('on', b.dataset.a === name);
+  if (V3.cur === a){ if (name === 'Jump'){ a.reset().play(); } return; }
+  a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.play();
+  if (V3.cur) V3.cur.crossFadeTo(a, 0.35, false);
+  V3.cur = a;
+}
+function resize3d(){ if (!V3.r) return; const c = $('#v3c'); const w = c.clientWidth, h = c.clientHeight; V3.r.setSize(w, h, false); V3.cam.aspect = w / h; V3.cam.updateProjectionMatrix(); }
+function loop3d(){
+  if ($('#v3d').hidden) return;
+  const dt = Math.min(0.05, V3.clock.getDelta()); V3.mixer && V3.mixer.update(dt);
+  const c = V3.cam, d = V3.dist; c.position.set(Math.sin(V3.spin) * Math.cos(V3.tilt) * d, 0.52 + Math.sin(V3.tilt) * d, Math.cos(V3.spin) * Math.cos(V3.tilt) * d);
+  c.lookAt(0, 0.52, 0); V3.r.render(V3.sc, c); V3.raf = requestAnimationFrame(loop3d);
+}
+$('#b3d').onclick = open3d;
+$('#v3x').onclick = () => { $('#v3d').hidden = true; cancelAnimationFrame(V3.raf); };
+$('#v3acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) play3d(b.dataset.a); });
+addEventListener('resize', resize3d);
 
 // ───── Події ─────
 $('#aFeed').onclick = feed; $('#aPlay').onclick = play; $('#aBath').onclick = bath; $('#aSleep').onclick = sleep; $('#aShop').onclick = shop;

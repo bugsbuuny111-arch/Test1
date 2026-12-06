@@ -1,5 +1,5 @@
 // Кешує лише оболонку застосунку. Дані пари завжди беруться із Supabase і не кешуються.
-const CACHE = 'mi-shell-v8';
+const CACHE = 'mi-shell-v9';
 const SHELL = ['./', './index.html', './pet.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './badge-72.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
