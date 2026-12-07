@@ -94,6 +94,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .pin{border-color:rgba(255,92,138,.45)}.pinh{width:100%;font:inherit;color:inherit;background:none;border:0;padding:0;gap:8px;cursor:pointer;text-align:left}
 .pitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pit{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 12px 6px 8px;cursor:pointer;max-width:100%}
 .pit.more{color:var(--pink);padding-left:12px}.pbox{width:16px;height:16px;border-radius:5px;border:2px solid rgba(255,255,255,.45);flex:none}
+.tpl.edit{border-color:var(--pink)}.seg label{display:grid;place-items:center;border-radius:17px;min-height:36px;cursor:pointer;color:var(--mute);font-size:14px}.seg label.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
 .tpls{display:flex;flex-wrap:wrap;gap:8px}.tpl{font-size:14px;padding:7px 12px;cursor:pointer}
 .lprog{width:48px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;flex:none}.lprog i{display:block;height:100%;background:var(--pink)}
 .lcat{font-size:12.5px;color:var(--mute);margin:12px 0 2px;font-weight:600}.lcat:first-child{margin-top:0}
@@ -622,13 +623,18 @@ async function loadLists(){
   const ids = ls.map(l => l.id);
   S.lists = ls; S.items = ids.length ? await q(S.sb.from('list_items').select('*').in('list_id', ids).order('created_at')) : [];
 }
-const TPLS = [
-  ['food','🧺','Продукти','shop',false,'молоко, хліб, яйця, сир, овочі, фрукти'],
-  ['gift','🎁','Подарунок','check',true,''],
-  ['trip','🧳','Поїздка','check',false,'паспорт, квитки, зарядка, павербанк, ліки, зубна щітка, косметичка, одяг, навушники'],
-  ['ny','🎄','Новий рік','check',false,'ялинка, гірлянда, подарунки, мандарини, шампанське, олів’є, бенгальські вогні'],
-  ['home','🏠','Дім','shop',false,'туалетний папір, засіб для посуду, губки, пакети для сміття, пральний порошок']
-];
+const tpls = () => { const v = LS.get('mi-tpls'); return Array.isArray(v) ? v : []; };
+function tplSheet(pre){
+  const t = pre || {};
+  sheet(`<h2>${t.id ? 'Шаблон' : 'Новий шаблон'}</h2><form data-form="tplSave"><input type="hidden" name="id" value="${esc(t.id || '')}">
+    <div class="row" style="gap:8px"><input name="e" maxlength="4" value="${esc(t.e || '')}" placeholder="🧺" autocomplete="off" style="width:64px;flex:none;text-align:center;font-size:20px"><input name="t" maxlength="40" required value="${esc(t.t || '')}" placeholder="Назва, напр. Продукти" autocomplete="off"></div>
+    <div class="seg" style="margin:12px 0 0"><label class="${t.k === 'check' ? '' : 'on'}"><input type="radio" name="k" value="shop" ${t.k === 'check' ? '' : 'checked'} hidden>🛒 Покупки</label><label class="${t.k === 'check' ? 'on' : ''}"><input type="radio" name="k" value="check" ${t.k === 'check' ? 'checked' : ''} hidden>✅ Чекліст</label></div>
+    <label class="row" style="gap:10px;margin:12px 0 4px"><input type="checkbox" name="h" ${t.h ? 'checked' : ''} style="width:22px;height:22px;flex:none"><span>🔒 Створювати прихованим (бачиш лише ти)</span></label>
+    <label class="small mute" style="display:block;margin-top:10px">Пункти — через кому або з нового рядка</label>
+    <textarea name="items" rows="4" maxlength="2000" placeholder="молоко, хліб, яйця">${esc(t.items || '')}</textarea>
+    <button class="btn w" style="margin-top:14px">Зберегти шаблон</button></form>
+    ${t.id ? `<button class="btn ghost w danger" style="margin-top:10px" data-act="tplDel" data-id="${esc(t.id)}">Видалити шаблон</button>` : ''}`);
+}
 function pinnedShop(){
   const sh = S.lists.filter(l => l.kind === 'shop').map(l => { const it = S.items.filter(i => i.list_id === l.id); return { l, it, left:it.filter(i => !i.done).length }; });
   sh.sort((a, b) => (b.left > 0) - (a.left > 0) || String(b.l.updated_at || b.l.created_at).localeCompare(String(a.l.updated_at || a.l.created_at)));
@@ -652,9 +658,10 @@ function viewListsHome(){
       ${dn.length && und.length ? `<p class="small mute" style="margin:8px 0 0">Куплено: ${dn.slice(0, 4).map(i => `<s>${esc(i.text)}</s>`).join(', ')}${dn.length > 4 ? '…' : ''}</p>` : ''}</section>`; })() : '';
   const rest = S.lists.filter(l => !pin || l.id !== pin.l.id);
   return seg + pinCard + `
-    <div class="row" style="justify-content:space-between;margin:${pin ? 18 : 4}px 0 8px"><span class="small mute">Швидкий старт</span><button class="hchip" data-act="newListAsk" style="color:var(--pink)">＋ Новий</button></div>
-    <div class="tpls">${TPLS.map(t => `<button class="hchip tpl" data-act="tpl" data-id="${t[0]}">${t[1]} ${t[2]}</button>`).join('')}</div>
-    ${rest.length ? `<div class="list" style="margin-top:14px">${rest.map(card).join('')}</div>` : !pin ? `<p class="small mute" style="margin:14px 2px 0">Торкніться шаблону — список створиться з готовими пунктами, зайве легко видалити. Партнер бачить зміни одразу.</p>` : ''}`;
+    <div class="row" style="justify-content:space-between;margin:${pin ? 18 : 4}px 0 8px"><span class="small mute">Швидкий старт${S.tplEdit ? ' · торкніться, щоб змінити' : ''}</span>${tpls().length ? `<button class="linkb" data-act="tplEdit">${S.tplEdit ? 'Готово' : 'Змінити'}</button>` : ''}</div>
+    <div class="tpls">${tpls().map(t => `<button class="hchip tpl ${S.tplEdit ? 'edit' : ''}" data-act="tpl" data-id="${esc(t.id)}">${esc(t.e || '📝')} ${esc(t.t)}${S.tplEdit ? ' ✎' : ''}</button>`).join('')}<button class="hchip tpl" data-act="tplNew" style="color:var(--pink);border-style:dashed">＋ Шаблон</button><button class="hchip tpl" data-act="newListAsk">＋ Порожній список</button></div>
+    ${!tpls().length ? `<p class="small mute" style="margin:10px 2px 0">Додайте свої шаблони — наприклад «Продукти» чи «Поїздка» з пунктами. Потім один дотик створить готовий список. Шаблони зберігаються на цьому телефоні.</p>` : ''}
+    ${rest.length ? `<div class="list" style="margin-top:14px">${rest.map(card).join('')}</div>` : ''}`;
 }
 function viewList(L){
   const it = S.items.filter(i => i.list_id === L.id), done = it.filter(i => i.done).length, mine = L.author_id === uid();
@@ -676,6 +683,7 @@ function viewList(L){
     <form data-form="items" class="row" style="gap:8px"><input name="text" maxlength="2000" placeholder="${L.kind === 'shop' ? 'Хліб, молоко, банани…' : 'Новий пункт'}" autocomplete="off" required><button class="btn" style="flex:none">Додати</button></form>
     ${body}
     ${it.length ? `<div class="row" style="gap:8px;margin-top:12px">${done ? `<button class="btn ghost" style="flex:1" data-act="clearDone">Прибрати ${L.kind === 'shop' ? 'куплене' : 'зроблене'}</button><button class="btn ghost" style="flex:1" data-act="resetList">Зняти галочки</button>` : ''}</div>` : ''}
+    <button class="btn ghost w" style="margin-top:10px" data-act="tplFromList">⭐ Зберегти як шаблон</button>
     ${mine || !L.hidden ? `<button class="btn ghost w danger" style="margin-top:10px" data-act="delList">Видалити список</button>` : ''}`;
 }
 function newListSheet(kind){
@@ -1191,11 +1199,16 @@ const ACT = {
   planSub: id => { S.planSub = id; render(); },
   listSub: id => { S.listSub = id; render(); },
   newListAsk: () => { if (!guard()) return; sheet(`<h2>Новий список</h2><div class="row" style="gap:10px;margin-top:12px"><button class="btn" style="flex:1" data-act="newList" data-id="shop">🛒 Покупки</button><button class="btn ghost" style="flex:1" data-act="newList" data-id="check">✅ Чекліст</button></div>`); },
-  tpl: run(async k => { if (!guard()) return; const t = TPLS.find(x => x[0] === k); if (!t) return;
-    const title = k === 'gift' ? `Подарунок для ${partner()?.display_name || 'тебе'}` : t[2];
-    const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title, kind:t[3], hidden:t[4] }).select('*').single());
-    if (t[5]){ S.lists.unshift(r); await addItems(r.id, t[5]); }
-    await loadLists(); S.listOpen = r.id; render(); scrollTo(0, 0); toast(t[4] ? 'Прихований список — бачиш лише ти 🔒' : 'Список створено'); }),
+  tpl: run(async id => { if (!guard()) return; const t = tpls().find(x => x.id === id); if (!t) return;
+    if (S.tplEdit) return tplSheet(t);
+    const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title:t.t, kind:t.k === 'check' ? 'check' : 'shop', hidden:!!t.h }).select('*').single());
+    if (t.items){ S.lists.unshift(r); await addItems(r.id, t.items); }
+    await loadLists(); S.listOpen = r.id; render(); scrollTo(0, 0); toast(t.h ? 'Прихований список — бачиш лише ти 🔒' : 'Список створено'); }),
+  tplNew: () => tplSheet(),
+  tplEdit: () => { S.tplEdit = !S.tplEdit; render(); },
+  tplDel: id => ask('Видалити шаблон?', 'Видалити', () => { LS.set('mi-tpls', tpls().filter(t => t.id !== id)); closeSheet(); render(); }),
+  tplFromList: () => { const L = S.lists.find(l => l.id === S.listOpen); if (!L) return; const it = S.items.filter(i => i.list_id === L.id).map(i => i.text);
+    tplSheet({ t:L.title, k:L.kind, h:L.hidden, e:L.kind === 'shop' ? '🛒' : '✅', items:it.join(', ') }); },
   memSub: id => { S.memSub = id; render(); },
   openList: id => { S.listOpen = id || null; render(); scrollTo(0, 0); },
   newList: k => { if (guard()) newListSheet(k); },
@@ -1317,6 +1330,8 @@ const FORM = {
     const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title, kind:d.kind === 'check' ? 'check' : 'shop', hidden:!!d.hidden }).select('*').single());
     if (d.items && d.items.trim()){ S.lists.unshift(r); await addItems(r.id, d.items); }
     closeSheet(); await loadLists(); S.tab = 'lists'; S.listOpen = r.id; render(); toast(d.hidden ? 'Прихований список створено 🔒' : 'Список створено'); },
+  tplSave: async d => { const t = { id:d.id || ('t' + Date.now().toString(36)), e:(d.e || '').trim(), t:d.t.trim(), k:d.k === 'check' ? 'check' : 'shop', h:!!d.h, items:(d.items || '').trim() }; if (!t.t) return;
+    const all = tpls(), i = all.findIndex(x => x.id === t.id); if (i >= 0) all[i] = t; else all.push(t); LS.set('mi-tpls', all); closeSheet(); render(); toast('Шаблон збережено'); },
   pinAdd: async (d, f) => { if (!guard()) return; const n = await addItems(d.list, d.text); f.reset(); await loadLists(); render(); setTimeout(() => $('[data-form=pinAdd] [name=text]')?.focus(), 30); if (n > 1) toast(`Додано ${n} ${plural(n, 'пункт', 'пункти', 'пунктів')}`); },
   items: async (d, f) => { if (!guard() || !S.listOpen) return; const n = await addItems(S.listOpen, d.text); f.reset(); await loadLists(); render(); setTimeout(() => $('[data-form=items] [name=text]')?.focus(), 30); if (n > 1) toast(`Додано ${n} пунктів`); },
   cap: async d => { if (!guard()) return; const t = d.title.trim(), b = d.body.trim(); if (!t || !b) return;
@@ -1405,6 +1420,7 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.live){ run(async () => { await q(S.sb.from('intim_sessions').update({ place:e.target.value }).eq('id', e.target.dataset.live)); await loadIntim(); })(); return; }
+  if (e.target.name === 'k' && e.target.closest('[data-form=tplSave]')){ e.target.closest('.seg').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.contains(e.target))); return; }
   if (e.target.name === 'kind'){ document.querySelectorAll('[data-breed]').forEach(el => { el.hidden = el.dataset.breed !== e.target.value; }); return; } if (e.target.id === 'fileIn'){ const fs = [...e.target.files]; e.target.value = ''; upload(fs); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
