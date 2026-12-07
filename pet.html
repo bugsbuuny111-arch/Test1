@@ -278,7 +278,7 @@ let tryOn = null, WORN = {};
 function wear(){ WORN = parseWear(S.wear); if (tryOn) WORN[tryOn.slot] = tryOn.id; }
 const thumbOf = id => AP + 'acc/' + id + '.webp';
 // Речі в профіль (котик дивиться ліворуч) — окремі картинки pet2d/accs/*
-const SIDE_ANC = { top:[124,102], eyes:[66,184], ear:[150,172], neck:[166,262], back:[300,250], cape:[178,244] };
+const SIDE_ANC = { top:[124,102], eyes:[66,184], ear:[150,172], neck:[146,258], back:[300,250], cape:[178,244] };
 const SIDE = {
   bow:{ w:78, ax:.5, ay:.55, dx:30, dy:8 },   party:{ w:84, ax:.5, ay:.95, dy:12, r:-.08 },  beanie:{ w:150, ax:.5, ay:.88, dy:38, r:-.1 },
   cap:{ w:168, ax:.42, ay:.85, dy:34, r:-.1 }, chef:{ w:120, ax:.5, ay:.92, dy:22, r:-.08 },  santa:{ w:165, ax:.38, ay:.88, dy:34, r:-.1 },
@@ -287,9 +287,9 @@ const SIDE = {
   flowers:{ w:172, ax:.5, ay:.6, dy:30, r:-.12 },
   glasses:{ a:'eyes', w:150, ax:.1, ay:.45 }, round:{ a:'eyes', w:150, ax:.06, ay:.45 }, sun:{ a:'eyes', w:150, ax:.1, ay:.42 },
   star:{ a:'eyes', w:155, ax:.1, ay:.45 },   monocle:{ a:'eyes', w:24, ax:.5, ay:.07, dx:6 },
-  collar:{ a:'neck', h:100, ax:.55, ay:.5, r:.75 }, bowtie:{ a:'neck', h:100, ax:.55, ay:.5, r:.75 }, bandana:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 },
-  scarf:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 }, pearls:{ a:'neck', h:104, ax:.55, ay:.5, r:.75 }, medal:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 },
-  lei:{ a:'neck', h:112, ax:.55, ay:.5, r:.75 },
+  collar:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bowtie:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bandana:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
+  scarf:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, pearls:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, medal:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
+  lei:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   wings:{ a:'back', w:250, ax:.12, ay:.92, dx:-20, front:true }, butterfly:{ a:'back', w:150, ax:.45, ay:.95, front:true }, cape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 }
 };
 function drawAcc(id, view, opt = {}){

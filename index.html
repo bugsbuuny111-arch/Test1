@@ -55,9 +55,19 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .top .sub{font-size:13px;color:var(--mute);margin-top:2px}
 .banner{border-radius:18px;padding:12px 14px;font-size:14px;margin-bottom:14px;background:rgba(255,184,107,.12);border:1px solid rgba(255,184,107,.3);color:#ffd7ae}
 .banner.info{background:rgba(170,150,255,.1);border-color:rgba(170,150,255,.25);color:#ddd4ff}
-.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);width:calc(100% - 28px);max-width:532px;height:64px;border-radius:32px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(40,28,40,.55);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi)}
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);width:calc(100% - 28px);max-width:532px;height:64px;border-radius:32px;padding:6px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(40,28,40,.55);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi)}
 .tab{border:0;background:none;color:rgba(235,235,245,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;border-radius:26px;cursor:pointer;transition:background .2s,color .2s}
 .tab.on{color:#fff;background:rgba(255,255,255,.14)}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;letter-spacing:-.2px}
+.tabs .tab{padding:0;min-width:0}
+.itime{font-size:56px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+.igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ist{padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.ist b{font-size:20px}.ist span{font-size:12px;color:var(--mute)}
+.ih{font-weight:600;margin-bottom:10px}
+.ibars{display:flex;align-items:flex-end;gap:6px;height:120px}
+.ib{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.ib i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(var(--pink),#b44bd6)}
+.ibv{font-size:11px;color:var(--mute);min-height:13px}.ibl{font-size:11px;color:var(--mute);white-space:nowrap}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px 18px;border-radius:32px}
 .ring{position:relative;width:220px;height:220px}
 .ring svg{position:absolute;inset:0}
@@ -143,6 +153,7 @@ const I = {
   photo:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
   note:'<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/></svg>',
   cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path d="M12 21c-4 0-7-2.8-7-6.6 0-3.3 2.3-5.4 3.6-7.4.4 1.8 1.4 2.9 2.6 3.3C11 7 12.2 4.6 14.4 3c-.3 3 1.3 4.8 2.7 6.6 1.2 1.5 1.9 3 1.9 4.8C19 18.2 16 21 12 21z"/><path d="M12 21c-1.8 0-3-1.3-3-3 0-1.9 1.6-2.9 2.4-4.4.9 1.5 3.6 2.5 3.6 4.6 0 1.6-1.2 2.8-3 2.8z"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
   gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -154,7 +165,7 @@ const I = {
 };
 
 const S = { cfg:null, sb:null, user:null, couple:null, members:[], tab:'home', preview:false, loading:true, err:null,
-  msgs:[], notes:[], events:[], rems:[], photos:[], urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
+  msgs:[], notes:[], events:[], rems:[], photos:[], isessions:[], iplaces:[], intimOpen:false, intimSub:'timer', urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
 
 // ───── Дати ─────
 const pad = n => String(n).padStart(2,'0');
@@ -422,7 +433,7 @@ function petEditSheet(){
 }
 async function loadPet(){ S.pet = await q(S.sb.from('pets').select('*').eq('couple_id', cid()).maybeSingle()); }
 
-const TABS = [['home','Головна',I.home,viewHome],['photos','Фото',I.photo,viewPhotos],['notes','Нотатки',I.note,viewNotes],['cal','Календар',I.cal,viewCal],['rem','Нагадування',I.bell,viewRem]];
+const TABS = [['home','Головна',I.home,viewHome],['photos','Фото',I.photo,viewPhotos],['notes','Нотатки',I.note,viewNotes],['cal','Календар',I.cal,viewCal],['rem','Нагадати',I.bell,viewRem],['intim','18+',I.flame,viewIntim]];
 function viewShell(){
   const t = TABS.find(x => x[0] === S.tab) || TABS[0];
   const head = t[0] === 'home' ? `Ми <span style="color:var(--pink)">♥</span>` : t[1];
@@ -544,6 +555,91 @@ function photoSheet(id){
     <button class="btn ghost w" style="margin-top:10px" data-act="close">Закрити</button></div>`);
 }
 
+
+// ───── 18+ ─────
+const durMin = s => s.ended_at ? Math.max(0, (Date.parse(s.ended_at) - Date.parse(s.started_at)) / 60000) : 0;
+const fmtDur = m => { m = Math.round(m); if (m < 60) return m + ' хв'; const h = Math.floor(m / 60); return h + ' год' + (m % 60 ? ' ' + (m % 60) + ' хв' : ''); };
+const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(x).padStart(2, '0'); };
+const hm = iso => new Date(iso).toLocaleTimeString('uk-UA', { hour:'2-digit', minute:'2-digit' });
+function placeOpts(sel){
+  const names = [...new Set([...S.iplaces.map(p => p.name), ...S.isessions.map(s => s.place).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'uk'));
+  return `<option value="">Місце не вказано</option>` + names.map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+function intimStats(){
+  const done = S.isessions.filter(s => s.ended_at), now = new Date();
+  const wk = new Date(now); wk.setHours(0, 0, 0, 0); wk.setDate(wk.getDate() - ((wk.getDay() + 6) % 7));
+  const mo = new Date(now.getFullYear(), now.getMonth(), 1);
+  const durs = done.map(durMin), total = durs.reduce((a, b) => a + b, 0);
+  const months = []; for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ l:MONS[d.getMonth()], y:d.getFullYear(), m:d.getMonth(), n:0 }); }
+  const wd = [0,0,0,0,0,0,0], tod = [0,0,0,0], places = {};
+  for (const s of done){
+    const d = new Date(s.started_at); const mm = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if (mm) mm.n++;
+    wd[(d.getDay() + 6) % 7]++; const h = d.getHours(); tod[h < 6 ? 3 : h < 12 ? 0 : h < 18 ? 1 : 2]++;
+    if (s.place) places[s.place] = (places[s.place] || 0) + 1;
+  }
+  return { n:done.length, week:done.filter(s => Date.parse(s.started_at) >= wk).length, month:done.filter(s => Date.parse(s.started_at) >= mo).length,
+    avg:done.length ? total / done.length : 0, total, longest:durs.length ? Math.max(...durs) : 0, months, wd, tod,
+    places:Object.entries(places).sort((a, b) => b[1] - a[1]).slice(0, 6), last:done[0] };
+}
+const bars = (rows, max) => `<div class="ibars">${rows.map(([l, v]) => `<div class="ib"><span class="ibv">${v || ''}</span><i style="height:${max ? Math.max(4, v / max * 100) : 4}%"></i><span class="ibl">${esc(l)}</span></div>`).join('')}</div>`;
+function viewIntim(){
+  if (!S.intimOpen) return `<div class="card empty" style="padding:30px 20px">${I.flame.replace('<svg', '<svg width="40" height="40" style="stroke:var(--pink);fill:none;stroke-width:1.8"')}
+    <h2 style="margin:10px 0 6px;color:var(--text)">Розділ 18+</h2><div style="margin-bottom:16px">Лише для вас двох. Вміст прихований, поки не відкриєте.</div>
+    <button class="btn" data-act="intimOpen">Відкрити</button></div>`;
+  const live = S.isessions.find(s => !s.ended_at), st = intimStats(), sub = S.intimSub || 'timer';
+  const seg = `<div class="seg" role="tablist">${[['timer','Таймер'],['stats','Статистика'],['places','Місця'],['log','Історія']].map(([k, l]) => `<button class="${sub === k ? 'on' : ''}" data-act="intimSub" data-id="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (sub === 'timer'){
+    body = live
+      ? `<div class="card" style="text-align:center"><div class="small mute">Почали о ${esc(hm(live.started_at))}${live.place ? ' · ' + esc(live.place) : ''}</div>
+          <div class="itime" data-tick="${esc(live.started_at)}">${clock(Date.now() - Date.parse(live.started_at))}</div>
+          <label class="small mute" for="livePlace">Місце</label><select id="livePlace" data-live="${esc(live.id)}" style="margin:6px 0 14px">${placeOpts(live.place)}</select>
+          <div class="row"><button class="btn danger" style="flex:1" data-act="intimCancel" data-id="${esc(live.id)}">Скасувати</button><button class="btn" style="flex:2" data-act="intimStop" data-id="${esc(live.id)}">Завершити</button></div></div>`
+      : `<div class="card" style="text-align:center"><div class="itime" style="opacity:.45">0:00</div>
+          <label class="small mute" for="startPlace">Місце</label><select id="startPlace" style="margin:6px 0 14px">${placeOpts('')}</select>
+          <button class="btn w" data-act="intimStart">Почати таймер</button>
+          <button class="btn ghost w" style="margin-top:10px" data-act="intimManual">Додати вручну</button></div>`;
+    body += `<div class="igrid" style="margin-top:12px"><div class="card ist"><b>${st.week}</b><span>цього тижня</span></div><div class="card ist"><b>${st.month}</b><span>цього місяця</span></div><div class="card ist"><b>${st.n}</b><span>усього</span></div></div>
+      ${st.last ? `<div class="small mute" style="text-align:center;margin-top:10px">Востаннє: ${esc(fmtDT(st.last.started_at))} · ${esc(fmtDur(durMin(st.last)))}</div>` : ''}`;
+  } else if (sub === 'stats'){
+    const mmax = Math.max(...st.months.map(m => m.n)), wmax = Math.max(...st.wd), tmax = Math.max(...st.tod);
+    body = st.n ? `<div class="igrid"><div class="card ist"><b>${st.n}</b><span>усього разів</span></div><div class="card ist"><b>${fmtDur(st.avg)}</b><span>у середньому</span></div><div class="card ist"><b>${fmtDur(st.longest)}</b><span>найдовше</span></div></div>
+      <div class="card" style="margin-top:12px"><div class="ih">За місяцями</div>${bars(st.months.map(m => [m.l, m.n]), mmax)}</div>
+      <div class="card" style="margin-top:12px"><div class="ih">Дні тижня</div>${bars(['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map((l, i) => [l, st.wd[i]]), wmax)}</div>
+      <div class="card" style="margin-top:12px"><div class="ih">Час доби</div>${bars([['Ранок', st.tod[0]], ['День', st.tod[1]], ['Вечір', st.tod[2]], ['Ніч', st.tod[3]]], tmax)}</div>
+      <div class="card" style="margin-top:12px"><div class="ih">Улюблені місця</div>${st.places.length ? st.places.map(([p, n]) => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(p)}</span><b>${n}</b></div>`).join('') : '<div class="small mute">Місця ще не вказували.</div>'}</div>
+      <div class="small mute" style="text-align:center;margin-top:10px">Загалом разом: ${esc(fmtDur(st.total))}</div>`
+      : `<div class="card empty">Статистика з’явиться після першого запису.</div>`;
+  } else if (sub === 'places'){
+    const sec = (status, title, emptyT) => { const l = S.iplaces.filter(p => p.status === status); return `<div class="ih" style="margin:14px 4px 8px">${title}</div>${l.length ? `<div class="list">${l.map(p => { const n = S.isessions.filter(s => s.ended_at && s.place === p.name).length;
+      return `<div class="card rem"><button class="chk ${status === 'done' ? 'on' : ''}" data-act="placeToggle" data-id="${esc(p.id)}" aria-label="${status === 'done' ? 'Повернути в бажані' : 'Позначити як спробували'}">${status === 'done' ? I.check : ''}</button>
+        <div style="flex:1"><div style="overflow-wrap:anywhere">${esc(p.name)}</div><div class="small mute">${n ? n + ' раз(и)' : status === 'wish' ? 'хочемо спробувати' : 'ще без записів'}</div></div>
+        <button class="icon" data-act="placeDel" data-id="${esc(p.id)}" aria-label="Видалити">✕</button></div>`; }).join('')}</div>` : `<div class="small mute" style="padding:0 4px">${emptyT}</div>`}`; };
+    body = `<form class="card" data-form="place"><input name="name" maxlength="80" placeholder="Нове місце" required autocomplete="off">
+      <div class="row" style="margin-top:10px"><select name="status" style="flex:1"><option value="wish">Хочемо спробувати</option><option value="done">Вже були</option></select><button class="btn">Додати</button></div></form>
+      ${sec('done', 'Вже були', 'Поки порожньо.')}${sec('wish', 'Хочемо спробувати', 'Додайте ідеї на майбутнє.')}`;
+  } else {
+    const l = S.isessions.filter(s => s.ended_at);
+    body = l.length ? `<div class="list">${l.slice(0, 100).map(s => `<div class="card rem"><div style="flex:1"><div>${esc(fmtDT(s.started_at))} – ${esc(hm(s.ended_at))} · <b>${esc(fmtDur(durMin(s)))}</b></div><div class="small mute">${s.place ? esc(s.place) + ' · ' : ''}${esc(nameOf(s.author_id))}</div></div>
+      <button class="icon" data-act="intimDel" data-id="${esc(s.id)}" aria-label="Видалити">✕</button></div>`).join('')}</div>` : `<div class="card empty">Записів поки немає.</div>`;
+  }
+  return seg + body + `<button class="btn ghost w" style="margin-top:16px" data-act="intimHide">Приховати розділ</button>`;
+}
+async function loadIntim(){
+  const [a, b] = await Promise.all([q(S.sb.from('intim_sessions').select('*').eq('couple_id', cid()).order('started_at', { ascending:false })), q(S.sb.from('intim_places').select('*').eq('couple_id', cid()).order('created_at'))]);
+  S.isessions = a; S.iplaces = b;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.intimOpen){ S.intimOpen = false; render(); } });
+setInterval(() => { document.querySelectorAll('[data-tick]').forEach(el => { el.textContent = clock(Date.now() - Date.parse(el.dataset.tick)); }); }, 1000);
+function intimManualSheet(){
+  const d = new Date(), pad = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  sheet(`<h2>Додати запис</h2><form data-form="intimManual">
+    <label class="small mute">Дата</label><input name="day" type="date" value="${day}" required>
+    <div class="row" style="margin-top:10px"><div style="flex:1"><label class="small mute">Початок</label><input name="from" type="time" required></div><div style="flex:1"><label class="small mute">Кінець</label><input name="to" type="time" required></div></div>
+    <label class="small mute" style="display:block;margin-top:10px">Місце</label><select name="place">${placeOpts('')}</select>
+    <button class="btn w" style="margin-top:16px">Зберегти</button></form>`);
+}
+
 // ───── Supabase: дані ─────
 const cid = () => S.couple.id;
 async function loadMembers(){ S.members = await q(S.sb.from('couple_members').select('*').eq('couple_id', cid()).order('joined_at')); }
@@ -560,14 +656,14 @@ async function loadPhotos(){
     res.forEach(r => { if (r.signedUrl) S.urls[r.path] = r.signedUrl; });
   }
 }
-const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow };
+const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow, intim_sessions:loadIntim, intim_places:loadIntim };
 
 async function loadCouple(){
   const mem = await q(S.sb.from('couple_members').select('couple_id').eq('user_id', uid()).maybeSingle());
   if (!mem){ S.couple = null; return; }
   S.couple = { id: mem.couple_id };
   await loadCoupleRow();
-  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos(), loadPet().catch(() => { S.pet = null; })]);
+  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos(), loadPet().catch(() => { S.pet = null; }), loadIntim().catch(e => { console.error(e); S.isessions = []; S.iplaces = []; })]);
   subscribe();
 }
 let chan;
@@ -629,7 +725,17 @@ const upload = run(async files => {
 
 // ───── Дії ─────
 const ACT = {
-  tab: id => { S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
+  intimOpen: () => { S.intimOpen = true; render(); },
+  intimHide: () => { S.intimOpen = false; render(); },
+  intimSub: id => { S.intimSub = id; render(); },
+  intimStart: run(async () => { if (!guard()) return; if (S.isessions.some(s => !s.ended_at)) return; const place = $('#startPlace')?.value || ''; await q(S.sb.from('intim_sessions').insert({ couple_id:cid(), author_id:uid(), place })); await loadIntim(); render(); }),
+  intimStop: run(async id => { if (!guard()) return; await q(S.sb.from('intim_sessions').update({ ended_at:new Date().toISOString() }).eq('id', id)); await loadIntim(); render(); toast('Збережено ♥'); }),
+  intimCancel: id => ask('Скасувати таймер без збереження?', 'Скасувати', async () => { if (!guard()) return; await q(S.sb.from('intim_sessions').delete().eq('id', id)); await loadIntim(); render(); }),
+  intimDel: id => ask('Видалити запис?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('intim_sessions').delete().eq('id', id)); await loadIntim(); render(); }),
+  intimManual: () => { if (guard()) intimManualSheet(); },
+  placeToggle: run(async id => { if (!guard()) return; const p = S.iplaces.find(x => x.id === id); await q(S.sb.from('intim_places').update({ status: p.status === 'done' ? 'wish' : 'done' }).eq('id', id)); await loadIntim(); render(); }),
+  placeDel: id => ask('Видалити місце зі списку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('intim_places').delete().eq('id', id)); await loadIntim(); render(); }),
+  tab: id => { if (id !== 'intim') S.intimOpen = false; S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
   settings: () => settingsSheet(),
   close: closeSheet,
   closeOv: (id, el, e) => { if (e.target === el) closeSheet(); },
@@ -684,6 +790,14 @@ const ACT = {
   delRem: id => ask('Видалити нагадування?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('reminders').delete().eq('id', id)); await loadRems(); render(); })
 };
 const FORM = {
+  place: async (d, f) => { if (!guard()) return; const name = d.name.trim(); if (!name) return; await q(S.sb.from('intim_places').insert({ couple_id:cid(), author_id:uid(), name, status:d.status === 'done' ? 'done' : 'wish' })); f.reset(); await loadIntim(); render(); toast('Місце додано'); },
+  intimManual: async d => {
+    if (!guard()) return;
+    const a = new Date(d.day + 'T' + d.from), b = new Date(d.day + 'T' + d.to); if (b <= a) b.setDate(b.getDate() + 1);
+    if (b - a > 12 * 3600e3) return toast('Перевірте час: виходить понад 12 годин');
+    await q(S.sb.from('intim_sessions').insert({ couple_id:cid(), author_id:uid(), started_at:a.toISOString(), ended_at:b.toISOString(), place:d.place || '' }));
+    closeSheet(); await loadIntim(); render(); toast('Збережено ♥');
+  },
   cfg: async d => {
     const url = d.url.trim().replace(/\/+$/, ''), key = d.key.trim();
     if (!/^https:\/\//.test(url)) return toast('Адреса має починатися з https://');
@@ -741,6 +855,7 @@ document.addEventListener('submit', async e => {
   if (btn && btn.isConnected) btn.disabled = false;
 });
 document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.live){ run(async () => { await q(S.sb.from('intim_sessions').update({ place:e.target.value }).eq('id', e.target.dataset.live)); await loadIntim(); })(); return; }
   if (e.target.name === 'kind'){ document.querySelectorAll('[data-breed]').forEach(el => { el.hidden = el.dataset.breed !== e.target.value; }); return; } if (e.target.id === 'fileIn'){ const fs = [...e.target.files]; e.target.value = ''; upload(fs); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 

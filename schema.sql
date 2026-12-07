@@ -206,3 +206,8 @@ begin
     end;
   end loop;
 end $$;
+
+-- 18+: сесії (таймер/вручну) і місця (вже були / хочемо). Лише для учасників пари, без пуш-сповіщень.
+-- create table public.intim_sessions (id uuid pk, couple_id uuid → couples, author_id uuid, started_at timestamptz, ended_at timestamptz null, place text, note text, created_at);
+-- create table public.intim_places (id uuid pk, couple_id uuid → couples, author_id uuid, name text, status text check in ('wish','done'), created_at);
+-- RLS: select/update/delete — is_member(couple_id); insert — is_member(couple_id) and author_id = auth.uid(). Обидві таблиці в supabase_realtime.
