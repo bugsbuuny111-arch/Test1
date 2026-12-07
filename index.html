@@ -123,7 +123,13 @@ a.ev,button.ev{width:100%;text-align:left;color:inherit;text-decoration:none;cur
 .empty svg{width:44px;height:44px;stroke:var(--pink);fill:none;stroke-width:1.4;margin-bottom:8px}
 .ph-h{font-size:20px;margin:18px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 -18px}
-.grid button{border:0;padding:0;aspect-ratio:1;background:linear-gradient(160deg,#3b1a2c,#120c16);cursor:pointer}
+.grid button{border:0;padding:0;aspect-ratio:1;background:linear-gradient(160deg,#3b1a2c,#120c16);cursor:pointer;position:relative;overflow:hidden}
+.grid button.adult img,.viewer img.blur{filter:blur(30px) saturate(.7);transform:scale(1.3)}
+.a18{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 15px/1 system-ui;text-shadow:0 1px 8px #000;pointer-events:none}
+.lockt{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;opacity:.7}
+.imgw{position:relative;overflow:hidden;border-radius:20px;background:#000}
+.imgw .rv{position:absolute;inset:0;display:grid;place-items:center}
+.imgw .rv button{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;border-radius:22px;min-height:44px;padding:0 20px;font:600 15px system-ui;cursor:pointer}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
 .list{display:grid;gap:10px}
 .note{cursor:pointer;text-align:left;width:100%;color:inherit}
@@ -204,7 +210,7 @@ const I = {
 };
 
 const S = { cfg:null, sb:null, user:null, couple:null, members:[], tab:'home', preview:false, loading:true, err:null,
-  msgs:[], notes:[], events:[], rems:[], photos:[], isessions:[], iplaces:[], moods:[], lists:[], items:[], caps:[], capTeasers:[], intimOpen:false, intimSub:'timer', urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
+  msgs:[], notes:[], events:[], rems:[], photos:[], isessions:[], iplaces:[], moods:[], lists:[], items:[], caps:[], capTeasers:[], intimOpen:false, intimSub:'timer', urls:{}, decErr:{}, pkey:null, pkeyFor:null, pend:null, revealId:null, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
 
 // ───── Дати ─────
 const pad = n => String(n).padStart(2,'0');
@@ -396,8 +402,9 @@ function viewPhotos(){
   const groups = [];
   list.forEach(x => { const d = new Date(x.created_at), k = d.getFullYear() * 12 + d.getMonth(); let g = groups[groups.length - 1]; if (!g || g.k !== k){ g = { k, d, items:[] }; groups.push(g); } g.items.push(x); });
   const yNow = new Date().getFullYear();
-  const tile = x => `<button data-act="openPhoto" data-id="${esc(x.id)}" aria-label="Фото">${S.urls[x.path] ? `<img src="${esc(S.urls[x.path])}" alt="" loading="lazy">` : ''}</button>`;
+  const tile = x => { const u = S.urls[x.path]; return `<button class="${x.adult ? 'adult' : ''}" data-act="openPhoto" data-id="${esc(x.id)}" aria-label="${x.adult ? 'Фото 18+' : 'Фото'}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : (x.enc ? '<span class="lockt">🔒</span>' : '')}${x.adult ? '<span class="a18">18+</span>' : ''}</button>`; };
   return `<input id="fileIn" type="file" accept="image/*" multiple hidden>
+    ${photoLockCard()}
     <div class="seg" role="tablist"><button class="${f==='all'?'on':''}" data-act="photoF" data-id="all">Усі</button><button class="${f==='mine'?'on':''}" data-act="photoF" data-id="mine">Мої</button><button class="${f==='theirs'?'on':''}" data-act="photoF" data-id="theirs">${esc(p ? p.display_name : 'Партнера')}</button></div>
     ${groups.length ? groups.map(g => `<h2 class="ph-h">${MON[g.d.getMonth()]}${g.d.getFullYear() !== yNow ? ' ' + g.d.getFullYear() : ''}</h2><div class="grid">${g.items.map(tile).join('')}</div>`).join('')
       : `<div class="card empty">${I.photo}<div>${S.preview ? 'Галерея запрацює після підключення сервера та сховища Supabase.' : S.photos.length ? 'Тут поки немає фото.' : 'Спільна галерея порожня. Додайте перше фото.'}</div></div>`}`;
@@ -650,7 +657,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (S.pendingDirt
 
 // ───── Аркуші (діалоги) ─────
 function sheet(html){ $('#ovl').innerHTML = `<div class="ov" data-act="closeOv"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
-const closeSheet = () => { $('#ovl').innerHTML = ''; };
+const closeSheet = () => { S.revealId = null; $('#ovl').innerHTML = ''; };
 function ask(text, okLabel, fn){
   S.askFn = fn;
   sheet(`<h2>${esc(text)}</h2><div class="row" style="margin-top:16px"><button class="btn ghost" style="flex:1" data-act="close">Скасувати</button><button class="btn danger" style="flex:1" data-act="askOk">${esc(okLabel)}</button></div>`);
@@ -669,6 +676,7 @@ function settingsSheet(){
         <div class="code">${esc(S.couple?.invite_code || '——————')}</div>
         ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
     <label class="f">Сповіщення на цьому телефоні</label><div id="pushBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
+    <p class="small" style="margin:14px 0 0">${S.couple?.key_check ? (S.pkey ? '🔒 Фото зашифровані, ключ є на цьому телефоні' : '🔒 Фото зашифровані, на цьому телефоні немає ключа') : '🔓 Фото ще не зашифровані'}</p>
     <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
     ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
   refreshPush();
@@ -726,12 +734,85 @@ function eventSheet(){
     <label class="row" style="margin-top:14px;cursor:pointer"><input type="checkbox" name="yearly" style="width:22px;height:22px;flex:none;accent-color:#ff5c8a"> Повторювати щороку</label>
     <button class="btn w" style="margin-top:16px">Зберегти</button></form>`);
 }
+function photoLockCard(){
+  if (S.preview || !S.couple) return '';
+  const hasChk = !!S.couple.key_check, oldN = S.photos.filter(x => !x.enc).length;
+  if (!hasChk) return `<div class="card" style="padding:14px;margin-bottom:12px"><div style="font-weight:600">🔒 Фото ще не захищені</div><div class="small mute" style="margin:4px 0 10px">Задайте ключ пари: фото шифруватимуться на телефоні ще до завантаження, і без ключа їх не побачить ніхто, навіть сервер.</div><button class="btn w" data-act="keySheet">Задати ключ</button></div>`;
+  if (!S.pkey) return `<div class="card" style="padding:14px;margin-bottom:12px"><div style="font-weight:600">🔒 Потрібен ключ пари</div><div class="small mute" style="margin:4px 0 10px">Введіть ключ, який задала ваша пара, щоб бачити фото на цьому телефоні.</div><button class="btn w" data-act="keySheet">Ввести ключ</button></div>`;
+  if (oldN) return `<div class="card" style="padding:14px;margin-bottom:12px"><div style="font-weight:600">Незашифровані фото: ${oldN}</div><div class="small mute" style="margin:4px 0 10px">Це фото, додані до появи ключа. Зашифрувати їх зараз?</div><button class="btn w" data-act="encOld">Зашифрувати</button></div>`;
+  return '';
+}
 function photoSheet(id){
   const p = S.photos.find(x => x.id === id); if (!p) return;
-  sheet(`<div class="viewer">${S.urls[p.path] ? `<img src="${esc(S.urls[p.path])}" alt="">` : '<p class="mute">Не вдалося завантажити зображення.</p>'}
-    <p class="small mute" style="margin:10px 0">Додав(ла): ${esc(nameOf(p.author_id))} · ${esc(fmtDT(p.created_at))}</p>
+  const u = S.urls[p.path], hide = p.adult && S.revealId !== p.id;
+  const body = u ? `<div class="imgw"><img class="${hide ? 'blur' : ''}" src="${esc(u)}" alt="">${hide ? `<div class="rv"><button data-act="revealPhoto" data-id="${esc(p.id)}">🔞 Показати</button></div>` : ''}</div>`
+    : `<p class="mute">${p.enc && !S.pkey ? 'Фото зашифроване. Введіть ключ пари в галереї.' : 'Не вдалося завантажити зображення.'}</p>`;
+  sheet(`<div class="viewer">${body}
+    <p class="small mute" style="margin:10px 0">Додав(ла): ${esc(nameOf(p.author_id))} · ${esc(fmtDT(p.created_at))}${p.enc ? ' · 🔒' : ''}</p>
+    <button class="btn ghost w" style="margin-bottom:10px" data-act="toggleAdult" data-id="${esc(p.id)}">${p.adult ? 'Зняти позначку 18+' : 'Позначити як 18+'}</button>
     ${p.author_id === uid() ? `<button class="btn danger w" data-act="delPhoto" data-id="${esc(p.id)}">Видалити фото</button>` : ''}
     <button class="btn ghost w" style="margin-top:10px" data-act="close">Закрити</button></div>`);
+}
+function keySheet(){
+  const has = !!S.couple?.key_check;
+  sheet(`<h2>${has ? 'Ключ пари' : 'Задайте ключ пари'}</h2>
+    <p class="small mute" style="margin:6px 0 12px">${has ? 'Введіть ключ, який задали ви або партнер(ка).' : 'Придумайте фразу від 8 символів і скажіть її партнеру особисто, не в чаті. Ключ зберігається лише на телефонах і ніде не передається. <b>Якщо ви обоє його втратите, фото не відновити.</b>'}</p>
+    <form data-form="pkey"><input name="pass" type="password" minlength="8" autocomplete="off" placeholder="Ключ" required>
+    ${has ? '' : '<input name="pass2" type="password" minlength="8" autocomplete="off" placeholder="Повторіть ключ" required style="margin-top:8px">'}
+    <button class="btn w" style="margin-top:14px">${has ? 'Розблокувати' : 'Зберегти ключ'}</button></form>
+    <button class="btn ghost w" style="margin-top:10px" data-act="close">Скасувати</button>`);
+}
+function uploadSheet(){
+  const n = (S.pend || []).length; if (!n) return;
+  sheet(`<h2>Додати ${n} ${n === 1 ? 'фото' : 'фото'}</h2>
+    <form data-form="upl"><label class="row" style="margin:12px 0;cursor:pointer"><input type="checkbox" name="adult" style="width:22px;height:22px;flex:none;accent-color:#ff5c8a"> 🔞 Позначити як 18+ (у галереї буде заблюрено)</label>
+    <p class="small mute" style="margin-bottom:12px">Фото шифрується на телефоні перед завантаженням.</p>
+    <button class="btn w">Додати</button></form><button class="btn ghost w" style="margin-top:10px" data-act="close">Скасувати</button>`);
+}
+
+// ───── Шифрування фото (AES-GCM, ключ із фрази пари) ─────
+const KDB = {
+  open(){ return new Promise((res, rej) => { const r = indexedDB.open('mi-keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async get(k){ const db = await this.open(); return new Promise(res => { const r = db.transaction('k').objectStore('k').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); },
+  async set(k, v){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('k', 'readwrite'); t.objectStore('k').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+};
+async function deriveKey(pass){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', iterations:600000, salt:new TextEncoder().encode('mi-photo-v1:' + cid()) }, base, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
+}
+async function encBytes(key, buf){
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, buf));
+  const out = new Uint8Array(13 + ct.length); out[0] = 1; out.set(iv, 1); out.set(ct, 13); return out;
+}
+async function decBytes(key, buf){
+  const a = new Uint8Array(buf); if (a[0] !== 1) throw new Error('Невідомий формат шифрування');
+  return crypto.subtle.decrypt({ name:'AES-GCM', iv:a.slice(1, 13) }, key, a.slice(13));
+}
+const toB64 = u8 => btoa(String.fromCharCode(...u8));
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function makeCheck(key){ return toB64(await encBytes(key, new TextEncoder().encode('mi-ok'))); }
+async function verifyCheck(key, chk){ try { return new TextDecoder().decode(await decBytes(key, fromB64(chk))) === 'mi-ok'; } catch(e){ return false; } }
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+let decBusy = false;
+async function decryptPhotos(){
+  if (decBusy || !S.pkey) return; decBusy = true;
+  try {
+    const todo = S.photos.filter(p => p.enc && !S.urls[p.path] && !S.decErr[p.path]);
+    let i = 0, since = 0;
+    const worker = async () => {
+      while (i < todo.length){
+        const p = todo[i++];
+        try {
+          const { data, error } = await S.sb.storage.from('photos').download(p.path); if (error) throw error;
+          const plain = await decBytes(S.pkey, await data.arrayBuffer());
+          S.urls[p.path] = URL.createObjectURL(new Blob([plain], { type:'image/jpeg' }));
+        } catch(e){ console.error('decrypt', p.path, e); S.decErr[p.path] = true; }
+        if (++since >= 4){ since = 0; render(); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    render();
+  } finally { decBusy = false; }
 }
 
 
@@ -823,7 +904,7 @@ async function loadIntim(){
   const [a, b] = await Promise.all([q(S.sb.from('intim_sessions').select('*').eq('couple_id', cid()).order('started_at', { ascending:false })), q(S.sb.from('intim_places').select('*').eq('couple_id', cid()).order('created_at'))]);
   S.isessions = a; S.iplaces = b;
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.intimOpen){ S.intimOpen = false; render(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ if (S.revealId){ S.revealId = null; if (document.querySelector('.viewer')) closeSheet(); } if (S.intimOpen){ S.intimOpen = false; render(); } } });
 setInterval(() => { document.querySelectorAll('[data-tick]').forEach(el => { el.textContent = clock(Date.now() - Date.parse(el.dataset.tick)); }); }, 1000);
 function intimManualSheet(){
   const d = new Date(), pad = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -844,11 +925,13 @@ async function loadEvents(){ S.events = await q(S.sb.from('events').select('*').
 async function loadRems(){ S.rems = await q(S.sb.from('reminders').select('*').eq('couple_id', cid())); }
 async function loadPhotos(){
   S.photos = await q(S.sb.from('photos').select('*').eq('couple_id', cid()).order('created_at', { ascending:false }));
-  const need = S.photos.map(p => p.path).filter(p => !S.urls[p]);
+  if (S.pkeyFor !== cid()){ S.pkeyFor = cid(); S.pkey = await KDB.get('photo-key:' + cid()).catch(() => null); }
+  const need = S.photos.filter(p => !p.enc && !S.urls[p.path]).map(p => p.path);
   if (need.length){
     const res = await q(S.sb.storage.from('photos').createSignedUrls(need, 3600));
     res.forEach(r => { if (r.signedUrl) S.urls[r.path] = r.signedUrl; });
   }
+  decryptPhotos();
 }
 const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow, intim_sessions:loadIntim, intim_places:loadIntim, moods:loadMoods, lists:loadLists, list_items:loadLists, capsules:loadCaps };
 
@@ -906,16 +989,39 @@ async function shrink(file){
 }
 const upload = run(async files => {
   if (!guard() || !files.length) return;
+  S.pend = files;
+  if (!S.pkey){ keySheet(); return; }
+  uploadSheet();
+});
+const doUpload = run(async (files, adult) => {
   for (let i = 0; i < files.length; i++){
-    toast(`Завантаження ${i + 1} з ${files.length}…`, 0);
+    toast(`Шифрування і завантаження ${i + 1} з ${files.length}…`, 0);
     const blob = await shrink(files[i]);
-    const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
-    const path = `${cid()}/${id}.jpg`;
-    const up = await S.sb.storage.from('photos').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert:false });
+    const plain = await blob.arrayBuffer();
+    const ct = await encBytes(S.pkey, plain);
+    const path = `${cid()}/${newId()}.enc`;
+    const up = await S.sb.storage.from('photos').upload(path, new Blob([ct], { type:'application/octet-stream' }), { contentType:'application/octet-stream', upsert:false });
     if (up.error) throw up.error;
-    await q(S.sb.from('photos').insert({ couple_id:cid(), author_id:uid(), path }));
+    S.urls[path] = URL.createObjectURL(new Blob([plain], { type:'image/jpeg' }));
+    await q(S.sb.from('photos').insert({ couple_id:cid(), author_id:uid(), path, enc:true, adult:!!adult }));
   }
   await loadPhotos(); render(); toast(files.length > 1 ? 'Фото додано' : 'Фото додано');
+});
+const encOld = run(async () => {
+  if (!guard() || !S.pkey) return;
+  const old = S.photos.filter(p => !p.enc); let n = 0;
+  for (const p of old){
+    toast(`Шифрую ${++n} з ${old.length}…`, 0);
+    const { data, error } = await S.sb.storage.from('photos').download(p.path); if (error) throw error;
+    const ct = await encBytes(S.pkey, await data.arrayBuffer());
+    const np = `${cid()}/${newId()}.enc`;
+    const up = await S.sb.storage.from('photos').upload(np, new Blob([ct], { type:'application/octet-stream' }), { contentType:'application/octet-stream', upsert:false });
+    if (up.error) throw up.error;
+    try { await q(S.sb.from('photos').update({ path:np, enc:true }).eq('id', p.id)); }
+    catch(e){ await S.sb.storage.from('photos').remove([np]); throw e; }
+    await S.sb.storage.from('photos').remove([p.path]);
+  }
+  await loadPhotos(); render(); toast('Усі фото зашифровані');
 });
 
 // ───── Дії ─────
@@ -996,6 +1102,10 @@ const ACT = {
   note: id => noteSheet(id),
   delNote: id => ask('Видалити нотатку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('notes').delete().eq('id', id)); await loadNotes(); render(); }),
   openPhoto: id => photoSheet(id),
+  keySheet: () => keySheet(),
+  encOld: () => ask('Зашифрувати всі старі фото?', 'Зашифрувати', () => encOld()),
+  revealPhoto: id => { S.revealId = id; photoSheet(id); },
+  toggleAdult: id => run(async () => { const p = S.photos.find(x => x.id === id); if (!p || !guard()) return; await q(S.sb.from('photos').update({ adult:!p.adult }).eq('id', id)); S.revealId = null; await loadPhotos(); render(); photoSheet(id); })(),
   photoF: id => { S.photoF = id; render(); },
   pet: () => petSheet(),
   petEdit: () => petEditSheet(),
@@ -1035,6 +1145,24 @@ const ACT = {
   delRem: id => ask('Видалити нагадування?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('reminders').delete().eq('id', id)); await loadRems(); render(); })
 };
 const FORM = {
+  upl: async d => { const files = S.pend || []; S.pend = null; closeSheet(); if (files.length) await doUpload(files, !!d.adult); },
+  pkey: async d => {
+    const pass = (d.pass || '').trim();
+    if (pass.length < 8) throw new Error('Ключ має містити щонайменше 8 символів.');
+    const key = await deriveKey(pass);
+    if (S.couple.key_check){
+      if (!(await verifyCheck(key, S.couple.key_check))) throw new Error('Невірний ключ.');
+    } else {
+      if ((d.pass2 || '').trim() !== pass) throw new Error('Ключі не збігаються.');
+      const chk = await makeCheck(key);
+      const r = await q(S.sb.from('couples').update({ key_check:chk }).eq('id', cid()).is('key_check', null).select('id'));
+      if (!r.length){ await loadCoupleRow(); throw new Error('Ключ уже задано партнером. Введіть його.'); }
+      S.couple.key_check = chk;
+    }
+    await KDB.set('photo-key:' + cid(), key); S.pkey = key; S.pkeyFor = cid();
+    closeSheet(); await loadPhotos(); render();
+    if (S.pend) uploadSheet(); else toast('Ключ збережено на цьому телефоні');
+  },
   newList: async d => { if (!guard()) return; const title = d.title.trim(); if (!title) return;
     const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title, kind:d.kind === 'check' ? 'check' : 'shop', hidden:!!d.hidden }).select('*').single());
     if (d.items && d.items.trim()){ S.lists.unshift(r); await addItems(r.id, d.items); }

@@ -221,3 +221,9 @@ end $$;
 -- RLS через can_see_list(); обидві таблиці в realtime (list_items без фільтра — RLS обмежує).
 -- Капсули часу: public.capsules (title, body, open_at). Партнер бачить вміст лише з open_at; до того — capsule_teasers() без тексту.
 -- pg_cron 'mi-capsules' щодня о 08:05 UTC → capsule_open_push(); тригер capsules_push — сповіщення про нову капсулу (без тексту).
+
+-- ───── Шифрування фото та позначка 18+ ─────
+-- key_check — зашифрований маркер для перевірки ключа пари (самого ключа на сервері немає)
+alter table public.couples add column if not exists key_check text;
+alter table public.photos add column if not exists enc boolean not null default false;
+alter table public.photos add column if not exists adult boolean not null default false;
