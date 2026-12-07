@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#e9c6e2">
+<meta name="theme-color" content="#e6cdee">
 <title>My Abyssinian Pet</title>
 <style>
 /* VOICE: милий, яскравий, як My Talking Tom. IDEA: затишна 3D-кімната, де живе абіссинське кошеня.
    PICTURE: 3D-котик у центрі на круглому килимку, камера обертається на 360°.
    COLOUR: бузково-рожеві стіни, тепле дерево, синій килимок, соковиті зелені кнопки, рожеве серце, золоті монети.
    TYPE: системний округлий шрифт, жирні підписи. LAYOUT: HUD зверху, шкали потреб, бокові кнопки зліва, 6 дій унизу. */
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ink:#3a2530;--pink:#ff5c8a;--green:#6dcf5c}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ink:#4a2f5a;--pink:#ff5c8a;--plum:#5b3a6e;--amber:#f29a3e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#e9c6e2;color:var(--ink);font:15px/1.35 -apple-system,"SF Pro Rounded","SF Pro Text",Inter,system-ui,sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#e6cdee;color:var(--ink);font:15px/1.35 -apple-system,"SF Pro Rounded","SF Pro Text",Inter,system-ui,sans-serif;touch-action:none}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
@@ -21,11 +21,11 @@ button{font:inherit;color:inherit}
 <body>
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(180deg,#e9c2e3,#ffd9c8);text-align:center;padding:24px;transition:opacity .4s}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(180deg,#e6cdee,#f6e3f7);text-align:center;padding:24px;transition:opacity .4s}
 #load.done{opacity:0;pointer-events:none}
 #load h1{margin:0 0 8px;font-size:30px;letter-spacing:-.3px}
 #load .bar{width:220px;height:10px;border-radius:5px;background:rgba(90,50,70,.15);overflow:hidden;margin:14px auto 8px}
-#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7aa5,#ffb36b);transition:width .2s}
+#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a0e8,#f29a3e);transition:width .2s}
 #load p{margin:0;color:#7a6070;font-weight:600;font-size:14px}
 .paw{width:64px;height:64px;margin:0 auto 10px;animation:bob 1.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit}
 <div id="load"><div><svg class="paw" viewBox="0 0 24 24" aria-hidden="true" fill="#ff6e91"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="6" cy="10.5" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18" cy="10.5" r="2.2"/></svg><h1>My Abyssinian Pet</h1><div class="bar"><i id="lbar"></i></div><p id="ltxt">Завантажую кімнату…</p></div></div>
 
 <style>
-.glass{background:rgba(60,36,56,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}
+.glass{background:rgba(252,244,254,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--plum);box-shadow:0 3px 10px rgba(110,70,130,.16);border:1px solid rgba(255,255,255,.8)}
 #hud{position:fixed;z-index:7;left:8px;right:8px;top:calc(var(--st) + 8px);display:flex;align-items:center;gap:5px}
 .pill{display:flex;align-items:center;gap:4px;border-radius:21px;height:40px;padding:0 8px 0 5px;font-weight:800;font-size:15px;border:0;cursor:pointer;flex:none}
 .pill svg{width:24px;height:24px;flex:none}
@@ -44,13 +44,13 @@ button{font:inherit;color:inherit}
 #cnPill .plus svg{width:14px;height:14px}
 @media (max-width:374px){.pill{font-size:14px;padding:0 6px 0 4px}#cnPill .plus{display:none}}
 #gear{margin-left:auto;width:40px;padding:0;justify-content:center}
-#gear svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#gear svg{width:24px;height:24px;stroke:#5b3a6e;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #back{width:40px;padding:0;justify-content:center;text-decoration:none}
-#back svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+#back svg{width:22px;height:22px;stroke:#5b3a6e;fill:none;stroke-width:2.4;stroke-linecap:round}
 #back[hidden]{display:none}
 #needs{position:fixed;z-index:7;left:10px;right:10px;top:calc(var(--st) + 58px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .nd{background:rgba(255,255,255,.8);border-radius:12px;padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(120,60,80,.12)}
-.nd .l{display:flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;color:#5b3b4a;white-space:nowrap}
+.nd .l{display:flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;color:#5b3a6e;white-space:nowrap}
 .nd svg{width:12px;height:12px;flex:none}
 .nd .tr{width:100%;height:6px;border-radius:3px;background:rgba(90,50,70,.15);overflow:hidden}
 .nd .tr i{display:block;height:100%;border-radius:3px;transition:width .5s,background .5s}
@@ -60,10 +60,10 @@ button{font:inherit;color:inherit}
 .rb{width:52px;height:52px;border-radius:26px;border:0;background:#fff;box-shadow:0 3px 0 rgba(120,60,80,.25),0 6px 14px rgba(80,40,60,.15);display:grid;place-items:center;cursor:pointer}
 .rb svg{width:28px;height:28px}
 #bar{position:fixed;z-index:7;left:6px;right:6px;bottom:calc(var(--sb) + 8px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.act{border:0;border-radius:18px;padding:6px 1px 6px;background:linear-gradient(#a6ec8f,#6dcf5c);box-shadow:0 4px 0 #3f9c38,0 7px 12px rgba(40,90,30,.25),inset 0 2px 0 rgba(255,255,255,.6);color:#1e4d1a;font-weight:800;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:66px;justify-content:center;white-space:nowrap}
+.act{border:0;border-radius:20px;padding:6px 1px 6px;background:linear-gradient(#fffaf6,#f7e6f6);box-shadow:0 4px 0 #d6b6de,0 7px 14px rgba(110,70,130,.2),inset 0 2px 0 #fff;color:#5b3a6e;font-weight:800;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:66px;justify-content:center;white-space:nowrap}
 .act svg{width:30px;height:30px}
-.act:active{transform:translateY(3px);box-shadow:0 1px 0 #3f9c38,inset 0 2px 0 rgba(255,255,255,.6)}
-.act.alt{background:linear-gradient(#ffd76b,#f5b43b);box-shadow:0 4px 0 #c98a1a,inset 0 2px 0 rgba(255,255,255,.6);color:#5a3a00}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 #d6b6de,inset 0 2px 0 #fff}
+.act.alt{background:linear-gradient(#cdb6f2,#a27bd6);box-shadow:0 4px 0 #7f58b8,inset 0 2px 0 rgba(255,255,255,.5);color:#fff}
 .act[aria-disabled=true]{filter:saturate(.35) brightness(.97)}
 #bubble{position:fixed;z-index:6;left:0;top:0;transform:translate(-50%,-100%) scale(.6);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1);background:#fff;border-radius:20px;padding:8px 13px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(80,40,60,.22);white-space:nowrap;display:flex;align-items:center;gap:7px;pointer-events:none}
 #bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
@@ -110,12 +110,13 @@ button{font:inherit;color:inherit}
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:rgba(60,30,50,.35);display:flex;align-items:flex-end;justify-content:center}
 .ov[hidden]{display:none}
-.sheet{width:100%;max-width:520px;max-height:84vh;overflow:auto;background:#fff8f1;border-radius:28px 28px 0 0;padding:14px 16px calc(var(--sb) + 18px);animation:up .28s cubic-bezier(.2,.9,.3,1);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.sheet{width:100%;max-width:520px;max-height:84vh;overflow:auto;background:#fbf5fd;border-radius:28px 28px 0 0;padding:14px 16px calc(var(--sb) + 18px);animation:up .28s cubic-bezier(.2,.9,.3,1);user-select:text;-webkit-user-select:text;touch-action:pan-y}
 @keyframes up{from{transform:translateY(40px)}}
+.sx{position:sticky;top:0;float:right;width:36px;height:36px;border:0;border-radius:18px;background:#efe2f5;display:grid;place-items:center;cursor:pointer;margin:-4px -4px 0 8px;z-index:2}.sx svg{width:16px;height:16px;stroke:#5b3a6e;stroke-width:2.6;stroke-linecap:round}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:#e3d2d8;margin:0 auto 10px}
 .sheet h2{margin:0 0 4px;font-size:23px}
 .sheet p{margin:4px 0 12px;color:#7a6070}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#f3e6ec;border-radius:16px;padding:4px;margin:6px 0 12px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#efe2f5;border-radius:16px;padding:4px;margin:6px 0 12px}
 .tabs button{border:0;border-radius:12px;min-height:38px;background:none;font-weight:800;font-size:13px;color:#7a6070;cursor:pointer}
 .tabs button.on{background:#fff;color:#3a2530;box-shadow:0 2px 6px rgba(120,60,80,.12)}
 .item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:9px;box-shadow:0 2px 8px rgba(120,60,80,.08)}
@@ -123,14 +124,20 @@ button{font:inherit;color:inherit}
 .item .ic svg{width:38px;height:38px}
 .item .nm{flex:1;font-weight:800;min-width:0}
 .item .nm small{display:block;font-weight:600;color:#8a7080;font-size:12.5px}
-.pbtn{border:0;border-radius:16px;min-height:40px;padding:0 14px;font-weight:800;cursor:pointer;background:linear-gradient(#ffd76b,#f5b43b);color:#5a3a00;box-shadow:0 3px 0 #c98a1a;white-space:nowrap}
-.pbtn.alt{background:#efe4ea;color:#5b3b4a;box-shadow:none}
-.pbtn.go{background:linear-gradient(#a6ec8f,#6dcf5c);color:#1e4d1a;box-shadow:0 3px 0 #3f9c38}
+.pbtn{border:0;border-radius:16px;min-height:40px;padding:0 14px;font-weight:800;cursor:pointer;background:linear-gradient(#ffc477,#f29a3e);color:#5a2e00;box-shadow:0 3px 0 #c9731f;white-space:nowrap}
+.pbtn.alt{background:#efe2f5;color:#5b3a6e;box-shadow:none}
+.pbtn.go{background:linear-gradient(#cdb6f2,#a27bd6);color:#fff;box-shadow:0 3px 0 #7f58b8}
 .row{display:flex;gap:10px;align-items:center}
 .inp{width:100%;font:inherit;font-size:16px;border:2px solid #f0dde4;border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
 .mb{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:8px 0 14px;font-weight:700}
 .mb .tr{height:10px;border-radius:5px;background:#f0dde4;overflow:hidden}.mb .tr i{display:block;height:100%;border-radius:5px}
 .xpbar{height:12px;border-radius:6px;background:#f0dde4;overflow:hidden;margin:6px 0 2px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#ff9f43)}
+.ov.lite{background:transparent;pointer-events:none}.ov.lite .sheet{pointer-events:auto;max-height:50vh;box-shadow:0 -8px 30px rgba(90,50,110,.25)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wc{border:2px solid transparent;background:#fff;border-radius:18px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 2px 8px rgba(110,70,130,.1);min-height:118px}
+.wc img,.wc .ph{width:64px;height:64px;background:radial-gradient(circle,#f3e8fa 60%,transparent 62%);border-radius:50%}.wc b{font-size:12px;line-height:1.15;text-align:center}.wc small{font-size:11.5px;font-weight:700;color:#9a7aa8}
+.wc.on{border-color:#a27bd6;background:#f6efff}.wc.on small{color:#7a4fc0}.wc.try{border-color:#f29a3e;border-style:dashed}.wc.lk{opacity:.5}
+.wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff1e0;border-radius:16px;padding:8px 10px;margin:0 0 10px;font-size:14px}
 .lock{font-size:12px;color:#a0808e;font-weight:700;white-space:nowrap}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sb"></div></div></div>
@@ -163,12 +170,6 @@ const TOYS = {
   mouse:   { n:'Мишка',          p:40,  lv:1, mood:28, coins:12, d:'Тікає — треба наздогнати' },
   feather: { n:'Пір’їнка',       p:70,  lv:2, mood:32, coins:14, d:'Махає — ловимо лапкою' },
   laser:   { n:'Лазерна указка', p:120, lv:3, mood:38, coins:18, d:'Бігає червона цятка' }
-};
-const ACCS = {
-  bow:     { n:'Рожевий бантик', p:30,  lv:1 },
-  collar:  { n:'Нашийник із дзвіночком', p:50, lv:1 },
-  glasses: { n:'Окуляри-серця',  p:60,  lv:2 },
-  crown:   { n:'Золота корона',  p:120, lv:4 }
 };
 const ROOMS = {
   living:  { n:'Вітальня', p:0,   lv:1, d:'Затишна кімната з вікном' },
@@ -236,7 +237,7 @@ const controls = new T.OrbitControls(camera, canvas);
 Object.assign(controls, { enablePan:false, enableDamping:true, dampingFactor:0.08, minDistance:1.7, maxDistance:6.5, minPolarAngle:0.35, maxPolarAngle:1.42, rotateSpeed:0.8 });
 controls.target.set(0, 0.45, 0.3);
 const C = h => new T.Color(h).convertSRGBToLinear();
-const hemi = new T.HemisphereLight(C('#fff0e6'), C('#8a5a3a'), 0.85); scene.add(hemi);
+const hemi = new T.HemisphereLight(C('#fbefff'), C('#9a6a8a'), 0.9); scene.add(hemi);
 const sun = new T.DirectionalLight(C('#fff1dc'), 1.35); sun.position.set(-2.5, 5, 3); sun.castShadow = true;
 sun.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024); Object.assign(sun.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:0.5, far:15 }); sun.shadow.bias = -0.0006; scene.add(sun);
 const lamp = new T.PointLight(C('#ffb46b'), 0, 6); lamp.position.set(2.2, 1.6, -1.4); scene.add(lamp);
@@ -247,7 +248,7 @@ const mesh = (g, m, x = 0, y = 0, z = 0, shadow = false) => { const o = new T.Me
 // ───────── Кімната ─────────
 const RX = 3.4, RZ = 2.8, WALL_H = 2.9;
 const THEMES = {
-  living:  { wall:'#ecc8e2', wall2:'#f6d7e1', floor:['#d29a62','#c4864f'], rug:'#7b8fd6', rug2:'#a3b3ee', sky:['#8fc8ea','#ffe0b5'], night:false, fence:false, bg:'#e9c6e2' },
+  living:  { wall:'#e2c7ec', wall2:'#ead5f1', floor:['#e0b383','#d4a473'], rug:'#b9a0e2', rug2:'#d8c8f3', sky:['#a9d4f0','#ffe6c4'], night:false, fence:false, bg:'#e6cdee' },
   bedroom: { wall:'#b9c4ee', wall2:'#cfd7f6', floor:['#a7724a','#956541'], rug:'#e6a0c0', rug2:'#f6c8da', sky:['#1b1f4a','#4b3f86'], night:true, fence:false, bg:'#b9c4ee' },
   garden:  { wall:'#b98a5a', wall2:'#cfa173', floor:['#7fbf5e','#6fae50'], rug:'#f2d38a', rug2:'#ffe7b0', sky:['#7cc4f0','#dff3ff'], night:false, fence:true, bg:'#9fd4f2' }
 };
@@ -386,25 +387,210 @@ function loadCat(){
     ok();
   }, ev => { if (ev.total) $('#lbar').style.width = (20 + ev.loaded / ev.total * 80) + '%'; }, no));
 }
+// ───────── Гардероб: речі будуються в координатах моделі (glTF, мордочка дивиться в +Z), потім кріпляться до кісток ─────────
+const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
+const SLOT_BONE = { head:'head', eyes:'head', neck:'neck', body:'spine' };
+const ACCS = {
+  bow:      { n:'Рожевий бантик',   slot:'head', p:30,  lv:1 },
+  party:    { n:'Святковий ковпак', slot:'head', p:40,  lv:1 },
+  beanie:   { n:'Шапка з помпоном', slot:'head', p:55,  lv:1 },
+  cap:      { n:'Кепка',            slot:'head', p:60,  lv:2 },
+  flowers:  { n:'Віночок',          slot:'head', p:70,  lv:2 },
+  chef:     { n:'Ковпак кухаря',    slot:'head', p:80,  lv:2 },
+  headphones:{ n:'Навушники',       slot:'head', p:90,  lv:3 },
+  santa:    { n:'Шапка Санти',      slot:'head', p:90,  lv:3 },
+  witch:    { n:'Капелюх відьми',   slot:'head', p:100, lv:3 },
+  cowboy:   { n:'Ковбойський капелюх', slot:'head', p:110, lv:4 },
+  tophat:   { n:'Циліндр',          slot:'head', p:120, lv:4 },
+  crown:    { n:'Золота корона',    slot:'head', p:150, lv:5 },
+  halo:     { n:'Німб',             slot:'head', p:160, lv:6 },
+  glasses:  { n:'Окуляри-серця',    slot:'eyes', p:60,  lv:1 },
+  round:    { n:'Круглі окуляри',   slot:'eyes', p:50,  lv:1 },
+  sun:      { n:'Сонцезахисні',     slot:'eyes', p:80,  lv:2 },
+  star:     { n:'Окуляри-зірки',    slot:'eyes', p:90,  lv:3 },
+  monocle:  { n:'Монокль',          slot:'eyes', p:110, lv:4 },
+  collar:   { n:'Нашийник із дзвіночком', slot:'neck', p:40, lv:1 },
+  bowtie:   { n:'Метелик',          slot:'neck', p:45,  lv:1 },
+  bandana:  { n:'Бандана',          slot:'neck', p:50,  lv:1 },
+  scarf:    { n:'Шарфик',           slot:'neck', p:65,  lv:2 },
+  pearls:   { n:'Перлове намисто',  slot:'neck', p:90,  lv:3 },
+  lei:      { n:'Гавайські квіти',  slot:'neck', p:90,  lv:3 },
+  medal:    { n:'Золота медаль',    slot:'neck', p:130, lv:5 },
+  sweater:  { n:'Светр',            slot:'body', p:80,  lv:2 },
+  backpack: { n:'Рюкзачок',         slot:'body', p:90,  lv:2 },
+  cape:     { n:'Плащ супергероя',  slot:'body', p:110, lv:3 },
+  butterfly:{ n:'Крила метелика',   slot:'body', p:140, lv:4 },
+  wings:    { n:'Крила янгола',     slot:'body', p:180, lv:6 }
+};
+function parseWear(w){
+  const o = {}; if (!w) return o;
+  for (const part of String(w).split(',')){ const [a, b] = part.split(':'); if (b && ACCS[b]) o[a] = b; else if (ACCS[a]) o[ACCS[a].slot] = a; }
+  return o;
+}
+const wearStr = o => SLOTS.map(([s]) => o[s] ? s + ':' + o[s] : '').filter(Boolean).join(',');
+let tryOn = null; // {slot,id} — приміряння без купівлі
+
+const AM = (hex, r = 0.6, ex = {}) => std(hex, r, ex);
+const gold = () => AM('#ffcf4d', 0.28, { metalness:0.65 });
+function texCanvas(w, h, draw, rep){ return canvasTex(w, h, draw, rep); }
+const knitTex = (a, b) => texCanvas(64, 64, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; for (let x = 0; x < w; x += 8) for (let y = 0; y < h; y += 8){ g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 8); g.lineTo(x + 8, y); g.stroke(); } }, [6, 2]);
+function heartShape(s){ const p = new T.Shape(); p.moveTo(0, -0.9*s); p.bezierCurveTo(-0.3*s, -0.6*s, -1.05*s, -0.15*s, -0.95*s, 0.35*s); p.bezierCurveTo(-0.85*s, 0.85*s, -0.2*s, 0.95*s, 0, 0.45*s); p.bezierCurveTo(0.2*s, 0.95*s, 0.85*s, 0.85*s, 0.95*s, 0.35*s); p.bezierCurveTo(1.05*s, -0.15*s, 0.3*s, -0.6*s, 0, -0.9*s); return p; }
+function starShape(r, r2){ const p = new T.Shape(); for (let i = 0; i < 10; i++){ const a = Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r2 : r; i ? p.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : p.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); } return p; }
+function rrectShape(w, h, r){ const p = new T.Shape(); p.moveTo(-w + r, -h); p.lineTo(w - r, -h); p.quadraticCurveTo(w, -h, w, -h + r); p.lineTo(w, h - r); p.quadraticCurveTo(w, h, w - r, h); p.lineTo(-w + r, h); p.quadraticCurveTo(-w, h, -w, h - r); p.lineTo(-w, -h + r); p.quadraticCurveTo(-w, -h, -w + r, -h); return p; }
+const frameOf = (shape, inner) => { const s = shape.clone ? shape : shape; s.holes = [inner]; return new T.ExtrudeGeometry(s, { depth:0.012, bevelEnabled:false, curveSegments:24 }); };
+const lensMat = (hex, op) => new T.MeshStandardMaterial({ color:C(hex), transparent:true, opacity:op, roughness:0.08, metalness:0.1, side:T.DoubleSide, depthWrite:false });
+
+// Опорні точки моделі
+const HT = new T.Vector3(0, 1.0, 0.36);               // маківка між вухами
+const EYEP = [new T.Vector3(0.112, 0.805, 0.615), new T.Vector3(-0.112, 0.805, 0.615)];
+const NECK = { p:new T.Vector3(0, 0.55, 0.26), rx:0.6, r:0.152 };   // локально: y уздовж шиї, z — уперед
+const BODY = { p:new T.Vector3(0, 0.365, 0.02) };    // тулуб уздовж z
+
+function onTop(g, dy = 0, tilt = 0.12){ g.position.copy(HT); g.position.y += dy; g.rotation.x = tilt; return g; }
+function neckGroup(){ const g = new T.Group(); g.position.copy(NECK.p); g.rotation.x = NECK.rx; return g; }
+function ring(r, tube, mat, y = 0){ const m = mesh(new T.TorusGeometry(r, tube, 10, 40).rotateX(Math.PI/2), mat, 0, y, 0); m.scale.z = 1.08; return m; }
+function glassesFrame(mk, lensGeo, lensHex, op, frameHex){
+  const g = new T.Group();
+  EYEP.forEach((e, i) => { const s = i ? -1 : 1; const f = new T.Group(); f.position.copy(e); f.rotation.y = 0.2*s;
+    f.add(mesh(mk(), AM(frameHex, 0.35))); const l = mesh(lensGeo(), lensMat(lensHex, op), 0, 0, 0.006); f.add(l); g.add(f);
+    const tm = mesh(new T.CylinderGeometry(0.008, 0.008, 0.16, 6).rotateX(Math.PI/2), AM(frameHex, 0.35), 0.222*s, 0.82, 0.53); tm.rotation.y = -0.32*s; g.add(tm); });
+  g.add(mesh(new T.CylinderGeometry(0.007, 0.007, 0.07, 6).rotateZ(Math.PI/2), AM(frameHex, 0.35), 0, 0.835, 0.632));
+  return g;
+}
+const BUILD = {
+  bow(){ const g = new T.Group(); for (const s of [-1, 1]){ const w = mesh(new T.ConeGeometry(0.06, 0.13, 14), AM('#ff6f9c', 0.55)); w.rotation.z = s*Math.PI/2; w.position.x = s*0.065; w.scale.z = 0.55; g.add(w); } g.add(mesh(new T.SphereGeometry(0.032, 12, 10), AM('#e23f71', 0.5)));
+    g.position.set(0.15, 0.97, 0.47); g.rotation.set(0.2, 0, -0.55); return g; },
+  party(){ const g = new T.Group(); const tx = texCanvas(64, 64, (c, w, h) => { c.fillStyle = '#7fd1ff'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff7aa5'; for (let i = -64; i < 64; i += 16){ c.beginPath(); c.moveTo(i, h); c.lineTo(i + 8, h); c.lineTo(i + 8 + 64, 0); c.lineTo(i + 64, 0); c.fill(); } c.fillStyle = '#ffd34d'; for (let i = 0; i < 9; i++){ c.beginPath(); c.arc((i*23) % 64, (i*37) % 64, 3, 0, 7); c.fill(); } }, [2, 1]);
+    g.add(mesh(new T.ConeGeometry(0.085, 0.24, 28, 1, true).translate(0, 0.12, 0), new T.MeshStandardMaterial({ map:tx, roughness:0.6, side:T.DoubleSide }), 0, 0, 0, true));
+    g.add(mesh(new T.SphereGeometry(0.035, 12, 10), AM('#ffd34d', 0.8), 0, 0.245, 0)); g.add(mesh(new T.TorusGeometry(0.085, 0.012, 8, 28).rotateX(Math.PI/2), AM('#ffffff', 0.9)));
+    onTop(g, 0.01, 0.05); g.position.x = 0.02; g.rotation.z = -0.22; return g; },
+  beanie(){ const g = new T.Group(); const tx = knitTex('#ff8a65', '#fff1e6');
+    const d = mesh(new T.SphereGeometry(0.15, 32, 16, 0, Math.PI*2, 0, Math.PI/2), new T.MeshStandardMaterial({ map:tx, roughness:1 }), 0, 0, 0, true); d.scale.set(1.05, 0.85, 1.05); g.add(d);
+    g.add(mesh(new T.TorusGeometry(0.155, 0.03, 10, 40).rotateX(Math.PI/2), AM('#fff1e6', 1))); g.add(mesh(new T.SphereGeometry(0.05, 14, 12), AM('#fff1e6', 1), 0, 0.14, 0));
+    g.scale.setScalar(1.08); return onTop(g, -0.025, 0.1); },
+  cap(){ const g = new T.Group(); const d = mesh(new T.SphereGeometry(0.135, 32, 14, 0, Math.PI*2, 0, Math.PI/2), AM('#e8473f', 0.7), 0, 0, 0, true); d.scale.y = 0.7; g.add(d);
+    const v = mesh(new T.CylinderGeometry(0.12, 0.12, 0.012, 32, 1, false, -Math.PI/2, Math.PI), AM('#ffffff', 0.7), 0, 0.005, 0.07, true); v.scale.z = 1.25; g.add(v);
+    g.add(mesh(new T.SphereGeometry(0.018, 8, 6), AM('#ffffff'), 0, 0.094, 0)); g.scale.setScalar(1.15); return onTop(g, 0.005, 0.15); },
+  flowers(){ const g = new T.Group(); g.add(mesh(new T.TorusGeometry(0.135, 0.011, 8, 40).rotateX(Math.PI/2), AM('#5f9b56', 0.8)));
+    const cols = ['#ff8fb2','#ffffff','#ffd34d','#c6a8ff','#ff8a65'];
+    for (let i = 0; i < 10; i++){ const a = i/10*Math.PI*2, f = new T.Group(); f.position.set(Math.cos(a)*0.135, 0.012, Math.sin(a)*0.135);
+      for (let k = 0; k < 5; k++){ const pe = mesh(new T.SphereGeometry(0.019, 8, 6), AM(cols[i % 5], 0.7), Math.cos(k*1.256)*0.019, 0, Math.sin(k*1.256)*0.019); pe.scale.y = 0.5; f.add(pe); }
+      f.add(mesh(new T.SphereGeometry(0.012, 8, 6), AM('#ffd34d', 0.6), 0, 0.006, 0)); g.add(f); }
+    g.scale.setScalar(1.2); return onTop(g, 0.012, 0.12); },
+  chef(){ const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.1, 0.105, 0.1, 28).translate(0, 0.05, 0), AM('#ffffff', 0.9), 0, 0, 0, true));
+    for (let i = 0; i < 6; i++){ const a = i/6*Math.PI*2; g.add(mesh(new T.SphereGeometry(0.065, 14, 10), AM('#ffffff', 0.9), Math.cos(a)*0.06, 0.15, Math.sin(a)*0.06, true)); }
+    g.add(mesh(new T.SphereGeometry(0.075, 14, 10), AM('#ffffff', 0.9), 0, 0.18, 0, true)); return onTop(g, -0.01, 0.06); },
+  headphones(){ const g = new T.Group(); const band = mesh(new T.TorusGeometry(0.3, 0.022, 10, 40, Math.PI), AM('#ff8fb2', 0.5), 0, 0.77, 0.37); g.add(band);
+    for (const s of [-1, 1]){ const cup = mesh(new T.CylinderGeometry(0.075, 0.075, 0.06, 24).rotateZ(Math.PI/2), AM('#7fd1c8', 0.5), 0.3*s, 0.77, 0.37, true); g.add(cup); g.add(mesh(new T.CylinderGeometry(0.06, 0.06, 0.02, 24).rotateZ(Math.PI/2), AM('#ffffff', 0.6), 0.335*s, 0.77, 0.37)); }
+    return g; },
+  santa(){ const g = new T.Group(); const top = new T.Group(); top.add(mesh(new T.ConeGeometry(0.11, 0.2, 28, 1, true).translate(0, 0.1, 0), AM('#e8323f', 0.8, { side:T.DoubleSide }), 0, 0, 0, true));
+    const tip = mesh(new T.ConeGeometry(0.045, 0.12, 16).translate(0, 0.06, 0), AM('#e8323f', 0.8), 0, 0.17, 0); tip.rotation.z = -1.0; top.add(tip);
+    top.add(mesh(new T.SphereGeometry(0.035, 12, 10), AM('#ffffff', 1), 0.1, 0.22, 0)); g.add(top);
+    g.add(mesh(new T.TorusGeometry(0.11, 0.035, 12, 36).rotateX(Math.PI/2), AM('#ffffff', 1))); onTop(g, -0.01, 0.1); g.rotation.z = -0.15; return g; },
+  witch(){ const g = new T.Group(); const pur = AM('#6b4fa8', 0.7); g.add(mesh(new T.CylinderGeometry(0.21, 0.21, 0.012, 40), pur, 0, 0, 0, true));
+    g.add(mesh(new T.CylinderGeometry(0.06, 0.1, 0.18, 28).translate(0, 0.09, 0), pur, 0, 0, 0, true));
+    const tip = mesh(new T.ConeGeometry(0.06, 0.16, 20).translate(0, 0.08, 0), pur, 0, 0.175, 0); tip.rotation.z = 0.6; g.add(tip);
+    g.add(mesh(new T.CylinderGeometry(0.101, 0.103, 0.03, 28, 1, true), AM('#ffcf4d', 0.5), 0, 0.03, 0)); g.add(mesh(new T.BoxGeometry(0.035, 0.03, 0.01), gold(), 0, 0.03, 0.103));
+    return onTop(g, 0.01, 0.12); },
+  cowboy(){ const g = new T.Group(); const br = AM('#a0673a', 0.85); const brim = mesh(new T.CylinderGeometry(0.22, 0.22, 0.012, 40), br, 0, 0, 0, true); brim.scale.set(1.1, 1, 0.85); g.add(brim);
+    for (const s of [-1, 1]){ const c = mesh(new T.CylinderGeometry(0.06, 0.06, 0.012, 20, 1, false, 0, Math.PI), br, 0.24*s, 0.04, 0); c.rotation.set(Math.PI/2, 0, s*Math.PI/2); c.scale.set(1, 1, 2.6); g.add(c); }
+    const cr = mesh(new T.CylinderGeometry(0.09, 0.11, 0.12, 28).translate(0, 0.06, 0), br, 0, 0, 0, true); cr.scale.z = 0.85; g.add(cr);
+    g.add(mesh(new T.CylinderGeometry(0.112, 0.112, 0.025, 28, 1, true), AM('#5b3018', 0.6), 0, 0.02, 0)); return onTop(g, 0.0, 0.12); },
+  tophat(){ const g = new T.Group(); const bl = AM('#2b2230', 0.45); g.add(mesh(new T.CylinderGeometry(0.16, 0.16, 0.012, 36), bl, 0, 0, 0, true));
+    g.add(mesh(new T.CylinderGeometry(0.095, 0.09, 0.2, 32).translate(0, 0.1, 0), bl, 0, 0, 0, true)); g.add(mesh(new T.CylinderGeometry(0.092, 0.092, 0.035, 32, 1, true), AM('#e8323f', 0.5), 0, 0.03, 0));
+    onTop(g, 0.0, 0.1); g.rotation.z = 0.15; return g; },
+  crown(){ const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.105, 0.115, 0.065, 28, 1, true).translate(0, 0.032, 0), AM('#ffcf4d', 0.28, { metalness:0.65, side:T.DoubleSide }), 0, 0, 0, true));
+    for (let i = 0; i < 6; i++){ const a = i/6*Math.PI*2, sp = mesh(new T.ConeGeometry(0.024, 0.075, 6), gold(), Math.sin(a)*0.108, 0.1, Math.cos(a)*0.108); g.add(sp); g.add(mesh(new T.SphereGeometry(0.012, 8, 6), gold(), Math.sin(a)*0.108, 0.14, Math.cos(a)*0.108)); }
+    g.add(mesh(new T.SphereGeometry(0.02, 10, 8), AM('#ff3d7a', 0.15), 0, 0.035, 0.115)); g.add(mesh(new T.SphereGeometry(0.016, 10, 8), AM('#4fb3ff', 0.15), 0.08, 0.035, 0.08));
+    return onTop(g, -0.005, 0.1); },
+  halo(){ const g = new T.Group(); g.add(mesh(new T.TorusGeometry(0.12, 0.016, 10, 40).rotateX(Math.PI/2), new T.MeshStandardMaterial({ color:C('#ffe27a'), emissive:C('#ffd34d'), emissiveIntensity:0.9, roughness:0.3 }))); return onTop(g, 0.16, 0.12); },
+  glasses(){ return glassesFrame(() => frameOf(heartShape(0.085), heartShape(0.066)), () => new T.ShapeGeometry(heartShape(0.07)), '#ff7aa5', 0.4, '#ff2d6f'); },
+  round(){ return glassesFrame(() => new T.TorusGeometry(0.08, 0.008, 8, 32), () => new T.CircleGeometry(0.078, 28), '#dff3ff', 0.18, '#5b3b2a'); },
+  sun(){ return glassesFrame(() => frameOf(rrectShape(0.09, 0.07, 0.03), rrectShape(0.078, 0.058, 0.024)), () => new T.ShapeGeometry(rrectShape(0.08, 0.06, 0.025)), '#1b1f2a', 0.88, '#1b1b1b'); },
+  star(){ return glassesFrame(() => frameOf(starShape(0.1, 0.05), starShape(0.082, 0.04)), () => new T.ShapeGeometry(starShape(0.086, 0.043)), '#ffe066', 0.4, '#ffb21a'); },
+  monocle(){ const g = new T.Group(); const e = EYEP[1]; const f = new T.Group(); f.position.copy(e); f.rotation.y = -0.2;
+    f.add(mesh(new T.TorusGeometry(0.085, 0.01, 8, 32), gold())); f.add(mesh(new T.CircleGeometry(0.08, 28), lensMat('#e6f6ff', 0.2), 0, 0, 0.004)); g.add(f);
+    const pts = [new T.Vector3(e.x - 0.06, e.y - 0.06, e.z), new T.Vector3(e.x - 0.11, e.y - 0.2, e.z - 0.05), new T.Vector3(e.x - 0.13, e.y - 0.3, e.z - 0.12)];
+    g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 20, 0.004, 5), gold())); return g; },
+  collar(){ const g = neckGroup(); g.add(ring(NECK.r, 0.024, AM('#6f83cf', 0.6), 0));
+    g.add(mesh(new T.SphereGeometry(0.036, 14, 12), AM('#ffcf4d', 0.25, { metalness:0.7 }), 0, -0.035, NECK.r*1.08 + 0.02, true)); return g; },
+  bowtie(){ const g = neckGroup(); g.add(ring(NECK.r, 0.012, AM('#d8344a', 0.6), 0));
+    const tx = texCanvas(32, 32, (c, w, h) => { c.fillStyle = '#d8344a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; for (const [x, y] of [[6,6],[22,10],[12,22],[26,26]]){ c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); } });
+    const bt = new T.Group(); bt.position.set(0, -0.01, NECK.r*1.08 + 0.015); const m = new T.MeshStandardMaterial({ map:tx, roughness:0.6 });
+    for (const s of [-1, 1]){ const w = mesh(new T.ConeGeometry(0.05, 0.1, 4), m); w.rotation.z = s*Math.PI/2; w.position.x = s*0.05; w.scale.z = 0.5; bt.add(w); }
+    bt.add(mesh(new T.SphereGeometry(0.022, 10, 8), m)); g.add(bt); return g; },
+  bandana(){ const g = neckGroup(); const red = AM('#e8473f', 0.8, { side:T.DoubleSide }); g.add(ring(NECK.r, 0.02, red, 0));
+    const tri = mesh(new T.ConeGeometry(0.11, 0.15, 3, 1), red, 0, -0.06, NECK.r*1.08 + 0.005); tri.rotation.set(Math.PI, Math.PI/2, 0); tri.scale.set(0.25, 1, 1.2); g.add(tri);
+    for (let i = 0; i < 6; i++) g.add(mesh(new T.SphereGeometry(0.008, 6, 4), AM('#ffffff'), (i % 3 - 1)*0.03, -0.04 - Math.floor(i/3)*0.04, NECK.r*1.08 + 0.03)); return g; },
+  scarf(){ const g = neckGroup(); const tx = knitTex('#2fb5a8', '#e9fbf8'); const m = new T.MeshStandardMaterial({ map:tx, roughness:1 });
+    g.add(ring(NECK.r + 0.01, 0.045, m, 0));
+    for (const [x, rz, len] of [[0.05, 0.12, 0.16], [0.09, 0.32, 0.13]]){ const t = mesh(new T.BoxGeometry(0.06, len, 0.022).translate(0, -len/2, 0), m, x, -0.02, NECK.r + 0.04, true); t.rotation.z = rz; g.add(t); } return g; },
+  pearls(){ const g = neckGroup(); const m = AM('#fff8f0', 0.2, { metalness:0.15 });
+    for (let i = 0; i < 26; i++){ const a = i/26*Math.PI*2; g.add(mesh(new T.SphereGeometry(0.019, 10, 8), m, Math.sin(a)*NECK.r*1.06, -0.03 - Math.max(0, Math.cos(a))*0.04, Math.cos(a)*NECK.r*1.12)); } return g; },
+  lei(){ const g = neckGroup(); const cols = ['#ff6f9c','#ffd34d','#ff8a65','#ffffff','#c6a8ff'];
+    for (let i = 0; i < 22; i++){ const a = i/22*Math.PI*2; const f = mesh(new T.IcosahedronGeometry(0.03, 0), AM(cols[i % 5], 0.8), Math.sin(a)*(NECK.r + 0.02), -0.02 - Math.max(0, Math.cos(a))*0.05, Math.cos(a)*(NECK.r + 0.03)); f.rotation.set(i, i*2, 0); g.add(f); } return g; },
+  medal(){ const g = neckGroup(); g.add(ring(NECK.r, 0.014, AM('#3f6fe0', 0.6), 0));
+    const md = new T.Group(); md.position.set(0, -0.11, NECK.r + 0.035);
+    md.add(mesh(new T.CylinderGeometry(0.055, 0.055, 0.014, 32).rotateX(Math.PI/2), gold())); const st = mesh(new T.ExtrudeGeometry(starShape(0.032, 0.015), { depth:0.006, bevelEnabled:false }), AM('#ffb21a', 0.3, { metalness:0.6 }), 0, 0, 0.007); md.add(st);
+    md.add(mesh(new T.BoxGeometry(0.03, 0.09, 0.008), AM('#3f6fe0', 0.6), 0, 0.075, -0.005)); g.add(md); return g; },
+  sweater(){ const g = new T.Group(); g.position.copy(BODY.p); const tx = knitTex('#ff9fbf', '#ffffff'); const m = new T.MeshStandardMaterial({ map:tx, roughness:1, side:T.DoubleSide });
+    const c = mesh(new T.CylinderGeometry(0.152, 0.152, 0.34, 32, 1, true).rotateX(Math.PI/2), m, 0, 0, 0.0, true); c.scale.set(1, 0.84, 1); g.add(c);
+    for (const z of [-0.17, 0.17]){ const r = mesh(new T.TorusGeometry(0.152, 0.018, 8, 36), AM('#ff7aa5', 1), 0, 0, z); r.scale.set(1, 0.84, 1); g.add(r); } return g; },
+  backpack(){ const g = new T.Group(); g.position.copy(BODY.p); const y = AM('#ffc94d', 0.7);
+    const b = mesh(new T.BoxGeometry(0.2, 0.13, 0.2), y, 0, 0.16, -0.04, true); g.add(b);
+    g.add(mesh(new T.BoxGeometry(0.12, 0.05, 0.12), AM('#ff8a65', 0.7), 0, 0.13, -0.135));
+    for (const z of [0.04, -0.12]){ const r = mesh(new T.TorusGeometry(0.145, 0.012, 6, 32), AM('#ff8a65', 0.7), 0, 0.0, z); r.scale.set(1, 0.84, 1); g.add(r); } return g; },
+  cape(){ const g = new T.Group(); g.position.copy(BODY.p);
+    const c = mesh(new T.CylinderGeometry(0.168, 0.19, 0.46, 32, 1, true, Math.PI - 1.75, 3.5).rotateX(Math.PI/2), AM('#e8323f', 0.7, { side:T.DoubleSide }), 0, 0.005, -0.06, true); c.rotation.x = -0.12; c.scale.set(1.05, 0.9, 1); g.add(c);
+    g.add(mesh(new T.SphereGeometry(0.03, 12, 10), gold(), 0, 0.145, 0.19)); const st = mesh(new T.ExtrudeGeometry(starShape(0.06, 0.028), { depth:0.004, bevelEnabled:false }), AM('#ffd34d', 0.5), 0, 0.175, -0.06); st.rotation.x = -Math.PI/2; g.add(st); return g; },
+  butterfly(){ const g = new T.Group(); g.position.set(0, 0.5, 0.06); g.scale.setScalar(1.7);
+    const tx = texCanvas(128, 128, (c, w, h) => { const gr = c.createRadialGradient(64, 64, 5, 64, 64, 64); gr.addColorStop(0, '#ffd34d'); gr.addColorStop(0.5, '#ff8fb2'); gr.addColorStop(1, '#7b5fe0'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.8)'; for (const [x, y, r] of [[40,40,8],[90,50,6],[60,90,7]]){ c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+    const m = new T.MeshStandardMaterial({ map:tx, roughness:0.5, side:T.DoubleSide, transparent:true, opacity:0.92 });
+    for (const s of [-1, 1]){ const w = new T.Group(); w.rotation.set(0, 0, s*0.55); const a = mesh(new T.CircleGeometry(0.11, 24), m, 0.1*s, 0.07, 0.02); a.scale.set(1, 1.25, 1); a.rotation.x = -0.55; const b = mesh(new T.CircleGeometry(0.075, 20), m, 0.08*s, 0.04, -0.11); b.rotation.x = -0.75; w.add(a, b); g.add(w); }
+    return g; },
+  wings(){ const g = new T.Group(); g.position.set(0, 0.48, 0.08); g.scale.setScalar(1.6); const m = AM('#ffffff', 0.55, { emissive:C('#fff3d6'), emissiveIntensity:0.25 });
+    for (const s of [-1, 1]){ const w = new T.Group(); w.position.x = 0.06*s; w.rotation.set(-0.35, 0, s*0.75);
+      for (let k = 0; k < 4; k++){ const f = mesh(new T.SphereGeometry(0.06, 14, 10), m, 0.05*s + k*0.035*s, 0.06 + k*0.045, -0.05 - k*0.035, true); f.scale.set(0.35, 1.1 + k*0.35, 2.0 - k*0.25); w.add(f); }
+      g.add(w); }
+    return g; }
+};
 const ACC = {};
 function buildAccessories(){
-  const head = model.getObjectByName('head'), neck = model.getObjectByName('neck');
-  if (!head) return;
-  const bow = new T.Group(); for (const s of [-1, 1]){ const w = mesh(new T.ConeGeometry(0.06, 0.12, 12), std('#ff5c8a', 0.6)); w.rotation.z = s*Math.PI/2; w.position.x = s*0.06; bow.add(w); } bow.add(mesh(new T.SphereGeometry(0.03, 10, 8), std('#e23f71', 0.5)));
-  bow.position.set(0.16, 0.42, 0.05); bow.rotation.set(0, 0, -0.5); head.add(bow); ACC.bow = bow;
-  const crown = new T.Group(); crown.add(mesh(new T.CylinderGeometry(0.11, 0.12, 0.06, 16, 1, true), std('#ffcf4d', 0.3, { metalness:0.6, side:T.DoubleSide })));
-  for (let i = 0; i < 5; i++){ const sp = mesh(new T.ConeGeometry(0.022, 0.07, 6), std('#ffcf4d', 0.3, { metalness:0.6 })); const a = i/5*Math.PI*2; sp.position.set(Math.cos(a)*0.11, 0.06, Math.sin(a)*0.11); crown.add(sp); }
-  crown.add(mesh(new T.SphereGeometry(0.02, 8, 6), std('#ff5c8a', 0.2), 0, 0.01, 0.12));
-  crown.position.set(0, 0.47, 0.0); crown.rotation.x = -0.15; head.add(crown); ACC.crown = crown;
-  const gl = new T.Group(); for (const s of [-1, 1]){ const r = mesh(new T.TorusGeometry(0.07, 0.012, 8, 24), std('#ff2d6f', 0.4)); r.position.x = s*0.09; gl.add(r); const lens = mesh(new T.CircleGeometry(0.065, 20), new T.MeshStandardMaterial({ color:C('#ff7aa5'), transparent:true, opacity:0.35, roughness:0.1 })); lens.position.x = s*0.09; gl.add(lens); }
-  gl.add(mesh(new T.BoxGeometry(0.05, 0.012, 0.012), std('#ff2d6f'), 0, 0.02, 0));
-  gl.position.set(0, 0.24, 0.29); head.add(gl); ACC.glasses = gl;
-  const col = new T.Group(); col.add(mesh(new T.TorusGeometry(0.15, 0.025, 10, 30), std('#6f83cf', 0.6))); const bell = mesh(new T.SphereGeometry(0.035, 12, 10), std('#ffcf4d', 0.25, { metalness:0.7 })); bell.position.set(0, -0.17, 0.0); col.add(bell);
-  col.rotation.x = Math.PI/2; (neck || head).add(col); col.position.set(0, neck ? 0.05 : 0.0, 0.02); ACC.collar = col;
+  model.updateMatrixWorld(true);
+  for (const id in ACCS){
+    const g = BUILD[id](); g.visible = false; g.traverse(o => { if (o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
+    model.add(g); g.updateMatrixWorld(true);
+    const bone = model.getObjectByName(SLOT_BONE[ACCS[id].slot]); if (bone) bone.attach(g);
+    ACC[id] = g;
+  }
   wear();
 }
-function wear(){ for (const k in ACC) ACC[k].visible = S.wear === k; }
+function wear(){ const w = parseWear(S.wear); if (tryOn) w[tryOn.slot] = tryOn.id; for (const k in ACC) ACC[k].visible = Object.values(w).includes(k); }
 
+// мініатюри речей для гардероба (рендер справжньої 3D-речі)
+const THUMB = {};
+let thumbRT = null, thumbCv = null;
+function thumbOf(id){
+  if (THUMB[id] != null) return THUMB[id];
+  try {
+    const N = 128;
+    if (!thumbRT){ thumbRT = new T.WebGLRenderTarget(N, N); thumbRT.texture.encoding = T.sRGBEncoding; thumbCv = document.createElement('canvas'); thumbCv.width = thumbCv.height = N; }
+    const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x8a6a7a, 1.1)); const dl = new T.DirectionalLight(0xffffff, 0.9); dl.position.set(1, 2, 3); sc.add(dl);
+    const g = BUILD[id](); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); if (ACCS[id].slot === 'neck') g.rotation.x = 0.35;
+    const box = new T.Box3().setFromObject(g), c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3()).length();
+    g.position.sub(c); const pv = new T.Group(); pv.add(g); pv.rotation.set(0.25, -0.5, 0); sc.add(pv);
+    const cam = new T.PerspectiveCamera(30, 1, 0.01, 10); cam.position.set(0, 0, s*1.75); cam.lookAt(0, 0, 0);
+    const prevCol = renderer.getClearColor(new T.Color()), prevA = renderer.getClearAlpha(), sh = renderer.shadowMap.enabled;
+    renderer.shadowMap.enabled = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(thumbRT); renderer.clear(); renderer.render(sc, cam);
+    const px = new Uint8Array(N*N*4); renderer.readRenderTargetPixels(thumbRT, 0, 0, N, N, px);
+    renderer.setRenderTarget(null); renderer.setClearColor(prevCol, prevA); renderer.shadowMap.enabled = sh;
+    const cx = thumbCv.getContext('2d'), im = cx.createImageData(N, N);
+    for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y)*N*4, (N - y)*N*4), y*N*4);
+    cx.clearRect(0, 0, N, N); cx.putImageData(im, 0, 0); THUMB[id] = thumbCv.toDataURL('image/png');
+    g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  } catch(e){ console.warn(e); THUMB[id] = ''; }
+  return THUMB[id];
+}
 // ───────── Рух і ШІ ─────────
 let busy = false;
 const inObstacle = (x, z) => OBST.some(o => Math.hypot(x - o.x, z - o.z) < o.r);
@@ -630,8 +816,8 @@ const ICON = {
   room: { living:'<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4" fill="#ecc8e2"/><rect x="8" y="12" width="12" height="10" fill="#8fc8ea"/><rect x="4" y="26" width="32" height="6" fill="#d29a62"/></svg>', bedroom:'<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4" fill="#b9c4ee"/><rect x="8" y="12" width="12" height="10" fill="#1b1f4a"/><circle cx="16" cy="15" r="2" fill="#fff6c8"/><rect x="4" y="26" width="32" height="6" fill="#a7724a"/></svg>', garden:'<svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="4" fill="#9fd4f2"/><rect x="4" y="22" width="32" height="10" fill="#7fbf5e"/><circle cx="28" cy="16" r="6" fill="#4f8f45"/></svg>' }
 };
 let sheetKind = '';
-function openSheet(kind, html){ sheetKind = kind; $('#sb').innerHTML = html; $('#ov').hidden = false; }
-const closeSheet = () => { $('#ov').hidden = true; sheetKind = ''; };
+function openSheet(kind, html){ sheetKind = kind; $('#sb').innerHTML = '<button class="sx" data-close="1" aria-label="Закрити"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' + html; $('#ov').hidden = false; }
+const closeSheet = () => { $('#ov').hidden = true; $('#ov').classList.remove('lite'); camera.clearViewOffset(); if (sheetKind === 'ward'){ tryOn = null; wear(); if (!busy && P.mode === 'idle') playA(restAnim()); } sheetKind = ''; };
 const lv = () => lvlOf(S.xp);
 function sheetFeed(){
   openSheet('feed', `<h2>Чим нагодувати?</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Їжу купуй тут або в магазині.</p>` + Object.entries(FOODS).map(([id, f]) => {
@@ -647,14 +833,43 @@ function sheetToys(){
 }
 let shopTab = 'food';
 function sheetShop(tab){
+  if (tab === 'acc'){ sheetWard(); return; }
   if (tab) shopTab = tab;
   const tabs = `<div class="tabs" role="tablist">${[['food','Їжа'],['toy','Іграшки'],['acc','Одяг'],['room','Кімнати']].map(([k, l]) => `<button role="tab" class="${shopTab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
   let list = '';
   if (shopTab === 'food') list = Object.entries(FOODS).map(([id, f]) => { const locked = lv() < f.lv; return `<div class="item"><span class="ic">${ICON.food(f.c)}</span><span class="nm">${f.n}<small>${f.d} · у запасі ${S.inv[id] || 0}</small></span>${locked ? '<span class="lock">рів. ' + f.lv + '</span>' : `<button class="pbtn" data-buy="food:${id}">${f.p} мон.</button>`}</div>`; }).join('');
   if (shopTab === 'toy') list = Object.entries(TOYS).filter(([id]) => id !== 'ball').map(([id, t]) => { const own = S.owned.includes('toy:' + id), locked = lv() < t.lv; return `<div class="item"><span class="ic">${ICON.toy[id]}</span><span class="nm">${t.n}<small>${t.d}</small></span>${own ? '<span class="lock">куплено</span>' : locked ? '<span class="lock">рів. ' + t.lv + '</span>' : `<button class="pbtn" data-buy="toy:${id}">${t.p} мон.</button>`}</div>`; }).join('');
-  if (shopTab === 'acc') list = Object.entries(ACCS).map(([id, a]) => { const own = S.owned.includes('acc:' + id), locked = lv() < a.lv; return `<div class="item"><span class="ic">${ICON.acc[id]}</span><span class="nm">${a.n}<small>${own ? 'Є в гардеробі' : 'Аксесуар для котика'}</small></span>${own ? `<button class="pbtn ${S.wear === id ? 'go' : 'alt'}" data-wear="${id}">${S.wear === id ? 'Зняти' : 'Одягнути'}</button>` : locked ? '<span class="lock">рів. ' + a.lv + '</span>' : `<button class="pbtn" data-buy="acc:${id}">${a.p} мон.</button>`}</div>`; }).join('');
   if (shopTab === 'room') list = Object.entries(ROOMS).map(([id, r]) => { const own = id === 'living' || S.owned.includes('room:' + id), locked = lv() < r.lv; return `<div class="item"><span class="ic">${ICON.room[id]}</span><span class="nm">${r.n}<small>${r.d}</small></span>${own ? (S.room === id ? '<span class="lock">тут</span>' : `<button class="pbtn go" data-room="${id}">Перейти</button>`) : locked ? '<span class="lock">рів. ' + r.lv + '</span>' : `<button class="pbtn" data-buy="room:${id}">${r.p} мон.</button>`}</div>`; }).join('');
   openSheet('shop', `<h2>Магазин</h2><p>Монети: <b>${Math.round(S.coins)}</b> · рівень ${lv()}</p>${tabs}${list}`);
+}
+let wardSlot = 'head';
+function sheetWard(slot){
+  if (slot) wardSlot = slot;
+  if (sheetKind !== 'ward'){
+    if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(0, 0.5).then(() => { P.faceTo = 0; playA('Sit'); setBusy(false); }); }
+    const cx = P.mode === 'sleep' ? P.x : 0, cz = P.mode === 'sleep' ? P.z : 0.5;
+    controls.target.set(cx, 0.45, cz); camera.position.set(cx + 0.4, 1.15, cz + 2.9);
+  }
+  const w = parseWear(S.wear);
+  const tabs = `<div class="tabs" role="tablist">${SLOTS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
+  const items = Object.entries(ACCS).filter(([, a]) => a.slot === wardSlot).map(([id, a]) => {
+    const own = S.owned.includes('acc:' + id), on = w[a.slot] === id, tr = tryOn && tryOn.id === id, locked = !own && lv() < a.lv;
+    const src = thumbOf(id);
+    return `<button class="wc${on ? ' on' : ''}${tr ? ' try' : ''}${locked ? ' lk' : ''}" data-acc="${id}">${src ? `<img src="${src}" alt="">` : '<span class="ph"></span>'}<b>${a.n}</b><small>${own ? (on ? 'Одягнено ✓' : 'Твоє') : locked ? 'рівень ' + a.lv : a.p + ' мон.'}</small></button>`;
+  }).join('');
+  const t = tryOn && ACCS[tryOn.id];
+  const bar = t ? `<div class="wbar"><span>Приміряєш: <b>${t.n}</b></span><button class="pbtn" data-buy="acc:${tryOn.id}">Купити за ${t.p}</button></div>` : '';
+  openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Торкнись речі, щоб приміряти. Можна вдягти по одній речі на голову, очі, шию й тіло.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти все</button>`);
+  $('#ov').classList.add('lite'); frameWard();
+}
+function frameWard(){ const w = innerWidth, h = innerHeight; camera.setViewOffset(w, h, 0, Math.round(h*0.15), w, h); }
+function wardTap(id){
+  if (id === '__off'){ tryOn = null; S.wear = ''; wear(); save(); commit('shop'); sheetWard(); return; }
+  const a = ACCS[id], own = S.owned.includes('acc:' + id);
+  if (!own && lv() < a.lv){ toast(`«${a.n}» відкриється на ${a.lv} рівні`); return; }
+  if (own){ const w = parseWear(S.wear); const put = w[a.slot] !== id; if (put) w[a.slot] = id; else delete w[a.slot]; tryOn = null; S.wear = wearStr(w); wear(); save(); commit('shop'); if (put){ hearts(2); say('Обнова!', 'heart', 1300); if (!busy && P.mode === 'idle') playA('Happy'); } }
+  else { tryOn = tryOn && tryOn.id === id ? null : { slot:a.slot, id }; wear(); }
+  sheetWard();
 }
 function sheetStats(){
   const l = lv(), base = lvlBase(l), next = lvlBase(l + 1);
@@ -671,23 +886,25 @@ function sheetSettings(){
     <p style="font-size:13px">${REMOTE ? `Котик спільний${REMOTE.partner ? ' з ' + esc(REMOTE.partner) : ''}: прогрес бачите ви обоє.` : 'Прогрес зберігається на цьому телефоні. Відкрий гру із застосунку «Ми», щоб котик став спільним.'}</p>
     <button class="pbtn alt" data-set="reset" style="width:100%">Почати спочатку</button>`);
 }
-const reopen = () => ({ feed:sheetFeed, toys:sheetToys, shop:() => sheetShop() }[sheetKind] || (() => {}))();
+const reopen = () => ({ feed:sheetFeed, toys:sheetToys, shop:() => sheetShop(), ward:() => sheetWard() }[sheetKind] || (() => {}))();
 $('#ov').addEventListener('click', e => {
   if (e.target.id === 'ov'){ closeSheet(); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.close){ closeSheet(); return; }
   if (b.dataset.tab) sheetShop(b.dataset.tab);
+  if (b.dataset.wslot) sheetWard(b.dataset.wslot);
+  if (b.dataset.acc) wardTap(b.dataset.acc);
   if (b.dataset.feed) feedRoutine(b.dataset.feed);
   if (b.dataset.play) playRoutine(b.dataset.play);
   if (b.dataset.buy){
-    const [kind, id] = b.dataset.buy.split(':'), item = { food:FOODS, toy:TOYS, acc:ACCS, room:ROOMS }[kind][id];
+    const [kind, id] = b.dataset.buy.split(':'); if (kind === 'acc' && S.owned.includes('acc:' + id)) return;
+    const _x = b.dataset.buy.split(':'), item = { food:FOODS, toy:TOYS, acc:ACCS, room:ROOMS }[kind][id];
     if (S.coins < item.p){ toast(`Потрібно ${item.p} монет. Грайся з котиком, щоб заробити`); return; }
     S.coins -= item.p;
     if (kind === 'food') S.inv[id] = (S.inv[id] || 0) + 1;
-    else { S.owned.push(kind + ':' + id); if (kind === 'acc'){ S.wear = id; wear(); } }
+    else { S.owned.push(kind + ':' + id); if (kind === 'acc'){ const w = parseWear(S.wear); w[item.slot] = id; S.wear = wearStr(w); tryOn = null; wear(); hearts(3); say('Обнова!', 'heart', 1300); } }
     gain(3); hud(); save(); commit('shop'); toast(`Куплено: ${item.n}`); reopen();
   }
-  if (b.dataset.wear){ S.wear = S.wear === b.dataset.wear ? '' : b.dataset.wear; wear(); save(); commit('shop'); sheetShop();
-    if (S.wear && !busy && P.mode === 'idle'){ closeSheet(); (async () => { setBusy(true); P.target = null; faceTo(camera.position.x, camera.position.z); say('Обнова!', 'heart', 1600); await doA('Happy', 1600); setBusy(false); playA(restAnim()); })(); } }
   if (b.dataset.room){ if (busy || P.mode === 'sleep'){ toast('Зачекай, поки котик закінчить'); return; } S.room = b.dataset.room; closeSheet(); P.x = 0; P.z = 0.3; P.y = 0; buildRoom(S.room); save(); commit('room'); toast(`Ласкаво просимо: ${ROOMS[S.room].n}`); }
   if (b.dataset.set === 'name'){ const v = $('#nm').value.trim().slice(0, 30); if (v){ S.name = v; save(); commit('rename'); closeSheet(); say(`Тепер я ${v}!`, 'heart'); } }
   if (b.dataset.set === 'shadows'){ renderer.shadowMap.enabled = !renderer.shadowMap.enabled; LS.set('mi-pet3d-shadows', renderer.shadowMap.enabled); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); sheetSettings(); }
@@ -751,12 +968,12 @@ $('#aBath').onclick = bathRoutine;
 $('#aBrush').onclick = brushRoutine;
 $('#aSleep').onclick = () => sleepRoutine(false);
 $('#sToys').onclick = () => { if (!guardBusy()) sheetToys(); };
-$('#sShop').onclick = () => sheetShop('food'); $('#sWard').onclick = () => sheetShop('acc'); $('#sRooms').onclick = () => sheetShop('room');
+$('#sShop').onclick = () => sheetShop('food'); $('#sWard').onclick = () => sheetWard(); $('#sRooms').onclick = () => sheetShop('room');
 $('#gear').onclick = sheetSettings; $('#hpPill').onclick = sheetStats; $('#moodBtn').onclick = sheetStats; $('#lvPill').onclick = sheetStats;
 $('#cnPill').onclick = () => toast('Монети: гра +10–18, чесання +4, погладжування іноді +1, новий рівень — бонус', 3200);
 
 // ───────── Цикл ─────────
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.6 ? 50 : 42; camera.updateProjectionMatrix(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.6 ? 50 : 42; camera.updateProjectionMatrix(); if (sheetKind === 'ward') frameWard(); }
 addEventListener('resize', resize); resize();
 const clock = new T.Clock(); const prevTarget = new T.Vector3(); const wv = new T.Vector3();
 let secT = 0, running = true, started = false;
@@ -787,7 +1004,8 @@ function loop(){
   $('#load').classList.add('done'); started = true; loop();
   setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2400), 500);
   setTimeout(() => { $('#hint').style.opacity = 0; }, 7000);
-  connect(); idleAI();
+  if (/debug/.test(location.search)) window.__pet = { S, ACC, ACCS, wear, camera, controls, P, playA, get cat(){ return cat; }, scene, renderer, get busy(){ return busy; }, setBusy, sheetWard };
+  connect(); if (!/debug/.test(location.search)) idleAI();
 })();
 }
 </script>
