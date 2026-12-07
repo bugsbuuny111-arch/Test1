@@ -235,8 +235,8 @@ const RIG = {
 };
 const POSE = {
   sit:  { foot:[160,690], k:.93, rot:.1, anchors:{ top:[172,140], eyes:[176,224], neck:[165,322], back:[165,430] } },
-  lie:  { foot:[330,548], k:1, anchors:{ top:[205,120], eyes:[150,186], ear:[250,175], neck:[195,300], back:[420,330], cape:[262,282] } },
-  curl: { k:.8, rot:.45, anchors:{ top:[352,150], eyes:[364,240] } }
+  lie:  { foot:[330,548], k:1, capeRot:.14, anchors:{ top:[205,120], eyes:[150,186], ear:[250,175], neck:[195,300], back:[420,330], cape:[232,302] } },
+  curl: { k:.8, rot:.45, rotNeck:.45, anchors:{ top:[352,150], eyes:[364,240], neck:[318,292] } }
 };
 const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, y:11.2 }, angry:{ s:0.92, x:-1.04, y:7.84 } };
 
@@ -274,9 +274,9 @@ const ACCS = {
   butterfly: { n:'Крила метелика',   slot:'body', p:140, lv:4, a:'back', w:340, ax:.5, ay:.5,  dy:-10, behind:true },
   wings:     { n:'Крила янгола',     slot:'body', p:180, lv:6, a:'back', w:360, ax:.5, ay:.55, dy:-6, behind:true },
   // 🎄 Новорічне — безкоштовно
-  antlers:   { n:'Роги оленя',       slot:'head', p:0, lv:1, ny:true, a:'top',  w:250, ax:.5, ay:.62, dy:30 },
+  antlers:   { n:'Роги оленя',       slot:'head', p:0, lv:1, ny:true, a:'top',  w:240, ax:.5, ay:.75, dy:6 },
   elf:       { n:'Шапка ельфа',      slot:'head', p:0, lv:1, ny:true, a:'top',  w:150, ax:.42,ay:.9,  dy:32, r:.05 },
-  holly:     { n:'Обруч з омелою',   slot:'head', p:0, lv:1, ny:true, a:'top',  w:240, ax:.5, ay:.55, dy:34 },
+  holly:     { n:'Обруч з омелою',   slot:'head', p:0, lv:1, ny:true, a:'top',  w:230, ax:.5, ay:.62, dy:8 },
   ny2027:    { n:'Окуляри «2027»',   slot:'eyes', p:0, lv:1, ny:true, a:'eyes', w:215, ax:.5, ay:.7,  dy:2 },
   jingle:    { n:'Дзвіночок',        slot:'neck', p:0, lv:1, ny:true, a:'neck', w:150, ax:.5, ay:.22, dy:0 },
   nyscarf:   { n:'Святковий шарфик', slot:'neck', p:0, lv:1, ny:true, a:'neck', w:160, ax:.5, ay:.32, dy:2 },
@@ -307,7 +307,7 @@ const SIDE = {
   collar:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bowtie:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bandana:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   scarf:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, pearls:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, medal:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   lei:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
-  antlers:{ h:200, ax:.5, ay:.6, dy:34 }, elf:{ w:165, ax:.45, ay:.88, dy:34, r:-.1 }, holly:{ h:190, ax:.5, ay:.55, dy:36 },
+  antlers:{ h:150, ax:.45, ay:.85, dy:16 }, elf:{ w:165, ax:.45, ay:.88, dy:34, r:-.1 }, holly:{ h:120, ax:.4, ay:.85, dy:20 },
   ny2027:{ a:'eyes', w:150, ax:.1, ay:.45 }, jingle:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, nyscarf:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   lights:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, santacape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 },
   wings:{ a:'back', w:250, ax:.12, ay:.92, dx:-20, front:true }, butterfly:{ a:'back', w:150, ax:.45, ay:.95, front:true }, cape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 }
@@ -319,14 +319,14 @@ function drawAcc(id, view, opt = {}){
     const anc = (opt.anchors || SIDE_ANC)[sc.a || 'top'] || SIDE_ANC.top, k = opt.k || 1; let w = sc.w, h;
     if (sc.h){ h = sc.h; w = h * im.width / im.height; } else h = w * im.height / im.width;
     w *= k; h *= k;
-    ctx.save(); ctx.translate(anc[0] + (sc.dx || 0), anc[1] + (sc.dy || 0)); if (sc.r) ctx.rotate(sc.r);
+    ctx.save(); ctx.translate(anc[0] + (sc.dx || 0), anc[1] + (sc.dy || 0)); const rr = (sc.r || 0) + (sc.a === 'cape' ? (opt.capeRot || 0) : 0); if (rr) ctx.rotate(rr);
     ctx.drawImage(im, -w * sc.ax, -h * sc.ay, w, h); ctx.restore(); return;
   }
   const im = IMG['acc/' + id]; if (!im) return;
   if (view === 'back' && c.slot === 'eyes') return;
   if (view === 'back' && c.a === 'eyes' && id !== 'headphones') return;
   const R = opt.anchors || RIG[view], anc = R[c.a] || R.top, k = opt.k || 1;
-  let w = c.w * k, dx = (c.dx || 0) * k, dy = (c.dy || 0) * k, r = (c.r || 0) + ((c.slot === 'head' || c.slot === 'eyes') ? (opt.rot || 0) : 0);
+  let w = c.w * k, dx = (c.dx || 0) * k, dy = (c.dy || 0) * k, r = (c.r || 0) + ((c.slot === 'head' || c.slot === 'eyes') ? (opt.rot || 0) : c.slot === 'neck' ? (opt.rotNeck || 0) : 0);
   if (view === 'back'){ dx *= -1; r *= -1; }
   const h = w * im.height / im.width;
   ctx.save(); ctx.translate(anc[0] + dx, anc[1] + dy); if (r) ctx.rotate(r);
@@ -412,7 +412,7 @@ function drawSleeping(T){
   const bh = 327 * s, k = s * .78, br = 1 + .018 * Math.sin(T * 1.4);
   ctx.save(); ctx.translate(b.x, b.y - bh * .34); ctx.scale(k, k * br); ctx.translate(-im.width / 2, -im.height);
   ctx.drawImage(im, 0, 0);
-  const P2 = POSE.curl; if (WORN.eyes) drawAcc(WORN.eyes, 'front', P2); if (WORN.head) drawAcc(WORN.head, 'front', P2);
+  const P2 = POSE.curl; if (WORN.neck) drawAcc(WORN.neck, 'front', P2); if (WORN.eyes) drawAcc(WORN.eyes, 'front', P2); if (WORN.head) drawAcc(WORN.head, 'front', P2);
   ctx.restore();
 }
 function drawCat(T){
@@ -455,10 +455,10 @@ function drawCat(T){
       const br = 1 + .012 * Math.sin(T * 2);
       ctx.save(); ctx.translate(P.x, P.y); const kk = s * (a === 'sit' ? .86 : .92); ctx.scale(kk, kk * br); if (a === 'lie' && P.dir === 1) ctx.scale(-1, 1); ctx.translate(-pose.foot[0], -pose.foot[1]);
       const W = WORN, base = a === 'sit' ? 'front' : 'side';
-      if (W.body && (a === 'sit' ? ACCS[W.body].behind : W.body === 'cape' || W.body === 'santacape')) drawAcc(W.body, base, pose);
+      if (W.body && a === 'sit' && ACCS[W.body].behind) drawAcc(W.body, base, pose);
       ctx.drawImage(im, 0, 0);
       if (W.neck) drawAcc(W.neck, base, pose); if (W.eyes) drawAcc(W.eyes, base, pose); if (W.head) drawAcc(W.head, base, pose);
-      if (W.body && a === 'lie' && !(W.body === 'cape' || W.body === 'santacape')) drawAcc(W.body, base, pose);
+      if (W.body && a === 'lie') drawAcc(W.body, base, pose);
       ctx.restore(); return;
     }
   }
