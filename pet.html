@@ -244,11 +244,26 @@ const POSE = {
 const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, y:11.2 }, angry:{ s:0.92, x:-1.04, y:7.84 } };
 
 // ───────── Гардероб ─────────
-const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
-const WTABS = [];
+const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло'],['feet','Лапки']];
+const WTABS = [['body','Одяг'],['neck','Нашийники'],['feet','Взуття'],['head','Голова']];
 // a — опорна точка; w — ширина в пікселях шару «спереду»; ax/ay — яка точка картинки лягає на опору
 const ACCS = {
-  bow:       { n:'Рожевий бантик',   slot:'head', p:0,   lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 }
+  bow:       { n:'Рожевий бантик',   slot:'head', p:0,   lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 },
+  // Одяг, нашийники й взуття: окремі шари під кожну позу (pet2d/wear/<id>/<поза>.webp). Для тестів усе безкоштовне (p:0)
+  hoodie_pink:{ n:'Рожеве худі',        slot:'body', p:0, lv:1, layers:true },
+  santa:      { n:'Новорічний костюм',  slot:'body', p:0, lv:1, layers:true },
+  street:     { n:'Оверсайз Street',    slot:'body', p:0, lv:1, layers:true },
+  tech:       { n:'Tech-куртка',        slot:'body', p:0, lv:1, layers:true },
+  track:      { n:'Спорт-костюм',       slot:'body', p:0, lv:1, layers:true },
+  varsity:    { n:'Бомбер Varsity',     slot:'body', p:0, lv:1, layers:true },
+  bell:       { n:'Нашийник з дзвіночком', slot:'neck', p:0, lv:1, layers:true },
+  chain:      { n:'Золотий ланцюг',     slot:'neck', p:0, lv:1, layers:true },
+  studs:      { n:'Шипований нашийник', slot:'neck', p:0, lv:1, layers:true },
+  bandana:    { n:'Синя бандана',       slot:'neck', p:0, lv:1, layers:true },
+  sneaker:    { n:'Білі кеди',          slot:'feet', p:0, lv:1, layers:true },
+  runner:     { n:'Чорні кросівки',     slot:'feet', p:0, lv:1, layers:true },
+  fluffy:     { n:'Рожеві пухнастики',  slot:'feet', p:0, lv:1, layers:true },
+  boot:       { n:'Новорічні чобітки',  slot:'feet', p:0, lv:1, layers:true }
 };
 const NY = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
 const isOwnAcc = id => ACCS[id] && (ACCS[id].p === 0 || S.owned.includes('acc:' + id));
@@ -259,7 +274,19 @@ function parseWear(w){
 }
 const wearStr = o => SLOTS.map(([s]) => o[s] ? s + ':' + o[s] : '').filter(Boolean).join(',');
 let tryOn = null, WORN = {};
-function wear(){ WORN = parseWear(S.wear); if (tryOn) WORN[tryOn.slot] = tryOn.id; }
+function wear(){ WORN = parseWear(S.wear); if (tryOn) WORN[tryOn.slot] = tryOn.id; for (const k in WORN) ensureWear(WORN[k]); }
+// ───────── Шарові речі (одяг, нашийники, взуття): окремі картинки під кожну позу ─────────
+// WEAR[id][частина] = [x, y, w, h] — місце обрізаної картинки в координатах шару пози
+let WEAR = {};
+const WEAR_ORDER = ['body','feet','neck'];
+function ensureWear(id){ const c = ACCS[id]; if (!c || !c.layers || !WEAR[id]) return; for (const part in WEAR[id]){ const k = 'wear/' + id + '/' + part; if (!IMG[k]) loadImg(k, k + '.webp').catch(() => {}); } }
+// part: sit | lie | front | back | side | curl | sfn | sff | shn | shf; slots — які слоти малювати; dy — зсув (підйом лапи)
+function drawWearPart(part, slots, dy){
+  for (const sl of (slots || WEAR_ORDER)){
+    const id = WORN[sl], m = id && WEAR[id] && WEAR[id][part]; if (!m || !ACCS[id].layers) continue;
+    const im = IMG['wear/' + id + '/' + part]; if (im) ctx.drawImage(im, m[0], m[1] + (dy || 0));
+  }
+}
 const thumbOf = id => AP + 'acc/' + id + '.webp';
 // Речі в профіль (котик дивиться ліворуч) — окремі картинки pet2d/accs/*
 const SIDE_ANC = { top:[124,102], eyes:[66,184], ear:[150,172], neck:[146,258], back:[300,250], cape:[178,244] };
@@ -280,7 +307,7 @@ const SIDE = {
   wings:{ a:'back', w:250, ax:.12, ay:.92, dx:-20, front:true }, butterfly:{ a:'back', w:150, ax:.45, ay:.95, front:true }, cape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 }
 };
 function drawAcc(id, view, opt = {}){
-  const c = ACCS[id]; if (!c) return;
+  const c = ACCS[id]; if (!c || c.layers) return;
   if (view === 'side'){
     const sc = SIDE[id], im = IMG['accs/' + id] || IMG['acc/' + id]; if (!sc || !im) return;
     const anc = (opt.anchors || SIDE_ANC)[sc.a || 'top'] || SIDE_ANC.top, k = opt.k || 1; let w = sc.w, h;
@@ -379,6 +406,7 @@ function drawSleeping(T){
   const bh = 327 * s, k = s * .78, br = 1 + .018 * Math.sin(T * 1.4);
   ctx.save(); ctx.translate(b.x, b.y - bh * .34); ctx.scale(k, k * br); ctx.translate(-im.width / 2, -im.height);
   ctx.drawImage(im, 0, 0);
+  drawWearPart('curl');
   const P2 = POSE.curl; if (WORN.neck) drawAcc(WORN.neck, 'front', P2); if (WORN.eyes) drawAcc(WORN.eyes, 'front', P2); if (WORN.head) drawAcc(WORN.head, 'front', P2);
   ctx.restore();
 }
@@ -424,6 +452,7 @@ function drawCat(T){
       const W = WORN, base = a === 'sit' ? 'front' : 'side';
       if (W.body && a === 'sit' && ACCS[W.body].behind) drawAcc(W.body, base, pose);
       ctx.drawImage(im, 0, 0);
+      drawWearPart(a);
       if (W.neck) drawAcc(W.neck, base, pose); if (W.eyes) drawAcc(W.eyes, base, pose); if (W.head) drawAcc(W.head, base, pose);
       if (W.body && a === 'lie') drawAcc(W.body, base, pose);
       ctx.restore(); return;
@@ -444,6 +473,7 @@ function drawCat(T){
   if (view === 'front'){
     if (body && ACCS[body].behind) drawAcc(body, 'front');
     drawImgAt('cat/f_body', 0, 0);
+    drawWearPart('front');
     if (W.neck) drawAcc(W.neck, 'front');
     ctx.save(); ctx.translate(R.pivot[0], R.pivot[1]); ctx.rotate(hRot); ctx.translate(-R.pivot[0], -R.pivot[1] + hDy);
     drawHeadFront(expr, a === 'sad' ? () => { ctx.fillStyle = 'rgba(120,190,255,.85)'; const ty = 215 + (t * 40 % 40); ctx.beginPath(); ctx.ellipse(92, ty, 5, 8, 0, 0, 7); ctx.fill(); } : null);
@@ -451,17 +481,20 @@ function drawCat(T){
   } else if (view === 'side'){
     if (body === 'cape') drawAcc(body, 'side');
     rotAt(R.tail[0], R.tail[1], tail, () => drawImgAt('cat/s_tail', 0, 0));
-    rotAt(355, 442, lhF, () => drawImgAt('cat/s_hleg_far', 0, -liftF));
-    rotAt(150, 415, lfF, () => drawImgAt('cat/s_fleg_far', 0, -liftF));
+    rotAt(355, 442, lhF, () => { drawImgAt('cat/s_hleg_far', 0, -liftF); drawWearPart('shf', ['feet'], -liftF); });
+    rotAt(150, 415, lfF, () => { drawImgAt('cat/s_fleg_far', 0, -liftF); drawWearPart('sff', ['body','feet'], -liftF); });
     drawImgAt('cat/s_body', 0, 0);
-    rotAt(430, 446, lh, () => drawImgAt('cat/s_hleg_near', 0, -liftN));
-    rotAt(185, 415, lf, () => drawImgAt('cat/s_fleg_near', 0, -liftN));
+    drawWearPart('side', ['body']);
+    rotAt(430, 446, lh, () => { drawImgAt('cat/s_hleg_near', 0, -liftN); drawWearPart('shn', ['feet'], -liftN); });
+    rotAt(185, 415, lf, () => { drawImgAt('cat/s_fleg_near', 0, -liftN); drawWearPart('sfn', ['body','feet'], -liftN); });
+    drawWearPart('side', ['neck']);
     if (W.neck) drawAcc(W.neck, 'side');
     if (W.eyes) drawAcc(W.eyes, 'side');
     if (W.head) drawAcc(W.head, 'side');
     if (body && body !== 'cape') drawAcc(body, 'side');
   } else {
     drawImgAt('cat/back', 0, 0);
+    drawWearPart('back');
     if (W.neck) drawAcc(W.neck, 'back');
     if (W.head) drawAcc(W.head, 'back');
     if (body) drawAcc(body, 'back');
@@ -716,11 +749,11 @@ function sheetShop(tab){
   if (shopTab === 'room') list = Object.entries(ROOMS).map(([id, r]) => { const own = id === 'living' || S.owned.includes('room:' + id), locked = lv() < r.lv; return `<div class="item"><span class="ic">${ICON.room[id]}</span><span class="nm">${r.n}<small>${r.d}</small></span>${own ? (S.room === id ? '<span class="lock">тут</span>' : `<button class="pbtn go" data-room="${id}">Перейти</button>`) : locked ? '<span class="lock">рів. ' + r.lv + '</span>' : `<button class="pbtn" data-buy="room:${id}">${r.p} мон.</button>`}</div>`; }).join('');
   openSheet('shop', `<h2>Магазин</h2><p>Монети: <b>${Math.round(S.coins)}</b> · рівень ${lv()}</p>${tabs}${list}`);
 }
-let wardSlot = 'head';
+let wardSlot = 'body';
 function sheetWard(slot){
   if (slot) wardSlot = slot;
   if (sheetKind !== 'ward'){
-    if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(432, 880).then(() => { playA('Idle'); setBusy(false); }); }
+    if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(432, 812).then(() => { playA('Idle'); setBusy(false); }); }
   }
   const w = parseWear(S.wear);
   const tabs = WTABS.length < 2 ? '' : `<div class="tabs" role="tablist">${WTABS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
@@ -731,7 +764,7 @@ function sheetWard(slot){
   }).join('');
   const t = tryOn && ACCS[tryOn.id];
   const bar = t ? `<div class="wbar"><span>Приміряєш: <b>${t.n}</b></span><button class="pbtn" data-buy="acc:${tryOn.id}">Купити за ${t.p}</button></div>` : '';
-  openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Торкнись бантика, щоб вдягти або зняти.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти бантик</button>`);
+  openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Усе безкоштовне для тестів. Торкнись речі, щоб вдягти або зняти.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти все</button>`);
   $('#ov').classList.add('lite');
 }
 function wardTap(id){
@@ -883,7 +916,7 @@ function loop(){
   const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   updateCat(dt, now); runTweens(now);
   // камера: у гардеробі — ближче до котика й вище над аркушем
-  if (sheetKind === 'ward'){ CAM.tz = 1.12; CAM.tx = P.x; CAM.ty = P.y + VH * .02 / (BS * 1.12); }
+  if (sheetKind === 'ward'){ CAM.tz = 1.12; CAM.tx = P.x; CAM.ty = P.y + VH * .1 / (BS * 1.12); }  // кіт у верхній частині екрана, щоб одяг було видно над шторкою
   else { CAM.tz = 1; CAM.tx = 432; CAM.ty = 768; }
   const k = 1 - Math.exp(-dt * 5); CAM.x += (CAM.tx - CAM.x) * k; CAM.y += (CAM.ty - CAM.y) * k; CAM.z += (CAM.tz - CAM.z) * k; clampCam();
   drawScene(now / 1000);
@@ -907,7 +940,9 @@ function buildRoom(key){ const f = roomFile(key); loadImg('room/' + f, 'rooms/' 
   let done = 0; jobs.forEach(j => j.then(() => { done++; $('#lbar').style.width = (10 + 90 * done / jobs.length) + '%'; }, () => {}));
   try { await Promise.all(jobs); }
   catch(e){ console.error(e); $('#ltxt').textContent = 'Не вдалося завантажити котика. Перевір інтернет і онови сторінку.'; return; }
-  for (const id in ACCS){ loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {}); loadImg('accs/' + id, 'accs/' + id + '.webp').catch(() => {}); }
+  try { WEAR = await (await fetch(AP + 'wear/manifest.json')).json(); } catch(e){ console.error(e); }
+  for (const id in ACCS){ if (ACCS[id].layers) continue; loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {}); loadImg('accs/' + id, 'accs/' + id + '.webp').catch(() => {}); }
+  wear();
   if (S.room !== 'living') loadImg('room/' + roomFile('living'), 'rooms/' + roomFile('living') + '.webp').catch(() => {});
   cat = true; playA('Idle'); CAM.x = 432; CAM.y = 768;
   $('#load').classList.add('done'); started = true; requestAnimationFrame(loop);
