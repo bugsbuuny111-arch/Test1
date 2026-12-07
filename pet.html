@@ -244,26 +244,16 @@ const POSE = {
 const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, y:11.2 }, angry:{ s:0.92, x:-1.04, y:7.84 } };
 
 // ───────── Гардероб ─────────
-const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло'],['feet','Лапки']];
-const WTABS = [['body','Одяг'],['neck','Нашийники'],['feet','Взуття'],['head','Голова']];
+const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
+const WTABS = [['neck','Нашийники'],['head','Голова']];
 // a — опорна точка; w — ширина в пікселях шару «спереду»; ax/ay — яка точка картинки лягає на опору
 const ACCS = {
   bow:       { n:'Рожевий бантик',   slot:'head', p:0,   lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 },
-  // Одяг, нашийники й взуття: окремі шари під кожну позу (pet2d/wear/<id>/<поза>.webp). Для тестів усе безкоштовне (p:0)
-  hoodie_pink:{ n:'Рожеве худі',        slot:'body', p:0, lv:1, layers:true },
-  santa:      { n:'Новорічний костюм',  slot:'body', p:0, lv:1, layers:true },
-  street:     { n:'Оверсайз Street',    slot:'body', p:0, lv:1, layers:true },
-  tech:       { n:'Tech-куртка',        slot:'body', p:0, lv:1, layers:true },
-  track:      { n:'Спорт-костюм',       slot:'body', p:0, lv:1, layers:true },
-  varsity:    { n:'Бомбер Varsity',     slot:'body', p:0, lv:1, layers:true },
+  // Нашийники: окремі шари під кожну позу (pet2d/wear/<id>/<поза>.webp). Для тестів усе безкоштовне (p:0)
   bell:       { n:'Нашийник з дзвіночком', slot:'neck', p:0, lv:1, layers:true },
   chain:      { n:'Золотий ланцюг',     slot:'neck', p:0, lv:1, layers:true },
   studs:      { n:'Шипований нашийник', slot:'neck', p:0, lv:1, layers:true },
-  bandana:    { n:'Синя бандана',       slot:'neck', p:0, lv:1, layers:true },
-  sneaker:    { n:'Білі кеди',          slot:'feet', p:0, lv:1, layers:true },
-  runner:     { n:'Чорні кросівки',     slot:'feet', p:0, lv:1, layers:true },
-  fluffy:     { n:'Рожеві пухнастики',  slot:'feet', p:0, lv:1, layers:true },
-  boot:       { n:'Новорічні чобітки',  slot:'feet', p:0, lv:1, layers:true }
+  bandana:    { n:'Синя бандана',       slot:'neck', p:0, lv:1, layers:true }
 };
 const NY = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
 const isOwnAcc = id => ACCS[id] && (ACCS[id].p === 0 || S.owned.includes('acc:' + id));
@@ -749,7 +739,7 @@ function sheetShop(tab){
   if (shopTab === 'room') list = Object.entries(ROOMS).map(([id, r]) => { const own = id === 'living' || S.owned.includes('room:' + id), locked = lv() < r.lv; return `<div class="item"><span class="ic">${ICON.room[id]}</span><span class="nm">${r.n}<small>${r.d}</small></span>${own ? (S.room === id ? '<span class="lock">тут</span>' : `<button class="pbtn go" data-room="${id}">Перейти</button>`) : locked ? '<span class="lock">рів. ' + r.lv + '</span>' : `<button class="pbtn" data-buy="room:${id}">${r.p} мон.</button>`}</div>`; }).join('');
   openSheet('shop', `<h2>Магазин</h2><p>Монети: <b>${Math.round(S.coins)}</b> · рівень ${lv()}</p>${tabs}${list}`);
 }
-let wardSlot = 'body';
+let wardSlot = 'neck';
 function sheetWard(slot){
   if (slot) wardSlot = slot;
   if (sheetKind !== 'ward'){
