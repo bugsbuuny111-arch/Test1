@@ -1,5 +1,5 @@
 // Кешує лише оболонку застосунку. Дані пари завжди беруться із Supabase і не кешуються.
-const CACHE = 'mi-shell-v14';
+const CACHE = 'mi-shell-v15';
 const SHELL = ['./', './index.html', './pet.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './badge-72.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -32,7 +32,10 @@ self.addEventListener('notificationclick', e => {
   const tab = url.hash.slice(1);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) {
-      if (c.url.startsWith(self.registration.scope)) { c.postMessage({ tab }); return c.focus(); }
+      if (c.url.startsWith(self.registration.scope)) {
+        if (/pet\.html$/.test(url.pathname)) return c.focus().then(w => (w || c).navigate ? (w || c).navigate(url.href) : self.clients.openWindow(url.href)).catch(() => self.clients.openWindow(url.href));
+        c.postMessage({ tab }); return c.focus();
+      }
     }
     return self.clients.openWindow(url.href);
   }));

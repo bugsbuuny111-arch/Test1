@@ -817,12 +817,13 @@ async function connect(){
     if (pr.error) throw pr.error;
     if (!pr.data || pr.data.kind !== 'cat'){ syncState('Лише на цьому телефоні · заведіть котика в «Ми»'); return; }
     const partner = (ms.data || []).find(x => x.user_id !== uid)?.display_name || '';
-    REMOTE = { sb, uid, petId:pr.data.id, partner };
+    REMOTE = { sb, uid, petId:pr.data.id, partner, seenAt:pr.data.last_at };
     fromRow(pr.data); syncState(`Спільний${partner ? ' з ' + partner : ''}`, true);
     sb.channel('pet3d-' + pr.data.id).on('postgres_changes', { event:'UPDATE', schema:'public', table:'pets', filter:`id=eq.${pr.data.id}` }, ev => {
       const r = ev.new; if (!r) return; if (r.last_by === uid && Date.now() - lastLocal < 8000) return;
       const e = S.energy; fromRow(r); if (P.mode === 'sleep') S.energy = Math.max(S.energy, e);
-      if (r.last_by && r.last_by !== uid && VERB[r.last_action]){ say(`${partner || 'Партнер'} ${VERB[r.last_action]}`, 'heart', 3200); hearts(2); }
+      const fresh = r.last_at && r.last_at !== REMOTE.seenAt; REMOTE.seenAt = r.last_at;
+      if (fresh && r.last_by && r.last_by !== uid && VERB[r.last_action]){ say(`${partner || 'Партнер'} ${VERB[r.last_action]}`, 'heart', 3200); hearts(2); }
     }).subscribe(st => { if (st === 'SUBSCRIBED') syncState(`Спільний${partner ? ' з ' + partner : ''} · наживо`, true); });
     document.addEventListener('visibilitychange', async () => { if (!document.hidden && REMOTE){ const r = await sb.from('pets').select('*').eq('id', REMOTE.petId).maybeSingle(); if (r.data) fromRow(r.data); } });
   } catch(e){ console.error(e); syncState('Немає зв’язку · дані на телефоні'); }
