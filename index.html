@@ -423,49 +423,14 @@ function quickRemSheet(){
     <button class="btn w" style="margin-top:14px">Додати</button></form>`);
   setTimeout(() => $('[data-form=qrem] [name=text]')?.focus(), 60);
 }
-const DAILY = [
-  'Доброго ранку, сонечко ☀️ Ти — найкраще, що зі мною сталося. Нехай сьогодні все складається легко.',
-  'Пам’ятай: десь є людина, яка усміхається, щойно згадує тебе. Це я 💗',
-  'Навіть найсіріший день стає теплішим, коли ти поруч. Обіймаю тебе подумки 🤗',
-  'Ти не мусиш бути ідеальною(им) сьогодні. Для мене ти й так найкраща(ий).',
-  'Маленьке нагадування: ти дуже сильна(ий), і я тобою пишаюся ✨',
-  'Якби можна було вибрати знову — я б вибрав(ла) тебе. Щоразу.',
-  'Сьогодні чудовий день, щоб сказати: я тебе кохаю ❤️',
-  'Хай кава буде гарячою, справи — легкими, а вечір — нашим ☕',
-  'Твоя усмішка — моя улюблена частина дня. Не забувай нею ділитися 😊',
-  'Ми — команда. Що б не сталося сьогодні, я на твоєму боці 🤝',
-  'Дякую, що ти є. Просто так, без причини 💐',
-  'Глибокий вдих… видих. Ти справляєшся краще, ніж тобі здається.',
-  'Кожен день із тобою — як маленька пригода. Яка буде сьогоднішня? 🗺️',
-  'Ти заслуговуєш на все добре. І на ще одну обіймашку ввечері 🫂',
-  'Якщо сьогодні важко — напиши мені. Я завжди поруч 📱',
-  'Ти робиш мій світ м’якшим і світлішим. Дякую тобі за це 🌷',
-  'Хочу, щоб ти знала(в): я сумую, навіть коли ми не довго нарізно.',
-  'Твій сміх — найкраща музика. Сподіваюся, сьогодні буде привід 😄',
-  'Ти — мій дім, де б ми не були 🏡',
-  'Сьогодні постав себе на перше місце хоча б на 10 хвилин. Ти цього варта(ий).',
-  'Маленька радість дня: ми є одне в одного 💞',
-  'Я вірю в тебе більше, ніж ти можеш уявити 🚀',
-  'Хай цей день буде добрим до тебе, як ти добра(ий) до мене 🌈',
-  'Найкращий план на вечір — ти, я і щось смачненьке 🍫',
-  'Ти найгарніша(ий), коли розповідаєш про те, що любиш. Розкажи мені сьогодні щось?',
-  'Не забудь попити води й посміхнутися. Це наказ від серця 💧❤️',
-  'З тобою навіть звичайний вівторок — особливий.',
-  'Я щасливчик(ця), бо прокидаюся з думкою про тебе 🍀',
-  'Відпусти вчорашнє. Сьогодні — новий аркуш, і я поруч 📖',
-  'Знай: тобою захоплюються. Принаймні одна людина — точно 😉',
-  'Ти — моя улюблена людина. Без жодних «але» 💗'
-];
-function dailyMsg(d){ const t = d || today(), n = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5); return DAILY[n % DAILY.length]; }
 function moodAskSheet(daily){
   const td = ymd(today()), p = partner(), my = S.moods.find(m => m.author_id === uid() && m.day === td), their = p && S.moods.find(m => m.author_id === p.user_id && m.day === td);
   S.moodSel = my ? my.mood : null;
   const days = []; for (let i = 6; i >= 0; i--){ const d = today(); d.setDate(d.getDate() - i); days.push(ymd(d)); }
   const row = (who, lab) => `<div class="mrow"><span class="small mute">${esc(lab)}</span>${days.map(d => { const m = S.moods.find(x => x.author_id === who && x.day === d); return `<span class="mcell" title="${esc(d)}">${m ? moodE(m.mood) : ''}</span>`; }).join('')}</div>`;
-  sheet(`<h2>${daily ? 'Привіт ♥' : 'Настрій дня'}</h2>
-    <div class="dmsg"><small>Повідомлення дня</small>${esc(dailyMsg())}</div>
+  sheet(`<h2>Настрій дня</h2>
     ${their ? `<p class="small" style="margin:10px 0 0">${esc(p.display_name)}: ${moodE(their.mood)} ${their.note ? `«${esc(their.note)}»` : ''}</p>` : ''}
-    <h3 style="font-size:18px;margin:14px 0 0">Як ти сьогодні?</h3>
+    <h3 style="font-size:18px;margin:12px 0 0">Як ти сьогодні?</h3>
     <form data-form="moodDay"><div class="moods bigmoods" role="radiogroup" aria-label="Твій настрій">${MOODS.map(([k, e, l]) => `<button type="button" class="mood ${S.moodSel === k ? 'on' : ''}" data-act="moodSel" data-id="${k}" role="radio" aria-checked="${S.moodSel === k}" aria-label="${l}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
     <input name="note" maxlength="120" value="${esc(my?.note || '')}" placeholder="Кілька слів про день…" autocomplete="off">
     <button class="btn w" id="moodSave" style="margin-top:12px" ${S.moodSel ? '' : 'disabled'}>Зберегти</button></form>
