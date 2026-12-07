@@ -224,7 +224,7 @@ const W0 = 864, H0 = 1536;                         // розмір фону кі
 const AP = 'pet2d/';
 const IMG = {};
 function loadImg(k, src){ return new Promise((ok, no) => { if (IMG[k]) return ok(IMG[k]); const im = new Image(); im.decoding = 'async'; im.onload = () => { IMG[k] = im; ok(im); }; im.onerror = () => no(new Error(src)); im.src = AP + src; }); }
-const CAT_FILES = ['f_body','f_head','h_happy','h_sleepy','h_angry','s_body','s_tail','s_fleg_far','s_fleg_near','s_hleg_far','s_hleg_near','back'];
+const CAT_FILES = ['f_body','f_head','h_happy','h_sleepy','h_angry','s_body','s_tail','s_fleg_far','s_fleg_near','s_hleg_far','s_hleg_near','back','sit','lie','curl'];
 const PROP_FILES = ['bowl_food','bowl_water','bed','bed_front','tub','yarn','brush','mouse','wand','laser'];
 
 // Опорні точки на вирізаних шарах (у пікселях шару)
@@ -233,10 +233,16 @@ const RIG = {
   side: { foot:[282,548], tail:[452,345], fleg:[160,412], hleg:[395,440], top:[112,96], neck:[172,262], back:[300,258] },
   back: { foot:[143,553], top:[143,100], neck:[143,245], back:[143,312] }
 };
+const POSE = {
+  sit:  { foot:[160,690], k:.93, rot:.1, anchors:{ top:[172,140], eyes:[176,224], neck:[165,322], back:[165,430] } },
+  lie:  { foot:[330,548], k:1, anchors:{ top:[205,120], eyes:[150,186], ear:[250,175], neck:[195,300], back:[420,330], cape:[262,282] } },
+  curl: { k:.8, rot:.45, anchors:{ top:[352,150], eyes:[364,240] } }
+};
 const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, y:11.2 }, angry:{ s:0.92, x:-1.04, y:7.84 } };
 
 // ───────── Гардероб ─────────
 const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
+const WTABS = [['ny','🎄 Свято'], ...SLOTS];
 // a — опорна точка; w — ширина в пікселях шару «спереду»; ax/ay — яка точка картинки лягає на опору
 const ACCS = {
   bow:       { n:'Рожевий бантик',   slot:'head', p:30,  lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 },
@@ -266,8 +272,19 @@ const ACCS = {
   medal:     { n:'Золота медаль',    slot:'neck', p:130, lv:5, a:'neck', w:142, ax:.5, ay:.14, dy:-6 },
   cape:      { n:'Плащ супергероя',  slot:'body', p:110, lv:3, a:'neck', w:232, ax:.5, ay:.05, dy:-4, behind:true },
   butterfly: { n:'Крила метелика',   slot:'body', p:140, lv:4, a:'back', w:340, ax:.5, ay:.5,  dy:-10, behind:true },
-  wings:     { n:'Крила янгола',     slot:'body', p:180, lv:6, a:'back', w:360, ax:.5, ay:.55, dy:-6, behind:true }
+  wings:     { n:'Крила янгола',     slot:'body', p:180, lv:6, a:'back', w:360, ax:.5, ay:.55, dy:-6, behind:true },
+  // 🎄 Новорічне — безкоштовно
+  antlers:   { n:'Роги оленя',       slot:'head', p:0, lv:1, ny:true, a:'top',  w:250, ax:.5, ay:.62, dy:30 },
+  elf:       { n:'Шапка ельфа',      slot:'head', p:0, lv:1, ny:true, a:'top',  w:150, ax:.42,ay:.9,  dy:32, r:.05 },
+  holly:     { n:'Обруч з омелою',   slot:'head', p:0, lv:1, ny:true, a:'top',  w:240, ax:.5, ay:.55, dy:34 },
+  ny2027:    { n:'Окуляри «2027»',   slot:'eyes', p:0, lv:1, ny:true, a:'eyes', w:215, ax:.5, ay:.7,  dy:2 },
+  jingle:    { n:'Дзвіночок',        slot:'neck', p:0, lv:1, ny:true, a:'neck', w:150, ax:.5, ay:.22, dy:0 },
+  nyscarf:   { n:'Святковий шарфик', slot:'neck', p:0, lv:1, ny:true, a:'neck', w:160, ax:.5, ay:.32, dy:2 },
+  lights:    { n:'Гірлянда',         slot:'neck', p:0, lv:1, ny:true, a:'neck', w:150, ax:.5, ay:.08, dy:-6 },
+  santacape: { n:'Плащ Санти',       slot:'body', p:0, lv:1, ny:true, a:'neck', w:250, ax:.5, ay:.08, dy:-4, behind:true }
 };
+const NY = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
+const isOwnAcc = id => ACCS[id] && (ACCS[id].p === 0 || S.owned.includes('acc:' + id));
 function parseWear(w){
   const o = {}; if (!w) return o;
   for (const part of String(w).split(',')){ const [a, b] = part.split(':'); if (b && ACCS[b]) o[a] = b; else if (ACCS[a]) o[ACCS[a].slot] = a; }
@@ -290,22 +307,26 @@ const SIDE = {
   collar:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bowtie:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, bandana:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   scarf:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, pearls:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, medal:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
   lei:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
+  antlers:{ h:200, ax:.5, ay:.6, dy:34 }, elf:{ w:165, ax:.45, ay:.88, dy:34, r:-.1 }, holly:{ h:190, ax:.5, ay:.55, dy:36 },
+  ny2027:{ a:'eyes', w:150, ax:.1, ay:.45 }, jingle:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, nyscarf:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 },
+  lights:{ a:'neck', h:112, ax:.5, ay:.5, r:-2.0 }, santacape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 },
   wings:{ a:'back', w:250, ax:.12, ay:.92, dx:-20, front:true }, butterfly:{ a:'back', w:150, ax:.45, ay:.95, front:true }, cape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 }
 };
 function drawAcc(id, view, opt = {}){
   const c = ACCS[id]; if (!c) return;
   if (view === 'side'){
     const sc = SIDE[id], im = IMG['accs/' + id] || IMG['acc/' + id]; if (!sc || !im) return;
-    const anc = SIDE_ANC[sc.a || 'top']; let w = sc.w, h;
+    const anc = (opt.anchors || SIDE_ANC)[sc.a || 'top'] || SIDE_ANC.top, k = opt.k || 1; let w = sc.w, h;
     if (sc.h){ h = sc.h; w = h * im.width / im.height; } else h = w * im.height / im.width;
+    w *= k; h *= k;
     ctx.save(); ctx.translate(anc[0] + (sc.dx || 0), anc[1] + (sc.dy || 0)); if (sc.r) ctx.rotate(sc.r);
     ctx.drawImage(im, -w * sc.ax, -h * sc.ay, w, h); ctx.restore(); return;
   }
   const im = IMG['acc/' + id]; if (!im) return;
   if (view === 'back' && c.slot === 'eyes') return;
   if (view === 'back' && c.a === 'eyes' && id !== 'headphones') return;
-  const R = RIG[view], anc = R[c.a] || R.top;
-  let w = c.w, dx = c.dx || 0, dy = c.dy || 0, r = c.r || 0;
+  const R = opt.anchors || RIG[view], anc = R[c.a] || R.top, k = opt.k || 1;
+  let w = c.w * k, dx = (c.dx || 0) * k, dy = (c.dy || 0) * k, r = (c.r || 0) + ((c.slot === 'head' || c.slot === 'eyes') ? (opt.rot || 0) : 0);
   if (view === 'back'){ dx *= -1; r *= -1; }
   const h = w * im.height / im.width;
   ctx.save(); ctx.translate(anc[0] + dx, anc[1] + dy); if (r) ctx.rotate(r);
@@ -321,7 +342,7 @@ const CS = 1.15;
 const SPOT = {
   food:  { x:160, y:1070, w:170, img:'bowl_food' },
   water: { x:330, y:1095, w:165, img:'bowl_water' },
-  bed:   { x:600, y:890,  w:390, img:'bed', split:.48 },
+  bed:   { x:600, y:900,  w:520, img:'bed', split:.48 },
   tub:   { x:432, y:1150, w:470, img:'tub', split:.42, show:0 },
   yarn:  { x:560, y:1160, w:105, img:'yarn', rot:0 },
   mouse: { x:0, y:0, w:120, img:'mouse', show:0, dir:1 },
@@ -349,10 +370,10 @@ const toWorld = (sx, sy) => [(sx - VW / 2) / (BS * CAM.z) + CAM.x, (sy - VH / 2)
 const P = { x:432, y:1060, z:0, view:'front', dir:-1, anim:'idle', t0:0, target:null, speed:0, onArrive:null, run:false, jump:null, mode:'idle', inBed:false, inTub:false, phase:0, faceTo:null };
 let cat = null, curA = 'Idle', blinkAt = 0;
 const nowS = () => performance.now() / 1000;
-const ANIM_OF = { Swat:'swat', Idle:'idle', Sit:'idle', Eat:'eat', Drink:'drink', Sleep:'sleep', Happy:'happy', Sad:'sad', Angry:'angry', Petting:'petting', Play:'play', Bath:'bath', Walk:'walk', Run:'run', Jump:'jump' };
-function playA(name){ curA = name; P.anim = ANIM_OF[name] || 'idle'; P.t0 = nowS(); if (P.anim === 'play') P.view = 'side'; else if (!['walk','run','jump'].includes(P.anim)) P.view = 'front'; }
+const ANIM_OF = { Lie:'lie', Rest:'sit', Swat:'swat', Idle:'idle', Sit:'idle', Eat:'eat', Drink:'drink', Sleep:'sleep', Happy:'happy', Sad:'sad', Angry:'angry', Petting:'petting', Play:'play', Bath:'bath', Walk:'walk', Run:'run', Jump:'jump' };
+function playA(name){ curA = name; P.anim = ANIM_OF[name] || 'idle'; P.t0 = nowS(); if (P.anim === 'play' || P.anim === 'lie') P.view = 'side'; else if (!['walk','run','jump'].includes(P.anim)) P.view = 'front'; }
 const faceX = x => { P.dir = x > P.x ? 1 : -1; };
-const restAnim = () => (S.mood < 30 || S.health < 40) ? 'Sad' : 'Idle';
+const restAnim = () => (S.mood < 30 || S.health < 40) ? 'Sad' : (Math.random() < .35 ? 'Rest' : 'Idle');
 function faceTo(){ /* у 2D котик повертається до глядача сам */ }
 let busy = false;
 function goTo(x, y, run = false){
@@ -374,7 +395,7 @@ function updateCat(dt, now){
   if (Math.abs(dx) > Math.abs(dy) * 0.7){ P.view = 'side'; P.dir = dx > 0 ? 1 : -1; } else P.view = dy < 0 ? 'back' : 'front';
 }
 function catBox(){ if (P.inBed){ const b = SPOT.bed, w = depth(b.y) * b.w; return { x0:b.x - w / 2, x1:b.x + w / 2, y0:b.y - w * .9, y1:b.y }; } const s = CS * depth(P.y), w = P.view === 'side' ? 260 : 150, sk = (P.inBed ? 175 : P.inTub ? 150 : 0) * s; return { x0:P.x - w * s, x1:P.x + w * s, y0:P.y - P.z * s - 560 * s + sk, y1:P.y - P.z * s + sk }; }
-function headWorld(){ if (P.inBed){ const b = SPOT.bed, s = depth(b.y) * b.w / 474; return [b.x, b.y - 327 * s * .6 - 150 * s]; } const s = CS * depth(P.y); return [P.x, P.y - P.z * s - ((P.view === 'side' ? 470 : 480) - (P.inBed ? 175 : P.inTub ? 150 : 0)) * s]; }
+function headWorld(){ if (P.anim === 'lie' && !P.inBed){ const s = CS * depth(P.y) * .92; return [P.x + 125 * s * P.dir, P.y - 440 * s]; } if (P.inBed){ const b = SPOT.bed, s = depth(b.y) * b.w / 474; return [b.x, b.y - 327 * s * .6 - 150 * s]; } const s = CS * depth(P.y); return [P.x, P.y - P.z * s - ((P.view === 'side' ? 470 : 480) - (P.inBed ? 175 : P.inTub ? 150 : 0)) * s]; }
 
 function drawImgAt(k, x, y){ const im = IMG[k]; if (im) ctx.drawImage(im, x, y); }
 function rotAt(px, py, a, fn){ ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.translate(-px, -py); fn(); ctx.restore(); }
@@ -387,14 +408,11 @@ function drawHeadFront(expr, extra){
 }
 // Сон у лежанці: голова лежить на подушці, тіло сховане за бортиком
 function drawSleeping(T){
-  const b = SPOT.bed, s = depth(b.y) * b.w / 474, im = IMG['props/bed'];
-  const bh = im ? 327 * s : 170;
-  const k = s * 1.05, br = 1 + .02 * Math.sin(T * 1.4);
-  ctx.save(); ctx.translate(b.x + 6 * s, b.y - bh * .6); ctx.rotate(-.32); ctx.scale(k * br, k * br);
-  // хвіст визирає з-за бортика
-  ctx.save(); ctx.translate(120, 210); ctx.rotate(-.9 + Math.sin(T * .8) * .05); ctx.scale(.55, .55); ctx.translate(-452, -345); drawImgAt('cat/s_tail', 0, 0); ctx.restore();
-  ctx.translate(-150, -230);
-  drawHeadFront('sleepy');
+  const b = SPOT.bed, s = depth(b.y) * b.w / 474, im = IMG['cat/curl']; if (!im) return;
+  const bh = 327 * s, k = s * .78, br = 1 + .018 * Math.sin(T * 1.4);
+  ctx.save(); ctx.translate(b.x, b.y - bh * .34); ctx.scale(k, k * br); ctx.translate(-im.width / 2, -im.height);
+  ctx.drawImage(im, 0, 0);
+  const P2 = POSE.curl; if (WORN.eyes) drawAcc(WORN.eyes, 'front', P2); if (WORN.head) drawAcc(WORN.head, 'front', P2);
   ctx.restore();
 }
 function drawCat(T){
@@ -431,6 +449,19 @@ function drawCat(T){
   }
   else if (a === 'bath'){ expr = Math.floor(t / 1.1) % 2 ? 'sleepy' : 'happy'; rot = Math.sin(t * 2.5) * .05; }
   if (view === 'front' && expr === 'normal' && (blinkAt - T) < .13 && a !== 'walk' && a !== 'run') expr = 'sleepy';
+  if ((a === 'sit' || a === 'lie') && !P.inTub){
+    const pose = POSE[a], im = IMG['cat/' + a]; if (im){
+      ctx.save(); ctx.translate(P.x, P.y); ctx.scale(s * .25, s * .07); ctx.globalAlpha = .22; const g = ctx.createRadialGradient(0, 0, 10, 0, 0, a === 'lie' ? 1100 : 600); g.addColorStop(0, '#4a2a5a'); g.addColorStop(1, 'rgba(74,42,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, a === 'lie' ? 1100 : 600, 0, 7); ctx.fill(); ctx.restore();
+      const br = 1 + .012 * Math.sin(T * 2);
+      ctx.save(); ctx.translate(P.x, P.y); const kk = s * (a === 'sit' ? .86 : .92); ctx.scale(kk, kk * br); if (a === 'lie' && P.dir === 1) ctx.scale(-1, 1); ctx.translate(-pose.foot[0], -pose.foot[1]);
+      const W = WORN, base = a === 'sit' ? 'front' : 'side';
+      if (W.body && (a === 'sit' ? ACCS[W.body].behind : W.body === 'cape' || W.body === 'santacape')) drawAcc(W.body, base, pose);
+      ctx.drawImage(im, 0, 0);
+      if (W.neck) drawAcc(W.neck, base, pose); if (W.eyes) drawAcc(W.eyes, base, pose); if (W.head) drawAcc(W.head, base, pose);
+      if (W.body && a === 'lie' && !(W.body === 'cape' || W.body === 'santacape')) drawAcc(W.body, base, pose);
+      ctx.restore(); return;
+    }
+  }
   const R = RIG[view];
   if (!P.inBed && !P.inTub){
     ctx.save(); ctx.translate(P.x, P.y); ctx.scale(s, s * .28); ctx.globalAlpha = .22 * Math.max(.3, 1 - P.z / 260);
@@ -478,11 +509,12 @@ function drawProp(sp, k, opt = {}){
   else ctx.drawImage(im, -w / 2, -h * (opt.ay ?? 1), w, h);
   ctx.restore();
 }
+const FLAKES = [];
 function drawScene(T){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#e6cdee'; ctx.fillRect(0, 0, VW, VH);
   ctx.setTransform(DPR * BS * CAM.z, 0, 0, DPR * BS * CAM.z, DPR * (VW / 2 - CAM.x * BS * CAM.z), DPR * (VH / 2 - CAM.y * BS * CAM.z));
-  const bg = IMG['room/' + S.room] || IMG['room/living']; if (bg) ctx.drawImage(bg, 0, 0, W0, H0);
+  const bg = IMG['room/' + roomFile(S.room)] || IMG['room/' + S.room] || IMG['room/living']; if (bg) ctx.drawImage(bg, 0, 0, W0, H0);
   const list = [];
   list.push([SPOT.bed.y - 1, () => drawProp(SPOT.bed)]);
   list.push([SPOT.bed.y + .4, () => { if (P.inBed && P.mode === 'sleep') drawSleeping(T); }]);
@@ -497,6 +529,8 @@ function drawScene(T){
   list.sort((a, b) => a[0] - b[0]); for (const [, f] of list) f();
   if (SPOT.wand.show){ const im = IMG['props/wand']; if (im){ const w = 260, h = w * im.height / im.width; ctx.save(); ctx.translate(SPOT.wand.x, SPOT.wand.y); ctx.rotate(Math.sin(T * 5) * .25 - .2); ctx.drawImage(im, -w * .1, -h * .05, w, h); ctx.restore(); } }
   if (SPOT.brush.show){ const im = IMG['props/brush']; if (im){ const w = 150, h = w * im.height / im.width; ctx.save(); ctx.translate(SPOT.brush.x, SPOT.brush.y); ctx.rotate(SPOT.brush.rot); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); } }
+  if (NY && S.room === 'garden'){ if (!FLAKES.length) for (let i = 0; i < 70; i++) FLAKES.push({ x:rnd(0, W0), y:rnd(0, H0), r:rnd(2, 6), v:rnd(30, 80), ph:rnd(0, 6) });
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const f of FLAKES){ f.y += f.v / 60; if (f.y > H0) { f.y = -10; f.x = rnd(0, W0); } ctx.beginPath(); ctx.arc(f.x + Math.sin(T + f.ph) * 12, f.y, f.r, 0, 7); ctx.fill(); } }
   if (P.mode === 'sleep' && S.room !== 'bedroom'){ ctx.fillStyle = 'rgba(40,30,90,.32)'; ctx.fillRect(0, 0, W0, H0); }
 }
 
@@ -512,7 +546,7 @@ async function idleAI(){
     const r = Math.random();
     if (r < 0.55){ const run = Math.random() < 0.18 && S.energy > 30; await goTo(rnd(FLOOR.x0, FLOOR.x1), rnd(FLOOR.y0 + 60, FLOOR.y1 - 40), run); if (!busy && P.mode === 'idle') playA(restAnim()); }
     else if (r < 0.7 && S.energy > 25){ setBusy(true); const b = SPOT.yarn; await goTo(b.x + (P.x < b.x ? -190 : 190), b.y, true); faceX(b.x); playA('Play'); await sleepMs(1100); rollBall(); await sleepMs(600); setBusy(false); playA(restAnim()); }
-    else playA(Math.random() < 0.3 ? 'Happy' : 'Idle');
+    else { const q = Math.random(); if (q < .35){ playA('Rest'); } else if (q < .65){ P.dir = Math.random() < .5 ? -1 : 1; playA('Lie'); P.view = 'side'; } else playA(q < .8 ? 'Happy' : 'Idle'); }
   }
 }
 function lowestNeed(){ const l = NEEDS.map(([k]) => [k, S[k]]).filter(x => x[1] < 30).sort((a, b) => a[1] - b[1]); return l[0] || null; }
@@ -715,18 +749,18 @@ function sheetShop(tab){
   if (shopTab === 'room') list = Object.entries(ROOMS).map(([id, r]) => { const own = id === 'living' || S.owned.includes('room:' + id), locked = lv() < r.lv; return `<div class="item"><span class="ic">${ICON.room[id]}</span><span class="nm">${r.n}<small>${r.d}</small></span>${own ? (S.room === id ? '<span class="lock">тут</span>' : `<button class="pbtn go" data-room="${id}">Перейти</button>`) : locked ? '<span class="lock">рів. ' + r.lv + '</span>' : `<button class="pbtn" data-buy="room:${id}">${r.p} мон.</button>`}</div>`; }).join('');
   openSheet('shop', `<h2>Магазин</h2><p>Монети: <b>${Math.round(S.coins)}</b> · рівень ${lv()}</p>${tabs}${list}`);
 }
-let wardSlot = 'head';
+let wardSlot = NY ? 'ny' : 'head';
 function sheetWard(slot){
   if (slot) wardSlot = slot;
   if (sheetKind !== 'ward'){
     if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(432, 880).then(() => { playA('Idle'); setBusy(false); }); }
   }
   const w = parseWear(S.wear);
-  const tabs = `<div class="tabs" role="tablist">${SLOTS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
-  const items = Object.entries(ACCS).filter(([, a]) => a.slot === wardSlot).map(([id, a]) => {
-    const own = S.owned.includes('acc:' + id), on = w[a.slot] === id, tr = tryOn && tryOn.id === id, locked = !own && lv() < a.lv;
+  const tabs = `<div class="tabs" role="tablist">${WTABS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
+  const items = Object.entries(ACCS).filter(([, a]) => wardSlot === 'ny' ? a.ny : a.slot === wardSlot).map(([id, a]) => {
+    const own = isOwnAcc(id), on = w[a.slot] === id, tr = tryOn && tryOn.id === id, locked = !own && lv() < a.lv;
     const src = thumbOf(id);
-    return `<button class="wc${on ? ' on' : ''}${tr ? ' try' : ''}${locked ? ' lk' : ''}" data-acc="${id}">${src ? `<img src="${src}" alt="">` : '<span class="ph"></span>'}<b>${a.n}</b><small>${own ? (on ? 'Одягнено ✓' : 'Твоє') : locked ? 'рівень ' + a.lv : a.p + ' мон.'}</small></button>`;
+    return `<button class="wc${on ? ' on' : ''}${tr ? ' try' : ''}${locked ? ' lk' : ''}" data-acc="${id}">${src ? `<img src="${src}" alt="">` : '<span class="ph"></span>'}<b>${a.n}</b><small>${own ? (on ? 'Одягнено ✓' : a.p === 0 ? 'Безкоштовно' : 'Твоє') : locked ? 'рівень ' + a.lv : a.p + ' мон.'}</small></button>`;
   }).join('');
   const t = tryOn && ACCS[tryOn.id];
   const bar = t ? `<div class="wbar"><span>Приміряєш: <b>${t.n}</b></span><button class="pbtn" data-buy="acc:${tryOn.id}">Купити за ${t.p}</button></div>` : '';
@@ -735,7 +769,7 @@ function sheetWard(slot){
 }
 function wardTap(id){
   if (id === '__off'){ tryOn = null; S.wear = ''; wear(); save(); commit('shop'); sheetWard(); return; }
-  const a = ACCS[id], own = S.owned.includes('acc:' + id);
+  const a = ACCS[id], own = isOwnAcc(id);
   if (!own && lv() < a.lv){ toast(`«${a.n}» відкриється на ${a.lv} рівні`); return; }
   if (own){ const w = parseWear(S.wear); const put = w[a.slot] !== id; if (put) w[a.slot] = id; else delete w[a.slot]; tryOn = null; S.wear = wearStr(w); wear(); save(); commit('shop'); if (put){ hearts(2); say('Обнова!', 'heart', 1300); if (!busy && P.mode === 'idle') playA('Happy'); } }
   else { tryOn = tryOn && tryOn.id === id ? null : { slot:a.slot, id }; wear(); }
@@ -863,17 +897,18 @@ function loop(){
   }
   requestAnimationFrame(loop);
 }
-function buildRoom(key){ loadImg('room/' + key, 'rooms/' + key + '.webp').catch(e => console.error(e)); }
+function roomFile(k){ return NY ? k + '_ny' : k; }
+function buildRoom(key){ const f = roomFile(key); loadImg('room/' + f, 'rooms/' + f + '.webp').catch(e => console.error(e)); }
 (async () => {
   hud(); wear(); $('#lbar').style.width = '10%'; $('#ltxt').textContent = 'Завантажую котика…';
-  const jobs = [loadImg('room/' + S.room, 'rooms/' + S.room + '.webp')]
+  const jobs = [loadImg('room/' + roomFile(S.room), 'rooms/' + roomFile(S.room) + '.webp')]
     .concat(CAT_FILES.map(f => loadImg('cat/' + f, 'cat/' + f + '.webp')))
     .concat(PROP_FILES.map(f => loadImg('props/' + f, 'props/' + f + '.webp')));
   let done = 0; jobs.forEach(j => j.then(() => { done++; $('#lbar').style.width = (10 + 90 * done / jobs.length) + '%'; }, () => {}));
   try { await Promise.all(jobs); }
   catch(e){ console.error(e); $('#ltxt').textContent = 'Не вдалося завантажити котика. Перевір інтернет і онови сторінку.'; return; }
   for (const id in ACCS){ loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {}); loadImg('accs/' + id, 'accs/' + id + '.webp').catch(() => {}); }
-  if (S.room !== 'living') loadImg('room/living', 'rooms/living.webp').catch(() => {});
+  if (S.room !== 'living') loadImg('room/' + roomFile('living'), 'rooms/' + roomFile('living') + '.webp').catch(() => {});
   cat = true; playA('Idle'); CAM.x = 432; CAM.y = 768;
   $('#load').classList.add('done'); started = true; requestAnimationFrame(loop);
   setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2400), 500);

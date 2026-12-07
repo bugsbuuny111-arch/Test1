@@ -68,6 +68,10 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .mrow{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));align-items:center;gap:4px}
 .mrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mcell{height:26px;border-radius:8px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:15px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;filter:blur(.5px);animation:snowf linear infinite}
+@keyframes snowf{to{transform:translate3d(30px,105vh,0)}}
+.nyl{margin-top:8px;font-weight:600;color:#ffd6e8;font-size:15px}
 .itime{font-size:56px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
 .igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ist{padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.ist b{font-size:20px}.ist span{font-size:12px;color:var(--mute)}
@@ -345,7 +349,7 @@ function viewHome(){
   const fromP = S.msgs.find(m => m.author_id !== uid());
   const mine = S.msgs.find(m => m.author_id === uid());
   const nx = upcoming()[0];
-  return `<section class="card hero">${hero}</section>
+  return `<section class="card hero">${hero}${nyLine()}</section>
     <div class="stack">
     <section class="card">
       <div class="ttl"><span>${p ? `${esc(p.display_name)} пише:` : 'Повідомлення від партнера'}</span>${fromP ? `<span>${esc(fmtDT(fromP.created_at))}</span>` : ''}</div>
@@ -752,6 +756,18 @@ const upload = run(async files => {
 });
 
 // ───── Дії ─────
+// ───── Новорічний настрій ─────
+const NYS = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
+function nyLine(){
+  if (!NYS) return '';
+  const t = today(), ny = new Date(t.getFullYear() + (t.getMonth() === 11 ? 1 : 0), 0, 1), left = dayDiff(t, ny);
+  return t.getMonth() === 0 ? `<div class="nyl">🎆 З Новим ${t.getFullYear()} роком!</div>` : `<div class="nyl">🎄 До Нового року ${left} ${plural(left,'день','дні','днів')}</div>`;
+}
+if (NYS && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const sn = document.createElement('div'); sn.className = 'snow'; sn.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 28; i++){ const f = document.createElement('i'); const sz = 3 + Math.random() * 5; f.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 18}s;opacity:${.35 + Math.random() * .5}`; sn.appendChild(f); }
+  document.body.appendChild(sn);
+}
 const ACT = {
   mood: run(async k => { if (!guard()) return; const td = ymd(today()), my = S.moods.find(m => m.author_id === uid() && m.day === td);
     if (my) await q(S.sb.from('moods').update({ mood:k, updated_at:new Date().toISOString() }).eq('id', my.id));
