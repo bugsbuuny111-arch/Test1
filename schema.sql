@@ -227,3 +227,6 @@ end $$;
 alter table public.couples add column if not exists key_check text;
 alter table public.photos add column if not exists enc boolean not null default false;
 alter table public.photos add column if not exists adult boolean not null default false;
+
+-- Зашифровані фото вантажаться як application/octet-stream
+update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','image/heif','image/gif','application/octet-stream'] where id = 'photos';
