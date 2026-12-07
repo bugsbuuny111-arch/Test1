@@ -72,6 +72,23 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;filter:blur(.5px);animation:snowf linear infinite}
 @keyframes snowf{to{transform:translate3d(30px,105vh,0)}}
 .nyl{margin-top:8px;font-weight:600;color:#ffd6e8;font-size:15px}
+.linkb{border:0;background:none;color:var(--pink);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.rbar{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.rbar button{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;height:32px;min-width:36px;font-size:16px;cursor:pointer;color:inherit}
+.rbar button.on{background:rgba(255,105,180,.22);border-color:var(--pink)}
+.rbar .rrep{font-size:12.5px;padding:0 10px;margin-left:auto}
+.rchips{display:inline-flex;gap:2px;background:rgba(255,255,255,.1);border-radius:12px;padding:1px 6px;font-size:13px;vertical-align:middle}
+.quote{font-size:12.5px;color:var(--mute);border-left:3px solid var(--pink);padding:2px 8px;margin:6px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote.rq{display:flex;align-items:center;gap:8px;margin-top:10px}.quote.rq button{margin-left:auto;border:0;background:none;color:inherit;cursor:pointer}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto;padding:4px 2px}
+.bub{max-width:84%;align-self:flex-start;display:flex;flex-direction:column;gap:3px}.bub.me{align-self:flex-end;align-items:flex-end}
+.bub .bin{border:0;text-align:left;color:inherit;font:inherit;background:rgba(255,255,255,.08);border-radius:18px 18px 18px 6px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.bub.me .bin{background:rgba(255,105,180,.22);border-radius:18px 18px 6px 18px}
+.bub .bin small{font-size:11px;color:var(--mute)}.bub .rbar{justify-content:flex-end}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.hgrid b{font-size:11px;color:var(--mute);font-weight:600}
+.hc{position:relative;aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:12px}
+.hc.td{outline:1.5px solid var(--pink)}.hc i{position:absolute;right:3px;top:1px;font-size:9px;font-style:normal;font-weight:700}
 .itime{font-size:56px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
 .igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ist{padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.ist b{font-size:20px}.ist span{font-size:12px;color:var(--mute)}
@@ -352,10 +369,11 @@ function viewHome(){
   return `<section class="card hero">${hero}${nyLine()}</section>
     <div class="stack">
     <section class="card">
-      <div class="ttl"><span>${p ? `${esc(p.display_name)} пише:` : 'Повідомлення від партнера'}</span>${fromP ? `<span>${esc(fmtDT(fromP.created_at))}</span>` : ''}</div>
-      ${fromP ? `<p class="msg">${esc(fromP.text)}</p>` : `<p class="mute" style="margin:8px 0">${p ? 'Поки що тиша. Напишіть першим.' : S.preview ? 'Тут з’явиться повідомлення від партнера.' : 'Партнер ще не приєднався.'}</p>`}
+      <div class="ttl"><span>${p ? `${esc(p.display_name)} пише:` : 'Повідомлення від партнера'}</span>${S.msgs.length ? `<button class="linkb" data-act="chat">Уся переписка ›</button>` : ''}</div>
+      ${fromP ? `${quoteOf(fromP)}<p class="msg">${esc(fromP.text)}</p><div class="small mute" style="margin-top:2px">${esc(fmtDT(fromP.created_at))}</div>${reactBar(fromP)}` : `<p class="mute" style="margin:8px 0">${p ? 'Поки що тиша. Напишіть першим.' : S.preview ? 'Тут з’явиться повідомлення від партнера.' : 'Партнер ще не приєднався.'}</p>`}
+      ${S.replyTo ? (() => { const o = S.msgs.find(x => x.id === S.replyTo); return `<div class="quote rq">↩ Відповідь на: ${esc((o?.text || '').slice(0, 70))}<button data-act="replyTo" data-id="" aria-label="Скасувати відповідь">✕</button></div>`; })() : ''}
       <form data-form="msg" class="row" style="margin-top:10px"><input name="text" maxlength="500" placeholder="Написати…" autocomplete="off" required style="border-radius:20px;height:40px;padding:0 16px"><button class="btn" style="width:40px;min-height:40px;padding:0;flex:none" aria-label="Надіслати"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
-      ${mine ? `<p class="small mute" style="margin:8px 0 0">Ваше останнє: ${esc(mine.text)}</p>` : ''}
+      ${mine ? `<p class="small mute" style="margin:8px 0 0">Ваше останнє: ${esc(mine.text)} ${reactChips(mine)}</p>` : ''}
     </section>
     ${S.couple ? moodCard() : ''}
     ${nx ? `<button class="card ev" data-act="tab" data-id="cal"><div class="d"><span>${MONS[nx.when.getMonth()]}</span><b>${nx.when.getDate()}</b></div><div style="flex:1"><div style="font-weight:600">${esc(nx.e.title)}</div><div class="small mute">${esc(kindName(nx.e.kind))} · ${whenLabel(nx.when)}</div></div><span class="mute" aria-hidden="true">${I.right.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.2"')}</span></button>`
@@ -614,6 +632,20 @@ function intimStats(){
     places:Object.entries(places).sort((a, b) => b[1] - a[1]).slice(0, 6), last:done[0] };
 }
 const bars = (rows, max) => `<div class="ibars">${rows.map(([l, v]) => `<div class="ib"><span class="ibv">${v || ''}</span><i style="height:${max ? Math.max(4, v / max * 100) : 4}%"></i><span class="ibl">${esc(l)}</span></div>`).join('')}</div>`;
+
+function intimCalendar(){
+  const now = new Date(), c = S.intimCal || { y:now.getFullYear(), m:now.getMonth() };
+  const first = new Date(c.y, c.m, 1), days = new Date(c.y, c.m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  const cnt = {}; for (const s of S.isessions) if (s.ended_at){ const d = new Date(s.started_at); if (d.getFullYear() === c.y && d.getMonth() === c.m) cnt[d.getDate()] = (cnt[d.getDate()] || 0) + 1; }
+  const max = Math.max(1, ...Object.values(cnt)), tot = Object.values(cnt).reduce((a, b) => a + b, 0);
+  const isNow = c.y === now.getFullYear() && c.m === now.getMonth();
+  let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+  for (let d = 1; d <= days; d++){ const n = cnt[d] || 0, a = n ? .25 + .75 * n / max : 0;
+    cells += `<span class="hc${isNow && d === now.getDate() ? ' td' : ''}" style="${n ? `background:rgba(255,92,150,${a.toFixed(2)})` : ''}" title="${d}: ${n}">${d}${n > 1 ? `<i>${n}</i>` : ''}</span>`; }
+  const mname = first.toLocaleDateString('uk-UA', { month:'long', year:'numeric' });
+  return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="icon" data-act="intimMon" data-id="-1" aria-label="Попередній місяць">‹</button><div class="ih" style="margin:0;text-transform:capitalize">${esc(mname)} · ${tot}</div><button class="icon" data-act="intimMon" data-id="1" aria-label="Наступний місяць" ${isNow ? 'disabled' : ''}>›</button></div>
+    <div class="hgrid">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x => `<b>${x}</b>`).join('')}${cells}</div></div>`;
+}
 function viewIntim(){
   if (!S.intimOpen) return `<div class="card empty" style="padding:30px 20px">${I.flame.replace('<svg', '<svg width="40" height="40" style="stroke:var(--pink);fill:none;stroke-width:1.8"')}
     <h2 style="margin:10px 0 6px;color:var(--text)">Розділ 18+</h2><div style="margin-bottom:16px">Лише для вас двох. Вміст прихований, поки не відкриєте.</div>
@@ -636,6 +668,7 @@ function viewIntim(){
   } else if (sub === 'stats'){
     const mmax = Math.max(...st.months.map(m => m.n)), wmax = Math.max(...st.wd), tmax = Math.max(...st.tod);
     body = st.n ? `<div class="igrid"><div class="card ist"><b>${st.n}</b><span>усього разів</span></div><div class="card ist"><b>${fmtDur(st.avg)}</b><span>у середньому</span></div><div class="card ist"><b>${fmtDur(st.longest)}</b><span>найдовше</span></div></div>
+      ${intimCalendar()}
       <div class="card" style="margin-top:12px"><div class="ih">За місяцями</div>${bars(st.months.map(m => [m.l, m.n]), mmax)}</div>
       <div class="card" style="margin-top:12px"><div class="ih">Дні тижня</div>${bars(['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map((l, i) => [l, st.wd[i]]), wmax)}</div>
       <div class="card" style="margin-top:12px"><div class="ih">Час доби</div>${bars([['Ранок', st.tod[0]], ['День', st.tod[1]], ['Вечір', st.tod[2]], ['Ніч', st.tod[3]]], tmax)}</div>
@@ -756,6 +789,21 @@ const upload = run(async files => {
 });
 
 // ───── Дії ─────
+
+// ───── Реакції й відповіді ─────
+const REACTS = ['❤️','😂','😮','😢','👍','🔥'];
+const reactsOf = m => Object.entries(m.reactions || {});
+function reactChips(m){ const r = reactsOf(m); return r.length ? `<span class="rchips">${r.map(([u, e]) => `<span title="${esc(nameOf(u))}">${e}</span>`).join('')}</span>` : ''; }
+function quoteOf(m){ if (!m.reply_to) return ''; const o = S.msgs.find(x => x.id === m.reply_to); return `<div class="quote">↩ ${o ? esc(o.text.slice(0, 80)) : 'повідомлення'}</div>`; }
+function reactBar(m){ const my = (m.reactions || {})[uid()]; return `<div class="rbar" role="group" aria-label="Реакції">${REACTS.map(e => `<button class="${my === e ? 'on' : ''}" data-act="react" data-id="${esc(m.id)}|${e}" aria-label="Реакція ${e}">${e}</button>`).join('')}<button class="rrep" data-act="replyTo" data-id="${esc(m.id)}">Відповісти</button></div>`; }
+function sheetChat(){
+  const list = S.msgs.slice().reverse();
+  sheet(`<h2>Переписка</h2>${list.length ? `<div class="chat" id="chatList">${list.map(m => { const mine = m.author_id === uid();
+    return `<div class="bub ${mine ? 'me' : ''}"><button class="bin" data-act="msgPick" data-id="${esc(m.id)}">${quoteOf(m)}<span>${esc(m.text)}</span><small>${esc(fmtDT(m.created_at))}</small></button>${reactChips(m)}${S.msgPick === m.id ? reactBar(m) : ''}</div>`; }).join('')}</div>` : '<p class="mute">Поки що порожньо.</p>'}
+    <p class="small mute" style="margin-top:10px">Торкнись повідомлення, щоб поставити реакцію або відповісти.</p>`);
+  const cl = $('#chatList'); if (cl && !S.msgPick) cl.scrollTop = cl.scrollHeight;
+}
+
 // ───── Новорічний настрій ─────
 const NYS = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
 function nyLine(){
@@ -769,6 +817,10 @@ if (NYS && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.body.appendChild(sn);
 }
 const ACT = {
+  chat: () => { S.msgPick = null; sheetChat(); },
+  msgPick: id => { S.msgPick = S.msgPick === id ? null : id; sheetChat(); },
+  replyTo: id => { S.replyTo = id || null; if (id && $('#ovl').innerHTML) closeSheet(); render(); if (id) setTimeout(() => $('[data-form=msg] [name=text]')?.focus(), 50); },
+  react: run(async v => { if (!guard()) return; const [id, e] = v.split('|'); const { error } = await S.sb.rpc('react_message', { p_id:id, p_emoji:e }); if (error) throw error; await loadMsgs(); render(); if ($('#chatList')) sheetChat(); }),
   mood: run(async k => { if (!guard()) return; const td = ymd(today()), my = S.moods.find(m => m.author_id === uid() && m.day === td);
     if (my) await q(S.sb.from('moods').update({ mood:k, updated_at:new Date().toISOString() }).eq('id', my.id));
     else await q(S.sb.from('moods').insert({ couple_id:cid(), author_id:uid(), day:td, mood:k }));
@@ -776,6 +828,7 @@ const ACT = {
   intimOpen: () => { S.intimOpen = true; render(); },
   intimHide: () => { S.intimOpen = false; render(); },
   intimSub: id => { S.intimSub = id; render(); },
+  intimMon: d => { const n = new Date(), c = S.intimCal || { y:n.getFullYear(), m:n.getMonth() }; const t = new Date(c.y, c.m + Number(d), 1); if (t > n) return; S.intimCal = { y:t.getFullYear(), m:t.getMonth() }; render(); },
   intimStart: run(async () => { if (!guard()) return; if (S.isessions.some(s => !s.ended_at)) return; const place = $('#startPlace')?.value || ''; await q(S.sb.from('intim_sessions').insert({ couple_id:cid(), author_id:uid(), place })); await loadIntim(); render(); }),
   intimStop: run(async id => { if (!guard()) return; await q(S.sb.from('intim_sessions').update({ ended_at:new Date().toISOString() }).eq('id', id)); await loadIntim(); render(); toast('Збережено ♥'); }),
   intimCancel: id => ask('Скасувати таймер без збереження?', 'Скасувати', async () => { if (!guard()) return; await q(S.sb.from('intim_sessions').delete().eq('id', id)); await loadIntim(); render(); }),
@@ -866,7 +919,7 @@ const FORM = {
   },
   create: async d => { await q(S.sb.rpc('create_couple', { p_start:d.start, p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); settingsSheet(); },
   join: async d => { await q(S.sb.rpc('join_couple', { p_code:d.code.trim().toUpperCase(), p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); toast('Ви тепер разом ♥'); },
-  msg: async (d, f) => { if (!guard()) return; await q(S.sb.from('messages').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim() })); f.reset(); document.activeElement?.blur(); await loadMsgs(); render(); toast('Надіслано ♥'); },
+  msg: async (d, f) => { if (!guard()) return; await q(S.sb.from('messages').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim(), reply_to:S.replyTo || null })); S.replyTo = null; f.reset(); document.activeElement?.blur(); await loadMsgs(); render(); toast('Надіслано ♥'); },
   me: async d => { if (!guard()) return; await q(S.sb.from('couple_members').update({ display_name:d.name.trim() }).eq('user_id', uid())); await loadMembers(); closeSheet(); render(); toast('Збережено'); },
   start: async d => { if (!guard()) return; await q(S.sb.from('couples').update({ start_date:d.start }).eq('id', cid())); await loadCoupleRow(); closeSheet(); render(); toast('Дату збережено'); },
   note: async (d, f) => {

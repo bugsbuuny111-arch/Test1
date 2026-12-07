@@ -75,6 +75,8 @@ button{font:inherit;color:inherit}
 @keyframes zz{to{transform:translate(30px,-110px) rotate(12deg) scale(1.4);opacity:0}}
 #toast{position:fixed;z-index:12;left:50%;top:calc(var(--st) + 120px);transform:translateX(-50%) translateY(-10px);opacity:0;transition:all .3s;background:#fff8f1;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 8px 20px rgba(80,40,60,.2);text-align:center;max-width:86vw;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
+#hug{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 124px);border:0;border-radius:22px;padding:10px 18px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(#ff8fb2,#e8508a);box-shadow:0 4px 0 #b83a6c,0 8px 18px rgba(120,40,80,.3);cursor:pointer;white-space:nowrap}
+#hug[hidden]{display:none}
 #hint{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 92px);font-size:11.5px;font-weight:700;color:#5b3b4a;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;transition:opacity .5s}
 #sync{position:fixed;z-index:6;right:10px;top:calc(var(--st) + 106px);font-size:10.5px;font-weight:700;color:#6b4a5a;background:rgba(255,255,255,.75);padding:2px 8px;border-radius:9px;display:flex;align-items:center;gap:5px;max-width:56vw;white-space:nowrap;overflow:hidden}
 #sync i{width:7px;height:7px;border-radius:50%;background:#bbb;flex:none}#sync.ok i{background:#3fbf55}
@@ -105,6 +107,7 @@ button{font:inherit;color:inherit}
 </nav>
 <div id="bubble" role="status"></div>
 <div id="toast" role="status"></div>
+<button id="hug" hidden>🐾 Передати обійми</button>
 <div id="hint">Торкайся котика, мисок, лежанки й клубка</div>
 
 <style>
@@ -802,6 +805,36 @@ function commit(action, throttle = 0){
   if (!throttle) return run();
   clearTimeout(pend[action]); pend[action] = setTimeout(run, throttle);
 }
+// ───── Котик знає ваш настрій ─────
+const MOOD_E = { love:'🥰', good:'😊', meh:'😐', tired:'😴', sad:'😔', angry:'😤' };
+const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+let moodSeen = {};
+async function checkMoods(first){
+  if (!REMOTE || !REMOTE.cid) return;
+  const td = ymdL(new Date());
+  const { data } = await REMOTE.sb.from('moods').select('author_id,mood,updated_at').eq('couple_id', REMOTE.cid).eq('day', td);
+  const mine = (data || []).find(x => x.author_id === REMOTE.uid), their = (data || []).find(x => x.author_id === REMOTE.pid);
+  const pn = REMOTE.partner || 'Партнер';
+  const key = x => x ? x.mood + x.updated_at : '';
+  const theirNew = their && moodSeen.p !== key(their), mineNew = mine && moodSeen.m !== key(mine);
+  moodSeen = { p:key(their), m:key(mine) };
+  const hugDone = LS.get('mi-hug-' + td);
+  $('#hug').hidden = !(their && ['sad','tired','angry','meh'].includes(their.mood) && !hugDone);
+  if (busy || P.mode === 'sleep') return;
+  if (their && theirNew){
+    if (['love','good'].includes(their.mood)){ say(`${pn} сьогодні ${MOOD_E[their.mood]} Мур!`, 'heart', 3000); setBusy(true); await doA('Happy', 1800); hearts(3); setBusy(false); playA(restAnim()); return; }
+    say(`${pn} сьогодні ${MOOD_E[their.mood]}… Передамо обійми?`, 'heart', 3600); setBusy(true); await doA('Sad', 2000); setBusy(false); playA(restAnim()); return;
+  }
+  if (mine && mineNew && ['sad','tired','angry'].includes(mine.mood)){ setBusy(true); await goTo(432, 1080); say('Я з тобою 💛', 'heart', 2600); await doA('Petting', 2400); hearts(4); setBusy(false); playA(restAnim()); }
+}
+$('#hug').onclick = async () => {
+  if (!REMOTE) return; const btn = $('#hug'); btn.disabled = true;
+  const { error } = await REMOTE.sb.from('messages').insert({ couple_id:REMOTE.cid, author_id:REMOTE.uid, text:`🐾 ${S.name} передає тобі обійми 🤗` });
+  btn.disabled = false;
+  if (error){ toast('Не вдалося надіслати'); return; }
+  LS.set('mi-hug-' + ymdL(new Date()), 1); btn.hidden = true; toast('Обійми надіслано 💕');
+  if (!busy && P.mode === 'idle'){ setBusy(true); await doA('Happy', 1600); hearts(5); setBusy(false); playA(restAnim()); }
+};
 async function connect(){
   if (!window.supabase) return;
   try {
@@ -817,6 +850,9 @@ async function connect(){
     const partner = (ms.data || []).find(x => x.user_id !== uid)?.display_name || '';
     REMOTE = { sb, uid, petId:pr.data.id, partner, seenAt:pr.data.last_at };
     fromRow(pr.data); syncState(`Спільний${partner ? ' з ' + partner : ''}`, true);
+    REMOTE.cid = m.data.couple_id; REMOTE.pid = (ms.data || []).find(x => x.user_id !== uid)?.user_id || null;
+    setTimeout(() => checkMoods(true), 3200);
+    sb.channel('pet-moods-' + m.data.couple_id).on('postgres_changes', { event:'*', schema:'public', table:'moods', filter:`couple_id=eq.${m.data.couple_id}` }, () => checkMoods(false)).subscribe();
     sb.channel('pet3d-' + pr.data.id).on('postgres_changes', { event:'UPDATE', schema:'public', table:'pets', filter:`id=eq.${pr.data.id}` }, ev => {
       const r = ev.new; if (!r) return; if (r.last_by === uid && Date.now() - lastLocal < 8000) return;
       const e = S.energy; fromRow(r); if (P.mode === 'sleep') S.energy = Math.max(S.energy, e);
@@ -851,7 +887,7 @@ function loop(){
   else { CAM.tz = 1; CAM.tx = 432; CAM.ty = 768; }
   const k = 1 - Math.exp(-dt * 5); CAM.x += (CAM.tx - CAM.x) * k; CAM.y += (CAM.ty - CAM.y) * k; CAM.z += (CAM.tz - CAM.z) * k; clampCam();
   drawScene(now / 1000);
-  if (bubOn){ const [x, y] = headScreen(); const b = $('#bubble'); b.style.left = x + 'px'; b.style.top = y + 'px'; }
+  if (bubOn){ const [x, y] = headScreen(); const b = $('#bubble'), hw = b.offsetWidth / 2 + 8; b.style.left = Math.min(VW - hw, Math.max(hw, x)) + 'px'; b.style.top = y + 'px'; }
   secT += dt;
   if (secT >= 1){
     secT = 0;

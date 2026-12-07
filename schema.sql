@@ -211,3 +211,8 @@ end $$;
 -- create table public.intim_sessions (id uuid pk, couple_id uuid → couples, author_id uuid, started_at timestamptz, ended_at timestamptz null, place text, note text, created_at);
 -- create table public.intim_places (id uuid pk, couple_id uuid → couples, author_id uuid, name text, status text check in ('wish','done'), created_at);
 -- RLS: select/update/delete — is_member(couple_id); insert — is_member(couple_id) and author_id = auth.uid(). Обидві таблиці в supabase_realtime.
+
+-- Реакції й відповіді: messages.reply_to uuid → messages(id) on delete set null, messages.reactions jsonb {user_id: emoji}.
+-- RPC react_message(p_id, p_emoji) — security definer, перевіряє is_member, ставить/знімає реакцію, шле пуш автору.
+-- Настрій дня: public.moods (couple_id, author_id, day, mood, note), unique(author_id, day); push на insert.
+-- Котик кличе: pets.alert_at + pg_cron 'mi-pet-alerts' (*/15) → pet_alerts() → push {kind:'pet'}.
