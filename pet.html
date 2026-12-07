@@ -105,7 +105,7 @@ button{font:inherit;color:inherit}
 </nav>
 <div id="bubble" role="status"></div>
 <div id="toast" role="status"></div>
-<div id="hint">Торкнись підлоги — котик піде туди · торкнись котика — погладь</div>
+<div id="hint">Торкайся котика, мисок, лежанки й клубка</div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:rgba(60,30,50,.35);display:flex;align-items:flex-end;justify-content:center}
@@ -224,8 +224,8 @@ const W0 = 864, H0 = 1536;                         // розмір фону кі
 const AP = 'pet2d/';
 const IMG = {};
 function loadImg(k, src){ return new Promise((ok, no) => { if (IMG[k]) return ok(IMG[k]); const im = new Image(); im.decoding = 'async'; im.onload = () => { IMG[k] = im; ok(im); }; im.onerror = () => no(new Error(src)); im.src = AP + src; }); }
-const CAT_FILES = ['f_body','f_head','h_happy','h_sleepy','h_angry','s_body','s_tail','s_fleg','s_hleg','back'];
-const PROP_FILES = ['bowl_food','bowl_water','bed','tub','yarn','brush','mouse','wand','laser'];
+const CAT_FILES = ['f_body','f_head','h_happy','h_sleepy','h_angry','s_body','s_tail','s_fleg_far','s_fleg_near','s_hleg_far','s_hleg_near','back'];
+const PROP_FILES = ['bowl_food','bowl_water','bed','bed_front','tub','yarn','brush','mouse','wand','laser'];
 
 // Опорні точки на вирізаних шарах (у пікселях шару)
 const RIG = {
@@ -277,27 +277,47 @@ const wearStr = o => SLOTS.map(([s]) => o[s] ? s + ':' + o[s] : '').filter(Boole
 let tryOn = null, WORN = {};
 function wear(){ WORN = parseWear(S.wear); if (tryOn) WORN[tryOn.slot] = tryOn.id; }
 const thumbOf = id => AP + 'acc/' + id + '.webp';
+// Речі в профіль (котик дивиться ліворуч) — окремі картинки pet2d/accs/*
+const SIDE_ANC = { top:[124,102], eyes:[66,184], ear:[150,172], neck:[166,262], back:[300,250], cape:[178,244] };
+const SIDE = {
+  bow:{ w:78, ax:.5, ay:.55, dx:30, dy:8 },   party:{ w:84, ax:.5, ay:.95, dy:12, r:-.08 },  beanie:{ w:150, ax:.5, ay:.88, dy:38, r:-.1 },
+  cap:{ w:168, ax:.42, ay:.85, dy:34, r:-.1 }, chef:{ w:120, ax:.5, ay:.92, dy:22, r:-.08 },  santa:{ w:165, ax:.38, ay:.88, dy:34, r:-.1 },
+  witch:{ w:178, ax:.45, ay:.9, dy:24, r:-.1 }, cowboy:{ w:205, ax:.5, ay:.82, dy:24, r:-.1 }, tophat:{ w:132, ax:.5, ay:.92, dy:18, r:-.1 },
+  crown:{ w:110, ax:.5, ay:.9, dy:14, r:-.1 }, halo:{ w:150, ax:.5, ay:.5, dy:-52 },          headphones:{ a:'ear', w:118, ax:.5, ay:.7 },
+  flowers:{ w:172, ax:.5, ay:.6, dy:30, r:-.12 },
+  glasses:{ a:'eyes', w:150, ax:.1, ay:.45 }, round:{ a:'eyes', w:150, ax:.06, ay:.45 }, sun:{ a:'eyes', w:150, ax:.1, ay:.42 },
+  star:{ a:'eyes', w:155, ax:.1, ay:.45 },   monocle:{ a:'eyes', w:24, ax:.5, ay:.07, dx:6 },
+  collar:{ a:'neck', h:100, ax:.55, ay:.5, r:.75 }, bowtie:{ a:'neck', h:100, ax:.55, ay:.5, r:.75 }, bandana:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 },
+  scarf:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 }, pearls:{ a:'neck', h:104, ax:.55, ay:.5, r:.75 }, medal:{ a:'neck', h:112, ax:.55, ay:.45, r:.75 },
+  lei:{ a:'neck', h:112, ax:.55, ay:.5, r:.75 },
+  wings:{ a:'back', w:250, ax:.12, ay:.92, dx:-20, front:true }, butterfly:{ a:'back', w:150, ax:.45, ay:.95, front:true }, cape:{ a:'cape', w:300, ax:.04, ay:.14, r:.05 }
+};
 function drawAcc(id, view, opt = {}){
-  const c = ACCS[id], im = IMG['acc/' + id]; if (!c || !im) return;
-  const R = RIG[view], anc = R[c.a] || R.top;
-  let w = c.w, dx = c.dx || 0, dy = c.dy || 0, r = c.r || 0, sx = 1;
+  const c = ACCS[id]; if (!c) return;
   if (view === 'side'){
-    if (c.slot === 'eyes') return;
-    if (c.slot === 'head'){ w *= .9; dx *= .5; r -= .12; if (c.a === 'eyes'){ dx = 10; dy += 70; w *= .8; } }
-    if (c.slot === 'neck'){ sx = .55; r = -.38; w *= .95; }
-    if (c.slot === 'body'){ if (id === 'cape'){ sx = .5; r = -1.38; } else { w *= .78; sx = .8; } }
+    const sc = SIDE[id], im = IMG['accs/' + id] || IMG['acc/' + id]; if (!sc || !im) return;
+    const anc = SIDE_ANC[sc.a || 'top']; let w = sc.w, h;
+    if (sc.h){ h = sc.h; w = h * im.width / im.height; } else h = w * im.height / im.width;
+    ctx.save(); ctx.translate(anc[0] + (sc.dx || 0), anc[1] + (sc.dy || 0)); if (sc.r) ctx.rotate(sc.r);
+    ctx.drawImage(im, -w * sc.ax, -h * sc.ay, w, h); ctx.restore(); return;
   }
-  if (view === 'back'){ if (c.slot === 'eyes') return; if (c.a === 'eyes' && id !== 'headphones') return; dx *= -1; r *= -1; }
+  const im = IMG['acc/' + id]; if (!im) return;
+  if (view === 'back' && c.slot === 'eyes') return;
+  if (view === 'back' && c.a === 'eyes' && id !== 'headphones') return;
+  const R = RIG[view], anc = R[c.a] || R.top;
+  let w = c.w, dx = c.dx || 0, dy = c.dy || 0, r = c.r || 0;
+  if (view === 'back'){ dx *= -1; r *= -1; }
   const h = w * im.height / im.width;
-  ctx.save(); ctx.translate(anc[0] + dx, anc[1] + dy); if (r) ctx.rotate(r); if (sx !== 1) ctx.scale(sx, 1);
-  if (opt.alpha != null) ctx.globalAlpha *= opt.alpha;
-  ctx.drawImage(im, -w * c.ax, -h * c.ay, w, h); ctx.restore();
+  ctx.save(); ctx.translate(anc[0] + dx, anc[1] + dy); if (r) ctx.rotate(r);
+  if (view === 'back' && c.slot === 'neck'){ const k = .38; ctx.drawImage(im, 0, 0, im.width, im.height * k, -w * c.ax, -h * c.ay, w, h * k); }  // ззаду видно лише стрічку
+  else ctx.drawImage(im, -w * c.ax, -h * c.ay, w, h);
+  ctx.restore();
 }
 
 // ───────── Світ: підлога, глибина, камера ─────────
 const FLOOR = { x0:130, x1:734, y0:800, y1:1250 };
-const depth = y => 0.62 + 0.3 * (y - 800) / 520;
-const CS = 1.28;
+const depth = y => 0.64 + 0.24 * (y - 800) / 450;
+const CS = 1.15;
 const SPOT = {
   food:  { x:160, y:1070, w:170, img:'bowl_food' },
   water: { x:330, y:1095, w:165, img:'bowl_water' },
@@ -315,7 +335,7 @@ function resize(){
   VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(VW * DPR); canvas.height = Math.round(VH * DPR); canvas.style.width = VW + 'px'; canvas.style.height = VH + 'px';
   BS = Math.max(VW / W0, VH / H0);
-  const hw = VW / (2 * BS); FLOOR.x0 = Math.max(110, 432 - hw + 175); FLOOR.x1 = Math.min(754, 432 + hw - 175);
+  const hw = VW / (2 * BS); FLOOR.x0 = Math.max(110, 432 - hw + 190); FLOOR.x1 = Math.min(754, 432 + hw - 190);
 }
 addEventListener('resize', resize); resize();
 function clampCam(){
@@ -329,8 +349,9 @@ const toWorld = (sx, sy) => [(sx - VW / 2) / (BS * CAM.z) + CAM.x, (sy - VH / 2)
 const P = { x:432, y:1060, z:0, view:'front', dir:-1, anim:'idle', t0:0, target:null, speed:0, onArrive:null, run:false, jump:null, mode:'idle', inBed:false, inTub:false, phase:0, faceTo:null };
 let cat = null, curA = 'Idle', blinkAt = 0;
 const nowS = () => performance.now() / 1000;
-const ANIM_OF = { Idle:'idle', Sit:'idle', Eat:'eat', Drink:'drink', Sleep:'sleep', Happy:'happy', Sad:'sad', Angry:'angry', Petting:'petting', Play:'play', Bath:'bath', Walk:'walk', Run:'run', Jump:'jump' };
-function playA(name){ curA = name; P.anim = ANIM_OF[name] || 'idle'; P.t0 = nowS(); if (!['walk','run','jump'].includes(P.anim)) P.view = 'front'; }
+const ANIM_OF = { Swat:'swat', Idle:'idle', Sit:'idle', Eat:'eat', Drink:'drink', Sleep:'sleep', Happy:'happy', Sad:'sad', Angry:'angry', Petting:'petting', Play:'play', Bath:'bath', Walk:'walk', Run:'run', Jump:'jump' };
+function playA(name){ curA = name; P.anim = ANIM_OF[name] || 'idle'; P.t0 = nowS(); if (P.anim === 'play') P.view = 'side'; else if (!['walk','run','jump'].includes(P.anim)) P.view = 'front'; }
+const faceX = x => { P.dir = x > P.x ? 1 : -1; };
 const restAnim = () => (S.mood < 30 || S.health < 40) ? 'Sad' : 'Idle';
 function faceTo(){ /* у 2D котик повертається до глядача сам */ }
 let busy = false;
@@ -352,61 +373,95 @@ function updateCat(dt, now){
   P.x += dx / d * st; P.y += dy / d * st; P.phase += st / (P.run ? 34 : 26);
   if (Math.abs(dx) > Math.abs(dy) * 0.7){ P.view = 'side'; P.dir = dx > 0 ? 1 : -1; } else P.view = dy < 0 ? 'back' : 'front';
 }
-function catBox(){ const s = CS * depth(P.y), w = P.view === 'side' ? 260 : 150, sk = (P.inBed ? 175 : P.inTub ? 150 : 0) * s; return { x0:P.x - w * s, x1:P.x + w * s, y0:P.y - P.z * s - 560 * s + sk, y1:P.y - P.z * s + sk }; }
-function headWorld(){ const s = CS * depth(P.y); return [P.x, P.y - P.z * s - ((P.view === 'side' ? 470 : 480) - (P.inBed ? 175 : P.inTub ? 150 : 0)) * s]; }
+function catBox(){ if (P.inBed){ const b = SPOT.bed, w = depth(b.y) * b.w; return { x0:b.x - w / 2, x1:b.x + w / 2, y0:b.y - w * .9, y1:b.y }; } const s = CS * depth(P.y), w = P.view === 'side' ? 260 : 150, sk = (P.inBed ? 175 : P.inTub ? 150 : 0) * s; return { x0:P.x - w * s, x1:P.x + w * s, y0:P.y - P.z * s - 560 * s + sk, y1:P.y - P.z * s + sk }; }
+function headWorld(){ if (P.inBed){ const b = SPOT.bed, s = depth(b.y) * b.w / 474; return [b.x, b.y - 327 * s * .6 - 150 * s]; } const s = CS * depth(P.y); return [P.x, P.y - P.z * s - ((P.view === 'side' ? 470 : 480) - (P.inBed ? 175 : P.inTub ? 150 : 0)) * s]; }
 
 function drawImgAt(k, x, y){ const im = IMG[k]; if (im) ctx.drawImage(im, x, y); }
+function rotAt(px, py, a, fn){ ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.translate(-px, -py); fn(); ctx.restore(); }
+function drawHeadFront(expr, extra){
+  if (expr === 'normal') drawImgAt('cat/f_head', 0, 0);
+  else { const e = EXPR[expr], im = IMG['cat/h_' + expr]; if (im) ctx.drawImage(im, e.x, e.y, im.width * e.s, im.height * e.s); }
+  extra && extra();
+  if (WORN.eyes) drawAcc(WORN.eyes, 'front');
+  if (WORN.head) drawAcc(WORN.head, 'front');
+}
+// Сон у лежанці: голова лежить на подушці, тіло сховане за бортиком
+function drawSleeping(T){
+  const b = SPOT.bed, s = depth(b.y) * b.w / 474, im = IMG['props/bed'];
+  const bh = im ? 327 * s : 170;
+  const k = s * 1.05, br = 1 + .02 * Math.sin(T * 1.4);
+  ctx.save(); ctx.translate(b.x + 6 * s, b.y - bh * .6); ctx.rotate(-.32); ctx.scale(k * br, k * br);
+  // хвіст визирає з-за бортика
+  ctx.save(); ctx.translate(120, 210); ctx.rotate(-.9 + Math.sin(T * .8) * .05); ctx.scale(.55, .55); ctx.translate(-452, -345); drawImgAt('cat/s_tail', 0, 0); ctx.restore();
+  ctx.translate(-150, -230);
+  drawHeadFront('sleepy');
+  ctx.restore();
+}
 function drawCat(T){
   if (!IMG['cat/f_body']) return;
+  if (P.inBed && P.mode === 'sleep') return;          // малюється разом із лежанкою
   const s = CS * depth(P.y), t = T - P.t0, a = P.anim;
-  let view = P.view, expr = 'normal', hDy = 0, hRot = 0, sy = 1, sxk = 1, rot = 0, ox = 0, oz = 0, leg = 0, tail = Math.sin(T * 2.6) * .1;
-  // моргання
+  let view = P.view, expr = 'normal', hDy = 0, hRot = 0, sy = 1, rot = 0, ox = 0, oz = 0, tail = Math.sin(T * 2.6) * .1;
+  let lf = 0, lfF = 0, lh = 0, lhF = 0, liftN = 0, liftF = 0, liftHN = 0, liftHF = 0;   // кути ніг: ближня/дальня передня, ближня/дальня задня
   if (T > blinkAt + .13){ blinkAt = T + rnd(2.5, 5.5); }
   if (a === 'idle'){ sy = 1 + .012 * Math.sin(T * 2.2); hRot = Math.sin(T * .7) * .035; }
-  else if (a === 'walk' || a === 'run'){ const ph = P.phase; leg = Math.sin(ph) * (a === 'run' ? .42 : .28); oz = Math.abs(Math.sin(ph)) * (a === 'run' ? 14 : 7); tail = Math.sin(ph * .5) * .16 - .04; if (view !== 'side') rot = Math.sin(ph) * .045; }
-  else if (a === 'jump'){ sy = P.z > 5 ? 1.06 : .94; leg = -.25; tail = .2; if (view === 'front') expr = 'happy'; }
+  else if (a === 'walk' || a === 'run'){
+    const ph = P.phase, run = a === 'run', A = run ? .5 : .34, sn = Math.sin(ph), cs = Math.cos(ph);
+    if (view === 'side'){
+      lf = sn * A; lhF = sn * A * .9; lfF = -sn * A; lh = -sn * A * .9;           // діагональні пари
+      liftN = Math.max(0, cs) * (run ? 16 : 10); liftF = Math.max(0, -cs) * (run ? 16 : 10);
+      oz = Math.abs(Math.sin(ph)) * (run ? 14 : 6); rot = (run ? .05 : .015) * Math.sin(ph * 2) * P.dir;
+      tail = Math.sin(ph * .5) * .14 + (run ? .18 : 0);
+    } else { rot = sn * .05; ox = sn * 6; oz = Math.abs(sn) * 9; sy = 1 - Math.abs(cs) * .015; }
+  }
+  else if (a === 'jump'){ sy = P.z > 8 ? 1.05 : .94; lf = lfF = .45; lh = lhF = -.4; tail = .3; if (view === 'front') expr = 'happy'; }
   else if (a === 'eat' || a === 'drink'){ hDy = 26 + 12 * Math.sin(t * 9); hRot = Math.sin(t * 4.5) * .04; expr = Math.floor(t / .7) % 2 ? 'sleepy' : 'normal'; }
   else if (a === 'sleep'){ expr = 'sleepy'; sy = 1 + .025 * Math.sin(T * 1.4); hRot = .1; hDy = 10; }
   else if (a === 'happy'){ expr = 'happy'; oz = Math.abs(Math.sin(t * 7.5)) * 26; sy = 1 + .03 * Math.sin(t * 15); }
   else if (a === 'sad'){ hDy = 12; hRot = .13; sy = .985; }
   else if (a === 'angry'){ expr = 'angry'; ox = Math.sin(t * 42) * 5; sy = 1.03; }
   else if (a === 'petting'){ expr = 'sleepy'; rot = Math.sin(t * 3.2) * .045; hRot = Math.sin(t * 3.2) * .08; }
-  else if (a === 'play'){ expr = 'happy'; oz = Math.abs(Math.sin(t * 6)) * 34; rot = Math.sin(t * 3) * .07; }
+  else if (a === 'swat'){ expr = 'happy'; const u = (t % .9) / .9; oz = Math.sin(u * Math.PI) * 46; sy = u < .15 ? .93 : 1.04; rot = Math.sin(t * 7) * .06; }
+  else if (a === 'play'){                          // гра: присісти, повиляти задом — і стрибок на іграшку
+    const u = (t % 1.5) / 1.5;
+    if (view === 'side'){
+      if (u < .55){ sy = .9; rot = .07 * P.dir; tail = Math.sin(t * 16) * .28; lf = lfF = .25; lh = lhF = .15; ox = Math.sin(t * 22) * 2; }
+      else { const k = (u - .55) / .45; oz = Math.sin(k * Math.PI) * 75; rot = -.12 * P.dir * Math.cos(k * Math.PI); lf = lfF = .55; lh = lhF = -.5; tail = .25; }
+    } else { expr = 'happy'; oz = Math.abs(Math.sin(t * 6)) * 34; rot = Math.sin(t * 3) * .07; }
+  }
   else if (a === 'bath'){ expr = Math.floor(t / 1.1) % 2 ? 'sleepy' : 'happy'; rot = Math.sin(t * 2.5) * .05; }
   if (view === 'front' && expr === 'normal' && (blinkAt - T) < .13 && a !== 'walk' && a !== 'run') expr = 'sleepy';
   const R = RIG[view];
-  // тінь
   if (!P.inBed && !P.inTub){
     ctx.save(); ctx.translate(P.x, P.y); ctx.scale(s, s * .28); ctx.globalAlpha = .22 * Math.max(.3, 1 - P.z / 260);
-    const g = ctx.createRadialGradient(0, 0, 10, 0, 0, view === 'side' ? 240 : 150); g.addColorStop(0, '#4a2a5a'); g.addColorStop(1, 'rgba(74,42,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, view === 'side' ? 240 : 150, 0, 7); ctx.fill(); ctx.restore();
+    const rr = view === 'side' ? 240 : 150, g = ctx.createRadialGradient(0, 0, 10, 0, 0, rr); g.addColorStop(0, '#4a2a5a'); g.addColorStop(1, 'rgba(74,42,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); ctx.fill(); ctx.restore();
   }
   ctx.save();
-  if (P.inBed || P.inTub){ const sp = P.inBed ? SPOT.bed : SPOT.tub; ctx.beginPath(); ctx.rect(P.x - 600, 0, 1200, sp.y - (P.inBed ? 12 : 75 * depth(sp.y))); ctx.clip(); oz -= P.inBed ? 175 : 150; }
+  if (P.inTub){ const sp = SPOT.tub; ctx.beginPath(); ctx.rect(P.x - 600, 0, 1200, sp.y - 75 * depth(sp.y)); ctx.clip(); oz -= 150; }
   ctx.translate(P.x + ox * s, P.y - (P.z + oz) * s); ctx.rotate(rot); ctx.scale(s, s);
   if (view === 'side' && P.dir === 1) ctx.scale(-1, 1);
-  ctx.scale(sxk, sy);
+  ctx.scale(1, sy);
   ctx.translate(-R.foot[0], -R.foot[1]);
   const W = WORN, body = W.body;
   if (view === 'front'){
     if (body && ACCS[body].behind) drawAcc(body, 'front');
     drawImgAt('cat/f_body', 0, 0);
     if (W.neck) drawAcc(W.neck, 'front');
-    ctx.save(); ctx.translate(R.pivot[0], R.pivot[1]); ctx.rotate(hRot); ctx.translate(-R.pivot[0], -R.pivot[1] - 0); ctx.translate(0, hDy);
-    if (expr === 'normal') drawImgAt('cat/f_head', 0, 0);
-    else { const e = EXPR[expr], im = IMG['cat/h_' + expr]; if (im) ctx.drawImage(im, e.x, e.y, im.width * e.s, im.height * e.s); }
-    if (a === 'sad'){ ctx.fillStyle = 'rgba(120,190,255,.85)'; const ty = 215 + (t * 40 % 40); ctx.beginPath(); ctx.ellipse(92, ty, 5, 8, 0, 0, 7); ctx.fill(); }
-    if (W.eyes) drawAcc(W.eyes, 'front');
-    if (W.head) drawAcc(W.head, 'front');
+    ctx.save(); ctx.translate(R.pivot[0], R.pivot[1]); ctx.rotate(hRot); ctx.translate(-R.pivot[0], -R.pivot[1] + hDy);
+    drawHeadFront(expr, a === 'sad' ? () => { ctx.fillStyle = 'rgba(120,190,255,.85)'; const ty = 215 + (t * 40 % 40); ctx.beginPath(); ctx.ellipse(92, ty, 5, 8, 0, 0, 7); ctx.fill(); } : null);
     ctx.restore();
   } else if (view === 'side'){
-    ctx.save(); ctx.translate(R.tail[0], R.tail[1]); ctx.rotate(tail); ctx.translate(-R.tail[0], -R.tail[1]); drawImgAt('cat/s_tail', 0, 0); ctx.restore();
-    if (body && body !== 'cape') drawAcc(body, 'side');
-    ctx.save(); ctx.translate(R.hleg[0], R.hleg[1]); ctx.rotate(-leg); ctx.translate(-R.hleg[0], -R.hleg[1]); drawImgAt('cat/s_hleg', 0, 0); ctx.restore();
-    ctx.save(); ctx.translate(R.fleg[0], R.fleg[1]); ctx.rotate(leg); ctx.translate(-R.fleg[0], -R.fleg[1]); drawImgAt('cat/s_fleg', 0, 0); ctx.restore();
-    drawImgAt('cat/s_body', 0, 0);
     if (body === 'cape') drawAcc(body, 'side');
+    rotAt(R.tail[0], R.tail[1], tail, () => drawImgAt('cat/s_tail', 0, 0));
+    rotAt(355, 442, lhF, () => drawImgAt('cat/s_hleg_far', 0, -liftF));
+    rotAt(150, 415, lfF, () => drawImgAt('cat/s_fleg_far', 0, -liftF));
+    drawImgAt('cat/s_body', 0, 0);
+    rotAt(430, 446, lh, () => drawImgAt('cat/s_hleg_near', 0, -liftN));
+    rotAt(185, 415, lf, () => drawImgAt('cat/s_fleg_near', 0, -liftN));
     if (W.neck) drawAcc(W.neck, 'side');
+    if (W.eyes) drawAcc(W.eyes, 'side');
     if (W.head) drawAcc(W.head, 'side');
+    if (body && body !== 'cape') drawAcc(body, 'side');
   } else {
     drawImgAt('cat/back', 0, 0);
     if (W.neck) drawAcc(W.neck, 'back');
@@ -430,7 +485,8 @@ function drawScene(T){
   const bg = IMG['room/' + S.room] || IMG['room/living']; if (bg) ctx.drawImage(bg, 0, 0, W0, H0);
   const list = [];
   list.push([SPOT.bed.y - 1, () => drawProp(SPOT.bed)]);
-  list.push([SPOT.bed.y + .5, () => drawProp(SPOT.bed, null, { front:SPOT.bed.split })]);
+  list.push([SPOT.bed.y + .4, () => { if (P.inBed && P.mode === 'sleep') drawSleeping(T); }]);
+  list.push([SPOT.bed.y + .5, () => drawProp(SPOT.bed, 'bed_front')]);
   list.push([SPOT.food.y, () => drawProp(SPOT.food)]);
   list.push([SPOT.water.y, () => drawProp(SPOT.water)]);
   if (SPOT.tub.show > .01){ list.push([SPOT.tub.y - 1, () => drawProp(SPOT.tub, null, { scale:SPOT.tub.show })]); list.push([SPOT.tub.y + .5, () => drawProp(SPOT.tub, null, { scale:SPOT.tub.show, front:SPOT.tub.split })]); }
@@ -455,7 +511,7 @@ async function idleAI(){
     if (S.energy < 6){ await sleepRoutine(true); continue; }
     const r = Math.random();
     if (r < 0.55){ const run = Math.random() < 0.18 && S.energy > 30; await goTo(rnd(FLOOR.x0, FLOOR.x1), rnd(FLOOR.y0 + 60, FLOOR.y1 - 40), run); if (!busy && P.mode === 'idle') playA(restAnim()); }
-    else if (r < 0.7 && S.energy > 25){ setBusy(true); const b = SPOT.yarn; await goTo(b.x + (P.x < b.x ? -150 : 150), b.y, true); await jumpTo(b.x + (P.x < b.x ? -40 : 40), b.y + 6, 90, 520); rollBall(); await doA('Play', 1600); setBusy(false); playA(restAnim()); }
+    else if (r < 0.7 && S.energy > 25){ setBusy(true); const b = SPOT.yarn; await goTo(b.x + (P.x < b.x ? -190 : 190), b.y, true); faceX(b.x); playA('Play'); await sleepMs(1100); rollBall(); await sleepMs(600); setBusy(false); playA(restAnim()); }
     else playA(Math.random() < 0.3 ? 'Happy' : 'Idle');
   }
 }
@@ -465,7 +521,7 @@ function askFor([k]){ say(ASK[k], k, 2800); }
 const tweens = [];
 function tween(obj, to, ms, onStep){ const from = {}; for (const k in to) from[k] = obj[k]; return new Promise(res => tweens.push({ obj, from, to, ms, t0:performance.now(), onStep, res })); }
 function runTweens(now){ for (let i = tweens.length - 1; i >= 0; i--){ const tw = tweens[i], k = Math.min(1, (now - tw.t0) / tw.ms), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2; for (const p in tw.to) tw.obj[p] = tw.from[p] + (tw.to[p] - tw.from[p]) * e; tw.onStep && tw.onStep(k); if (k >= 1){ tweens.splice(i, 1); tw.res(); } } }
-function rollBall(){ const b = SPOT.yarn; const tx = clamp(b.x + rnd(-260, 260), FLOOR.x0 + 40, FLOOR.x1 - 40), ty = clamp(b.y + rnd(-120, 120), 1000, FLOOR.y1 - 20); const r0 = b.rot; return tween(b, { x:tx, y:ty, rot:r0 + (tx - b.x) / 40 }, 900); }
+function rollBall(){ const b = SPOT.yarn; const tx = clamp(b.x + rnd(-200, 200), FLOOR.x0 + 120, FLOOR.x1 - 120), ty = clamp(b.y + rnd(-110, 90), 1000, FLOOR.y1 - 40); const r0 = b.rot; return tween(b, { x:tx, y:ty, rot:r0 + (tx - b.x) / 40 }, 900); }
 
 // ───────── Дії догляду ─────────
 const ACT_BTNS = ['aFeed','aDrink','aPlay','aBath','aBrush'];
@@ -496,18 +552,18 @@ async function playRoutine(tid){
   if (S.energy < 12){ say('Я втомився…', 'energy', 1800); setBusy(true); await doA('Sad', 1800); setBusy(false); playA(restAnim()); return; }
   setBusy(true); say('Граємо!', 'play', 1800);
   if (tid === 'ball'){
-    for (let i = 0; i < 2; i++){ await rollBall(); const b = SPOT.yarn; const side = P.x < b.x ? -1 : 1; await goTo(b.x + side * 150, b.y, true); await jumpTo(b.x + side * 40, b.y + 6, 100, 560); await doA('Play', 1400); }
+    for (let i = 0; i < 3; i++){ const b = SPOT.yarn; const side = P.x < b.x ? -1 : 1; await goTo(b.x + side * 190, b.y, true); faceX(b.x); playA('Play'); await sleepMs(1100); rollBall(); await sleepMs(500); }
   } else if (tid === 'mouse'){
     const m = SPOT.mouse; m.show = 1; m.x = clamp(P.x + 200, FLOOR.x0, FLOOR.x1); m.y = P.y + 20;
-    for (let i = 0; i < 3; i++){ const tx = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30), ty = rnd(1000, FLOOR.y1 - 20); m.dir = tx > m.x ? -1 : 1; tween(m, { x:tx, y:ty }, 1100); await sleepMs(250); await goTo(tx + (tx > P.x ? -110 : 110), ty, true); }
-    await jumpTo(m.x, m.y + 4, 110, 600); await doA('Play', 1800); m.show = 0;
+    for (let i = 0; i < 3; i++){ const tx = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30), ty = rnd(1000, FLOOR.y1 - 20); m.dir = tx > m.x ? -1 : 1; tween(m, { x:tx, y:ty }, 1100); await sleepMs(250); await goTo(tx + (tx > P.x ? -190 : 190), ty, true); faceX(m.x); playA('Play'); await sleepMs(1300); }
+    await jumpTo(m.x + (m.x > P.x ? -60 : 60), m.y + 4, 110, 600); faceX(m.x); await doA('Play', 1500); m.show = 0;
   } else if (tid === 'feather'){
     const w = SPOT.wand; w.show = 1; w.x = P.x - 230 * CS * depth(P.y); w.y = P.y - 640 * CS * depth(P.y);
-    await doA('Play', 2600); await jumpTo(P.x, P.y, 160, 700); await doA('Play', 1800); w.show = 0;
+    await doA('Swat', 2700); await jumpTo(P.x, P.y, 160, 700); await doA('Swat', 1800); w.show = 0;
   } else if (tid === 'laser'){
     const d = SPOT.dot; d.show = 1;
-    for (let i = 0; i < 4; i++){ d.x = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30); d.y = rnd(FLOOR.y0 + 80, FLOOR.y1 - 20); await goTo(d.x + (d.x > P.x ? -60 : 60), d.y, true); if (i % 2) await jumpTo(d.x, d.y + 3, 90, 520); }
-    d.show = 0; await doA('Play', 1400);
+    for (let i = 0; i < 4; i++){ d.x = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30); d.y = rnd(FLOOR.y0 + 80, FLOOR.y1 - 20); await goTo(d.x + (d.x > P.x ? -170 : 170), d.y, true); faceX(d.x); playA('Play'); await sleepMs(1300); }
+    d.show = 0; await doA('Happy', 1200);
   }
   S.mood = clamp(S.mood + toy.mood); S.energy = clamp(S.energy - 14); S.food = clamp(S.food - 5); S.water = clamp(S.water - 6);
   gain(15, toy.coins); hud(); save(); commit('play');
@@ -592,7 +648,15 @@ function fxDot(c){ fx(`<span style="display:block;width:7px;height:7px;border-ra
 function fxBubble(){ const s = rnd(10, 26); fx(`<span style="display:block;width:${s}px;height:${s}px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 30% 30%,#fff,rgba(180,220,255,.35) 60%,rgba(255,255,255,.1))"></span>`, 'fx', rnd(-50, 50), [rnd(-80, 70), rnd(40, 150)]); }
 function fxZ(){ const e = fx('Z', 'zz', 0, [10, 20]); e.style.fontSize = rnd(18, 30) + 'px'; }
 
-// ───────── Дотики: погладжування / «йди сюди» / клубок ─────────
+// ───────── Дотики: погладжування / «йди сюди» / предмети ─────────
+function propAt(wx, wy){
+  for (const k of ['yarn','food','water','bed']){
+    const sp = SPOT[k], im = IMG['props/' + sp.img]; if (!im) continue;
+    const w = depth(sp.y) * sp.w, h = w * im.height / im.width, ay = k === 'yarn' ? .5 : 1, pad = 18;
+    if (wx > sp.x - w / 2 - pad && wx < sp.x + w / 2 + pad && wy > sp.y - h * ay - pad && wy < sp.y + h * (1 - ay) + pad) return k;
+  }
+  return null;
+}
 let down = null;
 function hitCat(sx, sy){ if (!cat) return false; const [wx, wy] = toWorld(sx, sy), b = catBox(); return wx > b.x0 && wx < b.x1 && wy > b.y0 && wy < b.y1; }
 canvas.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:performance.now(), onCat:hitCat(e.clientX, e.clientY), moved:0 }; });
@@ -605,8 +669,11 @@ canvas.addEventListener('pointerup', e => {
   if (tap){
     if (down.onCat) petCat();
     else if (!busy && P.mode === 'idle' && cat){
-      const [wx, wy] = toWorld(e.clientX, e.clientY), y = SPOT.yarn, ys = depth(y.y) * y.w;
-      if (Math.hypot(wx - y.x, wy - y.y) < ys * .7) playRoutine('ball');
+      const [wx, wy] = toWorld(e.clientX, e.clientY), hit = propAt(wx, wy);
+      if (hit === 'yarn') playRoutine('ball');
+      else if (hit === 'food'){ if (!guardBusy()) sheetFeed(); }
+      else if (hit === 'water') drinkRoutine();
+      else if (hit === 'bed') sleepRoutine(false);
       else if (wx > FLOOR.x0 - 60 && wx < FLOOR.x1 + 60 && wy > FLOOR.y0 - 30 && wy < FLOOR.y1 + 120){ goTo(wx, wy, Math.hypot(wx - P.x, wy - P.y) > 380).then(() => { if (!busy && P.mode === 'idle' && !P.target) playA(restAnim()); }); }
     }
   }
@@ -804,7 +871,7 @@ function buildRoom(key){ loadImg('room/' + key, 'rooms/' + key + '.webp').catch(
   let done = 0; jobs.forEach(j => j.then(() => { done++; $('#lbar').style.width = (10 + 90 * done / jobs.length) + '%'; }, () => {}));
   try { await Promise.all(jobs); }
   catch(e){ console.error(e); $('#ltxt').textContent = 'Не вдалося завантажити котика. Перевір інтернет і онови сторінку.'; return; }
-  for (const id in ACCS) loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {});
+  for (const id in ACCS){ loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {}); loadImg('accs/' + id, 'accs/' + id + '.webp').catch(() => {}); }
   if (S.room !== 'living') loadImg('room/living', 'rooms/living.webp').catch(() => {});
   cat = true; playA('Idle'); CAM.x = 432; CAM.y = 768;
   $('#load').classList.add('done'); started = true; requestAnimationFrame(loop);
