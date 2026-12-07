@@ -242,46 +242,10 @@ const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, 
 
 // ───────── Гардероб ─────────
 const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
-const WTABS = [['ny','🎄 Свято'], ...SLOTS];
+const WTABS = [];
 // a — опорна точка; w — ширина в пікселях шару «спереду»; ax/ay — яка точка картинки лягає на опору
 const ACCS = {
-  bow:       { n:'Рожевий бантик',   slot:'head', p:30,  lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 },
-  party:     { n:'Святковий ковпак', slot:'head', p:40,  lv:1, a:'top',  w:80,  ax:.5, ay:.95, dx:8,   dy:10, r:.18 },
-  beanie:    { n:'Шапка з помпоном', slot:'head', p:55,  lv:1, a:'top',  w:150, ax:.5, ay:.9,  dy:34 },
-  cap:       { n:'Кепка',            slot:'head', p:60,  lv:2, a:'top',  w:150, ax:.5, ay:.85, dy:32 },
-  flowers:   { n:'Віночок',          slot:'head', p:70,  lv:2, a:'top',  w:176, ax:.5, ay:.72, dy:30 },
-  chef:      { n:'Ковпак кухаря',    slot:'head', p:80,  lv:2, a:'top',  w:118, ax:.5, ay:.92, dy:20 },
-  headphones:{ n:'Навушники',        slot:'head', p:90,  lv:3, a:'eyes', w:292, ax:.5, ay:.72, dy:8 },
-  santa:     { n:'Шапка Санти',      slot:'head', p:90,  lv:3, a:'top',  w:152, ax:.42,ay:.9,  dy:30, r:.06 },
-  witch:     { n:'Капелюх відьми',   slot:'head', p:100, lv:3, a:'top',  w:172, ax:.5, ay:.9,  dy:20 },
-  cowboy:    { n:'Ковбойський капелюх', slot:'head', p:110, lv:4, a:'top', w:196, ax:.5, ay:.85, dy:20 },
-  tophat:    { n:'Циліндр',          slot:'head', p:120, lv:4, a:'top',  w:114, ax:.5, ay:.92, dy:14, r:.08 },
-  crown:     { n:'Золота корона',    slot:'head', p:150, lv:5, a:'top',  w:114, ax:.5, ay:.9,  dy:12 },
-  halo:      { n:'Німб',             slot:'head', p:160, lv:6, a:'top',  w:150, ax:.5, ay:.5,  dy:-52 },
-  glasses:   { n:'Окуляри-серця',    slot:'eyes', p:60,  lv:1, a:'eyes', w:236, ax:.5, ay:.5,  dy:2 },
-  round:     { n:'Круглі окуляри',   slot:'eyes', p:50,  lv:1, a:'eyes', w:236, ax:.5, ay:.5,  dy:2 },
-  sun:       { n:'Сонцезахисні',     slot:'eyes', p:80,  lv:2, a:'eyes', w:240, ax:.5, ay:.48, dy:2 },
-  star:      { n:'Окуляри-зірки',    slot:'eyes', p:90,  lv:3, a:'eyes', w:246, ax:.5, ay:.5,  dy:0 },
-  monocle:   { n:'Монокль',          slot:'eyes', p:110, lv:4, a:'eyes', w:96,  ax:.38,ay:.17, dx:54, dy:0 },
-  collar:    { n:'Нашийник із дзвіночком', slot:'neck', p:40, lv:1, a:'neck', w:150, ax:.5, ay:.3, dy:0 },
-  bowtie:    { n:'Метелик',          slot:'neck', p:45,  lv:1, a:'neck', w:108, ax:.5, ay:.5,  dy:8 },
-  bandana:   { n:'Бандана',          slot:'neck', p:50,  lv:1, a:'neck', w:152, ax:.5, ay:.15, dy:-4 },
-  scarf:     { n:'Шарфик',           slot:'neck', p:65,  lv:2, a:'neck', w:160, ax:.5, ay:.35, dy:2 },
-  pearls:    { n:'Перлове намисто',  slot:'neck', p:90,  lv:3, a:'neck', w:142, ax:.5, ay:.25, dy:-2 },
-  lei:       { n:'Гавайські квіти',  slot:'neck', p:90,  lv:3, a:'neck', w:168, ax:.5, ay:.32, dy:2 },
-  medal:     { n:'Золота медаль',    slot:'neck', p:130, lv:5, a:'neck', w:142, ax:.5, ay:.14, dy:-6 },
-  cape:      { n:'Плащ супергероя',  slot:'body', p:110, lv:3, a:'neck', w:232, ax:.5, ay:.05, dy:-4, behind:true },
-  butterfly: { n:'Крила метелика',   slot:'body', p:140, lv:4, a:'back', w:340, ax:.5, ay:.5,  dy:-10, behind:true },
-  wings:     { n:'Крила янгола',     slot:'body', p:180, lv:6, a:'back', w:360, ax:.5, ay:.55, dy:-6, behind:true },
-  // 🎄 Новорічне — безкоштовно
-  antlers:   { n:'Роги оленя',       slot:'head', p:0, lv:1, ny:true, a:'top',  w:240, ax:.5, ay:.75, dy:6 },
-  elf:       { n:'Шапка ельфа',      slot:'head', p:0, lv:1, ny:true, a:'top',  w:150, ax:.42,ay:.9,  dy:32, r:.05 },
-  holly:     { n:'Обруч з омелою',   slot:'head', p:0, lv:1, ny:true, a:'top',  w:230, ax:.5, ay:.62, dy:8 },
-  ny2027:    { n:'Окуляри «2027»',   slot:'eyes', p:0, lv:1, ny:true, a:'eyes', w:215, ax:.5, ay:.7,  dy:2 },
-  jingle:    { n:'Дзвіночок',        slot:'neck', p:0, lv:1, ny:true, a:'neck', w:150, ax:.5, ay:.22, dy:0 },
-  nyscarf:   { n:'Святковий шарфик', slot:'neck', p:0, lv:1, ny:true, a:'neck', w:160, ax:.5, ay:.32, dy:2 },
-  lights:    { n:'Гірлянда',         slot:'neck', p:0, lv:1, ny:true, a:'neck', w:150, ax:.5, ay:.08, dy:-6 },
-  santacape: { n:'Плащ Санти',       slot:'body', p:0, lv:1, ny:true, a:'neck', w:250, ax:.5, ay:.08, dy:-4, behind:true }
+  bow:       { n:'Рожевий бантик',   slot:'head', p:0,   lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 }
 };
 const NY = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); })();
 const isOwnAcc = id => ACCS[id] && (ACCS[id].p === 0 || S.owned.includes('acc:' + id));
@@ -749,14 +713,14 @@ function sheetShop(tab){
   if (shopTab === 'room') list = Object.entries(ROOMS).map(([id, r]) => { const own = id === 'living' || S.owned.includes('room:' + id), locked = lv() < r.lv; return `<div class="item"><span class="ic">${ICON.room[id]}</span><span class="nm">${r.n}<small>${r.d}</small></span>${own ? (S.room === id ? '<span class="lock">тут</span>' : `<button class="pbtn go" data-room="${id}">Перейти</button>`) : locked ? '<span class="lock">рів. ' + r.lv + '</span>' : `<button class="pbtn" data-buy="room:${id}">${r.p} мон.</button>`}</div>`; }).join('');
   openSheet('shop', `<h2>Магазин</h2><p>Монети: <b>${Math.round(S.coins)}</b> · рівень ${lv()}</p>${tabs}${list}`);
 }
-let wardSlot = NY ? 'ny' : 'head';
+let wardSlot = 'head';
 function sheetWard(slot){
   if (slot) wardSlot = slot;
   if (sheetKind !== 'ward'){
     if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(432, 880).then(() => { playA('Idle'); setBusy(false); }); }
   }
   const w = parseWear(S.wear);
-  const tabs = `<div class="tabs" role="tablist">${WTABS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = WTABS.length < 2 ? '' : `<div class="tabs" role="tablist">${WTABS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
   const items = Object.entries(ACCS).filter(([, a]) => wardSlot === 'ny' ? a.ny : a.slot === wardSlot).map(([id, a]) => {
     const own = isOwnAcc(id), on = w[a.slot] === id, tr = tryOn && tryOn.id === id, locked = !own && lv() < a.lv;
     const src = thumbOf(id);
@@ -764,7 +728,7 @@ function sheetWard(slot){
   }).join('');
   const t = tryOn && ACCS[tryOn.id];
   const bar = t ? `<div class="wbar"><span>Приміряєш: <b>${t.n}</b></span><button class="pbtn" data-buy="acc:${tryOn.id}">Купити за ${t.p}</button></div>` : '';
-  openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Торкнись речі, щоб приміряти. Можна вдягти по одній речі на голову, очі, шию й тіло.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти все</button>`);
+  openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Торкнись бантика, щоб вдягти або зняти.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти бантик</button>`);
   $('#ov').classList.add('lite');
 }
 function wardTap(id){
