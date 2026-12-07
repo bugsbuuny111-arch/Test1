@@ -388,10 +388,10 @@ function drawCat(T){
   if (T > blinkAt + .13){ blinkAt = T + rnd(2.5, 5.5); }
   if (a === 'idle'){ sy = 1 + .012 * Math.sin(T * 2.2); hRot = Math.sin(T * .7) * .035; }
   else if (a === 'walk' || a === 'run'){
-    const ph = P.phase, run = a === 'run', A = run ? .5 : .34, sn = Math.sin(ph), cs = Math.cos(ph);
+    const ph = P.phase, run = a === 'run', A = run ? .4 : .26, sn = Math.sin(ph), cs = Math.cos(ph);
     if (view === 'side'){
-      lf = sn * A; lhF = sn * A * .9; lfF = -sn * A; lh = -sn * A * .9;           // діагональні пари
-      liftN = Math.max(0, cs) * (run ? 16 : 10); liftF = Math.max(0, -cs) * (run ? 16 : 10);
+      lf = sn * A; lhF = sn * A * .75; lfF = -sn * A; lh = -sn * A * .75;           // діагональні пари
+      liftN = Math.max(0, cs) * (run ? 12 : 7); liftF = Math.max(0, -cs) * (run ? 12 : 7);
       oz = Math.abs(Math.sin(ph)) * (run ? 14 : 6); rot = (run ? .05 : .015) * Math.sin(ph * 2) * P.dir;
       tail = Math.sin(ph * .5) * .14 + (run ? .18 : 0);
     } else { rot = sn * .05; ox = sn * 6; oz = Math.abs(sn) * 9; sy = 1 - Math.abs(cs) * .015; }
