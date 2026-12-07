@@ -112,6 +112,17 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .ring .num{font-size:58px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
 .ring .lab{color:var(--mute);font-size:15px;margin-top:4px}
 .hero .sub{color:var(--mute);font-size:14px;margin-top:10px}
+.hero.hero2{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:14px 16px;border-radius:26px}
+.ring.sm{width:92px;height:92px;flex:none}.ring.sm .num{font-size:26px;letter-spacing:-1px}.ring.sm .lab{font-size:11px;margin-top:1px}
+.hinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.htitle{font-weight:700;font-size:17px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.hchip{font:inherit;font-size:12.5px;color:var(--ink,#fff);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qbtn{font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:12.5px;text-align:center}
+.qbtn .qi{font-size:22px;line-height:1}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);width:100%;font:inherit;color:inherit;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer}
+.trow:first-of-type{border-top:0}.trow .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hset{display:flex;align-items:center;gap:6px;padding:6px 0}.hset span{flex:1}.hset .icon{width:34px;height:34px}
+.bigmoods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.bigmoods .mood{padding:14px 4px}.bigmoods .mood span{font-size:34px}
 .stack{display:grid;gap:14px;margin-top:14px}
 .msg{font-size:17px;line-height:1.35;margin:6px 0 4px;overflow-wrap:anywhere}
 .ttl{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -356,6 +367,73 @@ function moodCard(){
 async function loadMoods(){ const from = new Date(); from.setDate(from.getDate() - 14); S.moods = await q(S.sb.from('moods').select('*').eq('couple_id', cid()).gte('day', ymd(from)).order('day', { ascending:false })); }
 
 // ───── Основні розділи ─────
+// ───── Головна: блоки ─────
+const HOME_BLOCKS = [['quick','Швидкі дії'],['today','Сьогодні'],['mood','Настрій дня'],['msg','Повідомлення'],['event','Найближча подія']];
+function homeCfg(){
+  const c = LS.get('mi-home') || {}, all = HOME_BLOCKS.map(b => b[0]);
+  const order = (Array.isArray(c.order) ? c.order.filter(k => all.includes(k)) : []);
+  all.forEach(k => { if (!order.includes(k)) order.push(k); });
+  return { order, off: Array.isArray(c.off) ? c.off.filter(k => all.includes(k)) : [] };
+}
+function quickCard(){
+  return `<section class="card"><div class="qgrid">
+    <button class="qbtn" data-act="quickBuy"><span class="qi">🛒</span>Купити</button>
+    <button class="qbtn" data-act="quickRem"><span class="qi">⏰</span>Нагадати</button>
+    <label class="qbtn" ${S.preview || !S.couple ? 'data-act="noop"' : 'for="fileIn"'}><span class="qi">📷</span>Фото</label>
+    <button class="qbtn" data-act="newCap"><span class="qi">💌</span>Капсула</button>
+  </div>${S.preview || !S.couple ? '' : '<input id="fileIn" type="file" accept="image/*" multiple hidden>'}</section>`;
+}
+function todayCard(){
+  const t = today(), end = new Date(t); end.setDate(end.getDate() + 1);
+  const rems = S.rems.filter(r => !r.done && r.remind_at && Date.parse(r.remind_at) < end.getTime()).sort((a, b) => Date.parse(a.remind_at) - Date.parse(b.remind_at));
+  const evs = allEvents().filter(e => occursOn(e, t));
+  const shops = S.lists.filter(l => l.kind === 'shop').map(l => { const it = S.items.filter(i => i.list_id === l.id); return { l, n:it.length, d:it.filter(i => i.done).length }; }).filter(x => x.n > x.d);
+  const now = Date.now();
+  const rows = [
+    ...evs.map(e => `<button class="trow" data-act="tab" data-id="cal"><span>🎉</span><span class="tx"><b>${esc(e.title)}</b></span><span class="small mute">${esc(kindName(e.kind))}</span></button>`),
+    ...rems.map(r => { const late = new Date(r.remind_at) < t;
+      return `<div class="trow"><button class="chk" data-act="toggleRem" data-id="${esc(r.id)}" aria-label="Виконано"></button><span class="tx">${esc(r.text)}</span><span class="small ${late ? '' : 'mute'}" style="${late ? 'color:var(--pink)' : ''}">${late ? 'прострочено' : new Date(r.remind_at).toTimeString().slice(0, 5)}</span></div>`; }),
+    ...shops.map(x => `<button class="trow" data-act="homeList" data-id="${esc(x.l.id)}"><span>🛒</span><span class="tx">${esc(x.l.title)}</span><span class="lprog" style="width:56px"><i style="width:${Math.round(x.d / x.n * 100)}%"></i></span><span class="small mute">${x.d}/${x.n}</span></button>`)
+  ];
+  return `<section class="card"><div class="ttl"><span>Сьогодні</span><span>${esc(fmtD(ymd(t)))}</span></div>
+    ${rows.length ? rows.join('') : `<p class="mute" style="margin:6px 0 0">На сьогодні нічого не заплановано ✨</p>`}</section>`;
+}
+function quickBuySheet(){
+  const shops = S.lists.filter(l => l.kind === 'shop');
+  sheet(`<h2>Що купити?</h2><form data-form="qbuy">
+    <textarea name="text" rows="3" maxlength="2000" required placeholder="молоко, хліб, мандарини" style="margin-top:6px"></textarea>
+    <label class="small mute" style="display:block;margin-top:10px">У список</label>
+    <select name="list">${shops.length ? shops.map(l => `<option value="${esc(l.id)}">${esc(l.title)}${l.hidden ? ' 🔒' : ''}</option>`).join('') : ''}<option value="">＋ Новий список «Покупки»</option></select>
+    <button class="btn w" style="margin-top:14px">Додати</button></form>`);
+  setTimeout(() => $('[data-form=qbuy] textarea')?.focus(), 60);
+}
+function quickRemSheet(){
+  sheet(`<h2>Нагадати</h2><form data-form="qrem">
+    <input name="text" maxlength="200" placeholder="Про що нагадати?" required autocomplete="off">
+    <input name="at" type="datetime-local" aria-label="Коли" style="margin-top:10px">
+    <p class="small mute" style="margin:6px 0 0">Сповіщення прийде обом, якщо його увімкнено в налаштуваннях на телефоні.</p>
+    <button class="btn w" style="margin-top:14px">Додати</button></form>`);
+  setTimeout(() => $('[data-form=qrem] [name=text]')?.focus(), 60);
+}
+function moodAskSheet(){
+  sheet(`<h2>Як ти сьогодні?</h2><p class="small mute" style="margin:4px 0 0">${partner() ? `${esc(partner().display_name)} побачить твій настрій.` : 'Відмічай настрій щодня.'}</p>
+    <div class="moods bigmoods">${MOODS.map(([k, e, l]) => `<button class="mood" data-act="moodPick" data-id="${k}" aria-label="${l}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
+    <button class="btn ghost w" data-act="close">Пізніше</button>`);
+}
+function maybeAskMood(){
+  if (!S.couple || S.preview || $('#ovl').innerHTML) return;
+  const td = ymd(today()); if (LS.get('mi-moodask-' + td)) return;
+  if (S.moods.some(m => m.author_id === uid() && m.day === td)) return;
+  LS.set('mi-moodask-' + td, 1); moodAskSheet();
+}
+function homeSettingsHtml(){
+  const c = homeCfg(), name = k => HOME_BLOCKS.find(b => b[0] === k)[1];
+  return `<div class="card" id="homeSet" style="margin-top:12px;padding:14px"><b>Блоки на головній</b><div class="small mute" style="margin-bottom:6px">Лише на цьому телефоні</div>
+    ${c.order.map((k, i) => `<div class="hset"><input type="checkbox" ${c.off.includes(k) ? '' : 'checked'} data-act="homeTog" data-id="${k}" aria-label="Показувати ${esc(name(k))}" style="width:22px;height:22px;flex:none"><span>${esc(name(k))}</span>
+      <button class="icon" data-act="homeMv" data-id="${k}|-1" aria-label="Вище" ${i ? '' : 'disabled'}>↑</button><button class="icon" data-act="homeMv" data-id="${k}|1" aria-label="Нижче" ${i < c.order.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('')}
+    <button class="linkb" data-act="homeReset">Скинути порядок</button></div>`;
+}
+
 function viewHome(){
   const st = S.couple?.start_date;
   let hero;
@@ -370,10 +448,12 @@ function viewHome(){
     if (b.m) parts.push(`${b.m} ${plural(b.m,'місяць','місяці','місяців')}`);
     if (b.d || !parts.length) parts.push(`${b.d} ${plural(b.d,'день','дні','днів')}`);
     const ann = left === 0 ? 'Сьогодні ваша річниця ♥' : `до річниці ${left} ${plural(left,'день','дні','днів')}`;
-    hero = `<div class="ring"><svg role="img" aria-label="${esc(ann)}" viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg>
-      <div class="in"><span class="num">${n}</span><span class="lab">${plural(n,'день','дні','днів')} разом</span></div></div>
-      <div class="sub">${esc(parts.join(' · '))}</div>
-      <button class="sub" style="border:0;background:none;cursor:pointer;margin-top:2px;min-height:32px" data-act="settings">з ${esc(fmtD(st))} · ${esc(ann)}</button>`;
+    const t0 = today(), nyD = new Date(t0.getFullYear() + 1, 0, 1), nyLeft = dayDiff(t0, nyD);
+    hero = `<div class="ring sm"><svg role="img" aria-label="${esc(ann)}" viewBox="0 0 220 220" width="92" height="92"><circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="16"/><circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--pink)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 110 110)"/></svg>
+      <div class="in"><span class="num">${n}</span><span class="lab">${plural(n,'день','дні','днів')}</span></div></div>
+      <div class="hinfo"><div class="htitle">Разом ${esc(parts.join(' '))}</div>
+      <div class="chips"><button class="hchip" data-act="settings">💗 ${left === 0 ? 'Річниця сьогодні!' : `Річниця · ${left} дн`}</button>${NYS ? `<span class="hchip">${t0.getMonth() === 0 ? '🎆 З Новим роком!' : `🎄 Новий рік · ${nyLeft} дн`}</span>` : ''}</div>
+      <div class="small mute">з ${esc(fmtD(st))}</div></div>`;
   } else {
     hero = `<div class="ring"><svg aria-hidden="true" viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/></svg><div class="in"><span class="num">—</span><span class="lab">днів разом</span></div></div>
       <div class="sub">${S.preview ? 'Лічильник з’явиться після підключення сервера.' : 'Вкажіть дату початку стосунків.'}</div><button class="btn ghost" style="margin-top:10px" data-act="settings">Вказати дату</button>`;
@@ -382,19 +462,23 @@ function viewHome(){
   const fromP = S.msgs.find(m => m.author_id !== uid());
   const mine = S.msgs.find(m => m.author_id === uid());
   const nx = upcoming()[0];
-  return `<section class="card hero">${hero}${nyLine()}</section>
-    <div class="stack">
-    <section class="card">
+  const blocks = {
+    msg: () => `<section class="card">
       <div class="ttl"><span>${p ? `${esc(p.display_name)} пише:` : 'Повідомлення від партнера'}</span>${S.msgs.length ? `<button class="linkb" data-act="chat">Уся переписка ›</button>` : ''}</div>
       ${fromP ? `${quoteOf(fromP)}<p class="msg">${esc(fromP.text)}</p><div class="small mute" style="margin-top:2px">${esc(fmtDT(fromP.created_at))}</div>${reactBar(fromP)}` : `<p class="mute" style="margin:8px 0">${p ? 'Поки що тиша. Напишіть першим.' : S.preview ? 'Тут з’явиться повідомлення від партнера.' : 'Партнер ще не приєднався.'}</p>`}
       ${S.replyTo ? (() => { const o = S.msgs.find(x => x.id === S.replyTo); return `<div class="quote rq">↩ Відповідь на: ${esc((o?.text || '').slice(0, 70))}<button data-act="replyTo" data-id="" aria-label="Скасувати відповідь">✕</button></div>`; })() : ''}
       <form data-form="msg" class="row" style="margin-top:10px"><input name="text" maxlength="500" placeholder="Написати…" autocomplete="off" required style="border-radius:20px;height:40px;padding:0 16px"><button class="btn" style="width:40px;min-height:40px;padding:0;flex:none" aria-label="Надіслати"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
       ${mine && reactsOf(mine).length ? `<p class="small mute" style="margin:8px 0 0">${esc(p ? p.display_name : 'Партнер')} відреагував(ла) ${reactChips(mine)} на «${esc(mine.text.slice(0, 40))}»</p>` : ''}
-    </section>
-    ${S.couple ? moodCard() : ''}
-    ${nx ? `<button class="card ev" data-act="tab" data-id="cal"><div class="d"><span>${MONS[nx.when.getMonth()]}</span><b>${nx.when.getDate()}</b></div><div style="flex:1"><div style="font-weight:600">${esc(nx.e.title)}</div><div class="small mute">${esc(kindName(nx.e.kind))} · ${whenLabel(nx.when)}</div></div><span class="mute" aria-hidden="true">${I.right.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.2"')}</span></button>`
-      : `<button class="card ev" data-act="tab" data-id="cal"><div class="d">${I.cal.replace('<svg','<svg width="20" height="20" style="stroke:var(--pink);fill:none;stroke-width:2"')}</div><div style="flex:1"><div style="font-weight:600">Немає запланованих подій</div><div class="small mute">Додати в календар</div></div></button>`}
-    </div>`;
+    </section>`,
+    mood: () => S.couple ? moodCard() : '',
+    quick: () => quickCard(),
+    today: () => todayCard(),
+    event: () => nx ? `<button class="card ev" data-act="tab" data-id="cal"><div class="d"><span>${MONS[nx.when.getMonth()]}</span><b>${nx.when.getDate()}</b></div><div style="flex:1"><div style="font-weight:600">${esc(nx.e.title)}</div><div class="small mute">${esc(kindName(nx.e.kind))} · ${whenLabel(nx.when)}</div></div><span class="mute" aria-hidden="true">${I.right.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.2"')}</span></button>`
+      : `<button class="card ev" data-act="tab" data-id="cal"><div class="d">${I.cal.replace('<svg','<svg width="20" height="20" style="stroke:var(--pink);fill:none;stroke-width:2"')}</div><div style="flex:1"><div style="font-weight:600">Немає запланованих подій</div><div class="small mute">Додати в календар</div></div></button>`
+  };
+  const hc = homeCfg();
+  return `<section class="card hero ${st ? 'hero2' : ''}">${hero}</section>
+    <div class="stack">${hc.order.filter(k => !hc.off.includes(k) && blocks[k]).map(k => blocks[k]()).join('')}</div>`;
 }
 function viewPhotos(){
   const p = partner(), f = S.photoF || 'all';
@@ -676,6 +760,7 @@ function settingsSheet(){
         <div class="code">${esc(S.couple?.invite_code || '——————')}</div>
         ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
     <label class="f">Сповіщення на цьому телефоні</label><div id="pushBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
+    ${homeSettingsHtml()}
     <p class="small" style="margin:14px 0 0">${S.couple?.key_check ? (S.pkey ? '🔒 Фото зашифровані, ключ є на цьому телефоні' : '🔒 Фото зашифровані, на цьому телефоні немає ключа') : '🔓 Фото ще не зашифровані'}</p>
     <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
     ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
@@ -956,14 +1041,16 @@ function subscribe(){
   chan.subscribe(status => { S.rt = status === 'SUBSCRIBED' ? 'on' : (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') ? 'off' : 'wait'; render(); });
 }
 
-async function afterAuth(){
+async function afterAuth(noAsk){
   S.loading = true; S.err = null; render();
   try {
     if (S.user){ await loadCouple(); syncPush(); } else { S.couple = null; if (chan){ S.sb.removeChannel(chan); chan = null; } }
   } catch(e){ console.error(e); S.err = errMsg(e); }
   S.loading = false; render();
   if (S.openPet && S.couple){ S.openPet = false; petSheet(); }
+  else if (!noAsk) maybeAskMood();
 }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && S.user) setTimeout(maybeAskMood, 400); });
 async function initSb(){
   S.loading = true; S.err = null; render();
   if (!window.supabase){ S.loading = false; S.err = 'Не вдалося завантажити бібліотеку Supabase. Перевірте інтернет.'; render(); return; }
@@ -1088,6 +1175,14 @@ const ACT = {
   placeDel: id => ask('Видалити місце зі списку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('intim_places').delete().eq('id', id)); await loadIntim(); render(); }),
   tab: id => { id = aliasTab(id); if (id !== 'intim') S.intimOpen = false; if (id !== 'lists') S.listOpen = null; S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
   settings: () => settingsSheet(),
+  quickBuy: () => { if (guard()) quickBuySheet(); },
+  quickRem: () => { if (guard()) quickRemSheet(); },
+  noop: () => { guard(); },
+  homeList: id => { S.listOpen = id; S.tab = 'lists'; location.hash = 'lists'; render(); scrollTo(0, 0); },
+  moodPick: k => { closeSheet(); ACT.mood(k); },
+  homeTog: k => { const c = homeCfg(); c.off = c.off.includes(k) ? c.off.filter(x => x !== k) : [...c.off, k]; LS.set('mi-home', c); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
+  homeMv: v => { const [k, d] = v.split('|'), c = homeCfg(), i = c.order.indexOf(k), j = i + Number(d); if (j < 0 || j >= c.order.length) return; [c.order[i], c.order[j]] = [c.order[j], c.order[i]]; LS.set('mi-home', c); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
+  homeReset: () => { LS.del('mi-home'); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
   close: closeSheet,
   closeOv: (id, el, e) => { if (e.target === el) closeSheet(); },
   askOk: run(async () => { const f = S.askFn; closeSheet(); if (f) await f(); }),
@@ -1197,7 +1292,7 @@ const FORM = {
       if (error) throw error;
     }
   },
-  create: async d => { await q(S.sb.rpc('create_couple', { p_start:d.start, p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); settingsSheet(); },
+  create: async d => { await q(S.sb.rpc('create_couple', { p_start:d.start, p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(true); settingsSheet(); },
   join: async d => { await q(S.sb.rpc('join_couple', { p_code:d.code.trim().toUpperCase(), p_name:d.name.trim() })); LS.del('mi_invite'); await afterAuth(); toast('Ви тепер разом ♥'); },
   msg: async (d, f) => { if (!guard()) return; await q(S.sb.from('messages').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim(), reply_to:S.replyTo || null })); S.replyTo = null; f.reset(); document.activeElement?.blur(); await loadMsgs(); render(); toast('Надіслано ♥'); },
   me: async d => { if (!guard()) return; await q(S.sb.from('couple_members').update({ display_name:d.name.trim() }).eq('user_id', uid())); await loadMembers(); closeSheet(); render(); toast('Збережено'); },
@@ -1222,6 +1317,16 @@ const FORM = {
     if (!guard()) return;
     await q(S.sb.from('events').insert({ couple_id:cid(), author_id:uid(), title:d.title.trim(), date:d.date, kind:d.kind, yearly:!!d.yearly }));
     closeSheet(); await loadEvents(); render(); toast('Подію додано');
+  },
+  qbuy: async d => {
+    if (!guard()) return; let id = d.list;
+    if (!id){ const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title:'Покупки', kind:'shop' }).select().single()); id = r.id; await loadLists(); }
+    const n = await addItems(id, d.text); closeSheet(); await loadLists(); render(); toast(n ? `Додано ${n} ${plural(n, 'пункт', 'пункти', 'пунктів')}` : 'Нічого не додано');
+  },
+  qrem: async d => {
+    if (!guard()) return;
+    await q(S.sb.from('reminders').insert({ couple_id:cid(), author_id:uid(), text:d.text.trim(), remind_at: d.at ? new Date(d.at).toISOString() : null }));
+    closeSheet(); await loadRems(); render(); toast('Нагадування додано');
   },
   rem: async (d, f) => {
     if (!guard()) return;
