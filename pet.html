@@ -105,7 +105,7 @@ button{font:inherit;color:inherit}
 </nav>
 <div id="bubble" role="status"></div>
 <div id="toast" role="status"></div>
-<div id="hint">Тягни — обертай камеру · торкнись котика — погладь</div>
+<div id="hint">Торкнись підлоги — котик піде туди · торкнись котика — погладь</div>
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:rgba(60,30,50,.35);display:flex;align-items:flex-end;justify-content:center}
@@ -135,22 +135,17 @@ button{font:inherit;color:inherit}
 .ov.lite{background:transparent;pointer-events:none}.ov.lite .sheet{pointer-events:auto;max-height:50vh;box-shadow:0 -8px 30px rgba(90,50,110,.25)}
 .wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wc{border:2px solid transparent;background:#fff;border-radius:18px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 2px 8px rgba(110,70,130,.1);min-height:118px}
-.wc img,.wc .ph{width:64px;height:64px;background:radial-gradient(circle,#f3e8fa 60%,transparent 62%);border-radius:50%}.wc b{font-size:12px;line-height:1.15;text-align:center}.wc small{font-size:11.5px;font-weight:700;color:#9a7aa8}
+.wc img,.wc .ph{width:64px;height:64px;object-fit:contain;padding:4px;box-sizing:border-box;background:radial-gradient(circle,#f3e8fa 60%,transparent 62%);border-radius:50%}.wc b{font-size:12px;line-height:1.15;text-align:center}.wc small{font-size:11.5px;font-weight:700;color:#9a7aa8}
 .wc.on{border-color:#a27bd6;background:#f6efff}.wc.on small{color:#7a4fc0}.wc.try{border-color:#f29a3e;border-style:dashed}.wc.lk{opacity:.5}
 .wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff1e0;border-radius:16px;padding:8px 10px;margin:0 0 10px;font-size:14px}
 .lock{font-size:12px;color:#a0808e;font-weight:700;white-space:nowrap}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sb"></div></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
-if (!window.THREE || !THREE.GLTFLoader || !THREE.OrbitControls){ $('#ltxt').textContent = 'Не вдалося завантажити 3D-бібліотеку. Перевір інтернет і онови сторінку.'; throw new Error('three'); }
-const T = THREE;
 const LS = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -223,204 +218,55 @@ function gain(xp, coins = 0){
   if (after > before){ S.coins += 25 * after; setTimeout(() => toast(`Рівень ${after}! +${25 * after} монет. Нові речі в магазині`, 3200), 600); }
 }
 
-// ───────── Three.js: сцена ─────────
-const canvas = $('#c');
-const LOW = /Android/i.test(navigator.userAgent) && (navigator.hardwareConcurrency || 4) <= 4;
-const renderer = new T.WebGLRenderer({ canvas, antialias:!LOW, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOW ? 1.25 : 1.75));
-renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = LS.get('mi-pet3d-shadows') !== false; renderer.shadowMap.type = T.PCFSoftShadowMap;
-const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(42, 1, 0.05, 80);
-camera.position.set(0.9, 1.55, 3.4);
-const controls = new T.OrbitControls(camera, canvas);
-Object.assign(controls, { enablePan:false, enableDamping:true, dampingFactor:0.08, minDistance:1.7, maxDistance:6.5, minPolarAngle:0.35, maxPolarAngle:1.42, rotateSpeed:0.8 });
-controls.target.set(0, 0.45, 0.3);
-const C = h => new T.Color(h).convertSRGBToLinear();
-const hemi = new T.HemisphereLight(C('#fbefff'), C('#9a6a8a'), 0.9); scene.add(hemi);
-const sun = new T.DirectionalLight(C('#fff1dc'), 1.35); sun.position.set(-2.5, 5, 3); sun.castShadow = true;
-sun.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024); Object.assign(sun.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:0.5, far:15 }); sun.shadow.bias = -0.0006; scene.add(sun);
-const lamp = new T.PointLight(C('#ffb46b'), 0, 6); lamp.position.set(2.2, 1.6, -1.4); scene.add(lamp);
-const std = (hex, r = 0.85, extra = {}) => new T.MeshStandardMaterial(Object.assign({ color:C(hex), roughness:r }, extra));
-function canvasTex(w, h, draw, rep){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 4; if (rep){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
-const mesh = (g, m, x = 0, y = 0, z = 0, shadow = false) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); if (shadow) o.castShadow = true; o.receiveShadow = true; return o; };
+// ───────── 2D-сцена: котик вирізаний з малюнка «Варіант A» ─────────
+const canvas = $('#c'), ctx = canvas.getContext('2d');
+const W0 = 864, H0 = 1536;                         // розмір фону кімнати (світові координати)
+const AP = 'pet2d/';
+const IMG = {};
+function loadImg(k, src){ return new Promise((ok, no) => { if (IMG[k]) return ok(IMG[k]); const im = new Image(); im.decoding = 'async'; im.onload = () => { IMG[k] = im; ok(im); }; im.onerror = () => no(new Error(src)); im.src = AP + src; }); }
+const CAT_FILES = ['f_body','f_head','h_happy','h_sleepy','h_angry','s_body','s_tail','s_fleg','s_hleg','back'];
+const PROP_FILES = ['bowl_food','bowl_water','bed','tub','yarn','brush','mouse','wand','laser'];
 
-// ───────── Кімната ─────────
-const RX = 3.4, RZ = 2.8, WALL_H = 2.9;
-const THEMES = {
-  living:  { wall:'#e2c7ec', wall2:'#ead5f1', floor:['#e0b383','#d4a473'], rug:'#b9a0e2', rug2:'#d8c8f3', sky:['#a9d4f0','#ffe6c4'], night:false, fence:false, bg:'#e6cdee' },
-  bedroom: { wall:'#b9c4ee', wall2:'#cfd7f6', floor:['#a7724a','#956541'], rug:'#e6a0c0', rug2:'#f6c8da', sky:['#1b1f4a','#4b3f86'], night:true, fence:false, bg:'#b9c4ee' },
-  garden:  { wall:'#b98a5a', wall2:'#cfa173', floor:['#7fbf5e','#6fae50'], rug:'#f2d38a', rug2:'#ffe7b0', sky:['#7cc4f0','#dff3ff'], night:false, fence:true, bg:'#9fd4f2' }
+// Опорні точки на вирізаних шарах (у пікселях шару)
+const RIG = {
+  front:{ foot:[150,578], pivot:[150,262], top:[150,100], eyes:[151,197], neck:[150,286], back:[150,330] },
+  side: { foot:[282,548], tail:[452,345], fleg:[160,412], hleg:[395,440], top:[112,96], neck:[172,262], back:[300,258] },
+  back: { foot:[143,553], top:[143,100], neck:[143,245], back:[143,312] }
 };
-let room = null; const OBST = []; const SPOT = {};
-function buildRoom(key){
-  const th = THEMES[key] || THEMES.living;
-  if (room){ scene.remove(room); room.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-  room = new T.Group(); scene.add(room); OBST.length = 0;
-  scene.background = C(th.bg); document.querySelector('meta[name=theme-color]').content = th.bg;
-  // підлога
-  const floorTex = canvasTex(512, 512, (g, w, h) => {
-    if (th.fence){ g.fillStyle = th.floor[0]; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++){ g.fillStyle = Math.random() < .5 ? th.floor[1] : '#8fcf6a'; g.fillRect(Math.random()*w, Math.random()*h, 2, 5); } for (let i = 0; i < 26; i++){ g.fillStyle = ['#ff8fb2','#ffffff','#ffd34d','#c6a8ff'][i%4]; const x = Math.random()*w, y = Math.random()*h; for (let k = 0; k < 5; k++){ g.beginPath(); g.arc(x + Math.cos(k*1.26)*5, y + Math.sin(k*1.26)*5, 4, 0, 7); g.fill(); } g.fillStyle = '#ffd34d'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } return; }
-    for (let i = 0; i < 8; i++){ g.fillStyle = i % 2 ? th.floor[0] : th.floor[1]; g.fillRect(0, i*h/8, w, h/8); g.fillStyle = 'rgba(80,40,10,.25)'; g.fillRect(0, i*h/8, w, 2); g.fillRect(((i*137)%w), i*h/8, 2, h/8); }
-    for (let i = 0; i < 400; i++){ g.fillStyle = 'rgba(90,45,15,.06)'; g.fillRect(Math.random()*w, Math.random()*h, 40, 1); }
-  }, [3, 3]);
-  room.add(mesh(new T.PlaneGeometry(RX*2, RZ*2).rotateX(-Math.PI/2), new T.MeshStandardMaterial({ map:floorTex, roughness:0.8 })));
-  // стіни (ховаються, коли камера за ними)
-  const wallTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = th.wall; g.fillRect(0, 0, w, h); g.fillStyle = th.wall2; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 14, h); g.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 16; y < h; y += 32) for (let x = 16; x < w; x += 32){ g.beginPath(); g.arc(x + (y%64 ? 16 : 0), y, 3, 0, 7); g.fill(); } }, [4, 2]);
-  const wallMat = th.fence ? std(th.wall, 0.9) : new T.MeshStandardMaterial({ map:wallTex, roughness:0.95 });
-  const walls = [[0, -RZ, 0, RX*2], [-RX, 0, Math.PI/2, RZ*2], [RX, 0, -Math.PI/2, RZ*2], [0, RZ, Math.PI, RX*2]];
-  room.userData.walls = [];
-  for (const [x, z, ry, len] of walls){
-    const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
-    if (th.fence){
-      for (let i = -len/2 + 0.15; i < len/2; i += 0.42){ const p = mesh(new T.BoxGeometry(0.16, 1.0, 0.06), wallMat, i, 0.5, 0, true); g.add(p); const tip = mesh(new T.ConeGeometry(0.11, 0.16, 4), wallMat, i, 1.08, 0); tip.rotation.y = Math.PI/4; g.add(tip); }
-      g.add(mesh(new T.BoxGeometry(len, 0.08, 0.05), std('#9a6d44'), 0, 0.72, 0.04)); g.add(mesh(new T.BoxGeometry(len, 0.08, 0.05), std('#9a6d44'), 0, 0.3, 0.04));
-    } else {
-      g.add(mesh(new T.PlaneGeometry(len, WALL_H), wallMat, 0, WALL_H/2, 0));
-      g.add(mesh(new T.BoxGeometry(len, 0.14, 0.05), std('#fff4e6'), 0, 0.07, 0.025));
-    }
-    g.userData.normal = new T.Vector3(0, 0, 1).applyAxisAngle(new T.Vector3(0, 1, 0), ry);
-    room.add(g); room.userData.walls.push(g);
-  }
-  const skyTex = canvasTex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h); if (th.night){ g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) g.fillRect(Math.random()*w, Math.random()*h*0.7, 1, 1); g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(46, 24, 8, 0, 7); g.fill(); } else { g.fillStyle = '#b9c4e3'; for (let i = 0; i < 6; i++) g.fillRect(i*11, h - 30 - (i*13 % 25), 10, 40); g.fillStyle = '#7fb26a'; for (let i = 0; i < 5; i++){ g.beginPath(); g.arc(i*15 + 6, h - 8, 12, 0, 7); g.fill(); } } });
-  const back = room.userData.walls[0];
-  if (!th.fence){
-    const win = new T.Group(); win.position.set(-1.2, 1.55, 0.02);
-    win.add(mesh(new T.BoxGeometry(1.5, 1.3, 0.06), std('#fff4e6')));
-    win.add(mesh(new T.PlaneGeometry(1.32, 1.12), new T.MeshBasicMaterial({ map:skyTex }), 0, 0, 0.035));
-    win.add(mesh(new T.BoxGeometry(0.06, 1.12, 0.03), std('#fff4e6'), 0, 0, 0.05)); win.add(mesh(new T.BoxGeometry(1.32, 0.06, 0.03), std('#fff4e6'), 0, 0, 0.05));
-    win.add(mesh(new T.BoxGeometry(1.7, 0.08, 0.2), std('#f2dcc4'), 0, -0.69, 0.08));
-    for (const s of [-1, 1]) win.add(mesh(new T.BoxGeometry(0.36, 1.6, 0.04), std(th.night ? '#8a7fd6' : '#ff9fbf', 0.95), s*0.92, 0.05, 0.08));
-    back.add(win);
-    const sh = new T.Group(); sh.position.set(1.3, 1.6, 0.15);
-    sh.add(mesh(new T.BoxGeometry(0.9, 0.05, 0.25), std('#c98a5a')));
-    sh.add(mesh(new T.CylinderGeometry(0.09, 0.07, 0.16, 12), std('#e58a6b'), -0.22, 0.1, 0));
-    for (let i = 0; i < 5; i++){ const l = mesh(new T.SphereGeometry(0.07, 8, 6), std('#5f9b56'), -0.22 + Math.cos(i*1.3)*0.06, 0.24 + i*0.02, Math.sin(i*1.3)*0.05); l.scale.set(0.7, 1.6, 0.7); sh.add(l); }
-    for (let i = 0; i < 3; i++) sh.add(mesh(new T.BoxGeometry(0.08, 0.2 + i*0.03, 0.16), std(['#ff8fb2','#7b8fd6','#ffd34d'][i]), 0.15 + i*0.1, 0.12, 0));
-    back.add(sh);
-    if (th.night) for (let i = 0; i < 14; i++) back.add(mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color:C(['#ffd36b','#ff8fb2','#9fd3ff','#c6a8ff'][i%4]) }), -RX + 0.4 + i*0.46, 2.5 - Math.sin(i*0.45)*0.18, 0.05));
-  } else {
-    for (const [x, z] of [[-5.5, -4.5], [5.2, -4.8], [0.5, -6], [-6, 2], [6, 2.5]]){ const tr = new T.Group(); tr.position.set(x, 0, z); tr.add(mesh(new T.CylinderGeometry(0.18, 0.25, 1.4, 8), std('#7a5030'), 0, 0.7, 0)); for (const [y, r] of [[1.7, 1.0], [2.4, 0.75]]) tr.add(mesh(new T.SphereGeometry(r, 12, 10), std('#4f8f45'), 0, y, 0, true)); room.add(tr); }
-    const gnd = mesh(new T.CircleGeometry(16, 32).rotateX(-Math.PI/2), std('#6fae50', 1), 0, -0.01, 0); room.add(gnd);
-  }
-  // килим із лапками
-  const rugTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = th.rug; g.fillRect(0, 0, w, h); g.fillStyle = th.rug2; const paw = (x, y, s) => { g.beginPath(); g.ellipse(x, y + 6*s, 10*s, 8*s, 0, 0, 7); g.fill(); for (const [dx, dy] of [[-10,-6],[-4,-12],[4,-12],[10,-6]]){ g.beginPath(); g.arc(x + dx*s, y + dy*s, 4*s, 0, 7); g.fill(); } }; for (const [x, y, s] of [[60,70,1.3],[190,60,1.1],[120,140,1.5],[60,200,1],[200,190,1.2]]) paw(x, y, s); g.strokeStyle = th.rug2; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.stroke(); });
-  room.add(mesh(new T.CircleGeometry(1.55, 48).rotateX(-Math.PI/2), new T.MeshStandardMaterial({ map:rugTex, roughness:1 }), 0, 0.006, 0.1));
-  // лежанка
-  const bed = new T.Group(); bed.position.set(2.25, 0, -1.75);
-  bed.add(mesh(new T.CylinderGeometry(0.72, 0.78, 0.12, 32), std(th.night ? '#9fa8e6' : '#e7bcae', 1), 0, 0.06, 0, true));
-  bed.add(mesh(new T.TorusGeometry(0.62, 0.17, 14, 36).rotateX(Math.PI/2), std(th.night ? '#7f88d6' : '#f0c9bb', 1), 0, 0.18, 0, true));
-  room.add(bed); SPOT.bed = new T.Vector3(2.25, 0.1, -1.75); OBST.push({ x:2.25, z:-1.75, r:0.8, id:'bed' });
-  // миски
-  const bowl = (x, z, fill, water) => { const g = new T.Group(); g.position.set(x, 0, z); g.add(mesh(new T.CylinderGeometry(0.24, 0.18, 0.12, 24, 1, true), std('#3f8ee8', 0.4, { side:T.DoubleSide }), 0, 0.06, 0, true)); g.add(mesh(new T.TorusGeometry(0.235, 0.025, 8, 24).rotateX(Math.PI/2), std('#2f74c9', 0.4), 0, 0.12, 0)); g.add(mesh(new T.CircleGeometry(0.18, 24).rotateX(-Math.PI/2), std('#2f74c9'), 0, 0.005, 0)); const f = mesh(new T.CircleGeometry(0.205, 24).rotateX(-Math.PI/2), water ? new T.MeshStandardMaterial({ color:C('#8fd6ff'), roughness:0.05, metalness:0.1 }) : std(fill, 0.9), 0, 0.1, 0); g.add(f); g.userData.fill = f; room.add(g); return g; };
-  SPOT.food = bowl(-1.35, -2.25, '#c98a4a', false); SPOT.water = bowl(-0.6, -2.25, '', true);
-  OBST.push({ x:-1.35, z:-2.25, r:0.32 }, { x:-0.6, z:-2.25, r:0.32 });
-  // котячий будиночок
-  const house = new T.Group(); house.position.set(-2.55, 0, -1.85); house.rotation.y = 0.5;
-  house.add(mesh(new T.BoxGeometry(0.9, 0.7, 0.8), std('#ffb36b', 0.9), 0, 0.35, 0, true));
-  const roof = mesh(new T.ConeGeometry(0.75, 0.5, 4), std('#e8473f', 0.8), 0, 0.95, 0, true); roof.rotation.y = Math.PI/4; house.add(roof);
-  house.add(mesh(new T.CircleGeometry(0.2, 24), std('#5b3018'), 0, 0.3, 0.405));
-  room.add(house); OBST.push({ x:-2.55, z:-1.85, r:0.62 });
-  // дряпка
-  const tree = new T.Group(); tree.position.set(2.9, 0, 0.9);
-  tree.add(mesh(new T.CylinderGeometry(0.09, 0.09, 1.5, 12), std('#d9b37f', 1), 0, 0.75, 0, true));
-  for (const [y, r] of [[0.03, 0.42], [0.8, 0.36], [1.5, 0.4]]) tree.add(mesh(new T.CylinderGeometry(r, r, 0.08, 24), std('#c7a6e6', 1), 0, y, 0, true));
-  room.add(tree); OBST.push({ x:2.9, z:0.9, r:0.45 });
-  if (!th.fence){
-    const sofa = new T.Group(); sofa.position.set(-2.85, 0, 0.9); sofa.rotation.y = Math.PI/2;
-    sofa.add(mesh(new T.BoxGeometry(1.7, 0.42, 0.8), std(th.night ? '#7f88d6' : '#e6a0c0', 1), 0, 0.21, 0, true));
-    sofa.add(mesh(new T.BoxGeometry(1.7, 0.55, 0.22), std(th.night ? '#6c74c4' : '#d98fb0', 1), 0, 0.62, -0.29, true));
-    for (const s of [-1, 1]) sofa.add(mesh(new T.BoxGeometry(0.2, 0.55, 0.8), std(th.night ? '#6c74c4' : '#d98fb0', 1), s*0.85, 0.42, 0, true));
-    room.add(sofa); OBST.push({ x:-2.85, z:0.5, r:0.5 }, { x:-2.85, z:1.3, r:0.5 });
-    const pl = new T.Group(); pl.position.set(3.0, 0, -2.4);
-    pl.add(mesh(new T.CylinderGeometry(0.2, 0.15, 0.36, 16), std('#e58a6b'), 0, 0.18, 0, true));
-    for (let i = 0; i < 7; i++){ const l = mesh(new T.SphereGeometry(0.12, 8, 6), std('#5f9b56'), Math.cos(i)*0.12, 0.6 + (i%3)*0.12, Math.sin(i)*0.12, true); l.scale.set(0.6, 1.8, 0.6); l.rotation.z = Math.cos(i)*0.5; pl.add(l); }
-    room.add(pl); OBST.push({ x:3.0, z:-2.4, r:0.3 });
-  }
-  // ванна
-  const tub = new T.Group(); tub.visible = false;
-  const tw = mesh(new T.CylinderGeometry(0.62, 0.52, 0.42, 32, 1, true), std('#ffffff', 0.3, { side:T.DoubleSide }), 0, 0.21, 0, true); tw.scale.set(1.25, 1, 0.9); tub.add(tw);
-  const rim = mesh(new T.TorusGeometry(0.62, 0.05, 10, 32).rotateX(Math.PI/2), std('#f4f4f8', 0.3), 0, 0.42, 0); rim.scale.set(1.25, 1, 0.9); tub.add(rim);
-  const foam = new T.Group(); for (let i = 0; i < 26; i++) foam.add(mesh(new T.SphereGeometry(rnd(0.08, 0.16), 10, 8), std('#ffffff', 0.4), Math.cos(i*2.4)*rnd(0.1, 0.62), 0.42 + rnd(0, 0.08), Math.sin(i*2.4)*rnd(0.1, 0.45))); tub.add(foam); tub.userData.foam = foam;
-  const duck = new T.Group(); duck.add(mesh(new T.SphereGeometry(0.09, 12, 10), std('#ffd34d', 0.5))); duck.add(mesh(new T.SphereGeometry(0.06, 12, 10), std('#ffd34d', 0.5), 0.06, 0.08, 0)); duck.add(mesh(new T.ConeGeometry(0.025, 0.06, 8).rotateZ(-Math.PI/2), std('#ff8a3d'), 0.12, 0.08, 0)); duck.position.set(0.45, 0.5, 0.15); tub.add(duck);
-  room.add(tub); SPOT.tub = tub;
-  // іграшки
-  SPOT.ball = toyBall(); room.add(SPOT.ball); SPOT.ball.position.set(1.1, 0.13, 1.0);
-  SPOT.mouse = toyMouse(); room.add(SPOT.mouse); SPOT.mouse.visible = false;
-  SPOT.wand = toyWand(); room.add(SPOT.wand); SPOT.wand.visible = false;
-  SPOT.dot = mesh(new T.CircleGeometry(0.05, 16).rotateX(-Math.PI/2), new T.MeshBasicMaterial({ color:0xff2030 }), 0, 0.012, 0); SPOT.dot.visible = false; room.add(SPOT.dot);
-  SPOT.brush = toyBrush(); room.add(SPOT.brush); SPOT.brush.visible = false;
-  setNight(P.mode === 'sleep');
-}
-function toyBall(){ const g = new T.Group(); g.add(mesh(new T.SphereGeometry(0.13, 20, 14), std('#ff7aa5', 0.9), 0, 0, 0, true)); for (let i = 0; i < 4; i++){ const t = mesh(new T.TorusGeometry(0.13, 0.008, 6, 30), std('#ffc2d6', 0.9)); t.rotation.set(i*0.8, i*1.3, 0); g.add(t); } return g; }
-function toyMouse(){ const g = new T.Group(); const b = mesh(new T.SphereGeometry(0.1, 14, 10), std('#9aa0ad', 0.9), 0, 0.08, 0, true); b.scale.set(0.8, 0.7, 1.3); g.add(b); for (const s of [-1, 1]) g.add(mesh(new T.CircleGeometry(0.045, 12), std('#ffb3c7'), s*0.05, 0.15, 0.08)); g.add(mesh(new T.SphereGeometry(0.015, 8, 6), std('#ff7aa5'), 0, 0.09, 0.14)); const tl = mesh(new T.CylinderGeometry(0.006, 0.004, 0.25, 6), std('#ff9fbf'), 0, 0.06, -0.22); tl.rotation.x = Math.PI/2.4; g.add(tl); return g; }
-function toyWand(){ const g = new T.Group(); const st = mesh(new T.CylinderGeometry(0.015, 0.015, 1.2, 8), std('#8a5a3a')); st.rotation.z = 0.9; st.position.set(0.45, 1.5, 0); g.add(st); g.add(mesh(new T.CylinderGeometry(0.004, 0.004, 0.7, 4), std('#7a6a8a'), 0, 1.0, 0)); const f = new T.Group(); const fe = mesh(new T.SphereGeometry(0.1, 12, 8), std('#b57af0', 0.7), 0, 0, 0, true); fe.scale.set(0.35, 1.3, 0.12); f.add(fe); f.position.set(0, 0.62, 0); g.add(f); g.userData.f = f; return g; }
-function toyBrush(){ const g = new T.Group(); g.add(mesh(new T.BoxGeometry(0.28, 0.06, 0.12), std('#c98a54'))); for (let i = -3; i <= 3; i++) for (const z of [-0.03, 0.03]) g.add(mesh(new T.CylinderGeometry(0.006, 0.006, 0.06, 4), std('#5b3b4a'), i*0.035, -0.05, z)); g.add(mesh(new T.BoxGeometry(0.1, 0.05, 0.06), std('#ff8fb2'), 0, 0.05, 0)); return g; }
-function setNight(on){
-  const th = THEMES[S.room] || THEMES.living, n = on || th.night;
-  hemi.intensity = n ? 0.38 : 0.85; sun.intensity = n ? 0.28 : 1.35; lamp.intensity = n ? 1.6 : 0;
-}
+const EXPR = { happy:{ s:1.015, x:-15.84, y:-4.08 }, sleepy:{ s:0.9425, x:2.42, y:11.2 }, angry:{ s:0.92, x:-1.04, y:7.84 } };
 
-// ───────── Котик ─────────
-let cat = null, mixer = null, model = null; const A = {}; let curA = null;
-const CAT_SCALE = 0.78;
-const P = { x:0, z:0.3, y:0, heading:0, faceTo:null, target:null, speed:0, onArrive:null, mode:'idle', jumpT:null };
-const colliders = [];
-function playA(name, fade = 0.3, once = false, speed = 1){
-  const a = A[name]; if (!a) return;
-  if (curA === a){ if (once){ a.reset(); a.play(); } a.timeScale = speed; return; }
-  a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.setEffectiveTimeScale(speed);
-  if (once){ a.setLoop(T.LoopOnce, 1); a.clampWhenFinished = true; } else a.setLoop(T.LoopRepeat, Infinity);
-  a.play(); if (curA) curA.crossFadeTo(a, fade, false); curA = a;
-}
-const restAnim = () => (S.mood < 30 || S.health < 40) ? 'Sad' : (Math.random() < 0.5 ? 'Sit' : 'Idle');
-function loadCat(){
-  return new Promise((ok, no) => new T.GLTFLoader().load('pet/kitten3d.glb', gltf => {
-    model = gltf.scene; model.scale.setScalar(CAT_SCALE);
-    model.traverse(o => { if (o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
-    cat = new T.Group(); cat.add(model); scene.add(cat);
-    mixer = new T.AnimationMixer(model);
-    for (const c of gltf.animations) A[c.name] = mixer.clipAction(c);
-    const cm = new T.MeshBasicMaterial({ visible:false });
-    for (const [r, y, z] of [[0.3, 0.35, 0.0], [0.27, 0.68, 0.27]]){ const c = new T.Mesh(new T.SphereGeometry(r, 8, 6), cm); c.position.set(0, y, z); cat.add(c); colliders.push(c); }
-    buildAccessories(); playA('Sit', 0);
-    ok();
-  }, ev => { if (ev.total) $('#lbar').style.width = (20 + ev.loaded / ev.total * 80) + '%'; }, no));
-}
-// ───────── Гардероб: речі будуються в координатах моделі (glTF, мордочка дивиться в +Z), потім кріпляться до кісток ─────────
+// ───────── Гардероб ─────────
 const SLOTS = [['head','Голова'],['eyes','Очі'],['neck','Шия'],['body','Тіло']];
-const SLOT_BONE = { head:'head', eyes:'head', neck:'neck', body:'spine' };
+// a — опорна точка; w — ширина в пікселях шару «спереду»; ax/ay — яка точка картинки лягає на опору
 const ACCS = {
-  bow:      { n:'Рожевий бантик',   slot:'head', p:30,  lv:1 },
-  party:    { n:'Святковий ковпак', slot:'head', p:40,  lv:1 },
-  beanie:   { n:'Шапка з помпоном', slot:'head', p:55,  lv:1 },
-  cap:      { n:'Кепка',            slot:'head', p:60,  lv:2 },
-  flowers:  { n:'Віночок',          slot:'head', p:70,  lv:2 },
-  chef:     { n:'Ковпак кухаря',    slot:'head', p:80,  lv:2 },
-  headphones:{ n:'Навушники',       slot:'head', p:90,  lv:3 },
-  santa:    { n:'Шапка Санти',      slot:'head', p:90,  lv:3 },
-  witch:    { n:'Капелюх відьми',   slot:'head', p:100, lv:3 },
-  cowboy:   { n:'Ковбойський капелюх', slot:'head', p:110, lv:4 },
-  tophat:   { n:'Циліндр',          slot:'head', p:120, lv:4 },
-  crown:    { n:'Золота корона',    slot:'head', p:150, lv:5 },
-  halo:     { n:'Німб',             slot:'head', p:160, lv:6 },
-  glasses:  { n:'Окуляри-серця',    slot:'eyes', p:60,  lv:1 },
-  round:    { n:'Круглі окуляри',   slot:'eyes', p:50,  lv:1 },
-  sun:      { n:'Сонцезахисні',     slot:'eyes', p:80,  lv:2 },
-  star:     { n:'Окуляри-зірки',    slot:'eyes', p:90,  lv:3 },
-  monocle:  { n:'Монокль',          slot:'eyes', p:110, lv:4 },
-  collar:   { n:'Нашийник із дзвіночком', slot:'neck', p:40, lv:1 },
-  bowtie:   { n:'Метелик',          slot:'neck', p:45,  lv:1 },
-  bandana:  { n:'Бандана',          slot:'neck', p:50,  lv:1 },
-  scarf:    { n:'Шарфик',           slot:'neck', p:65,  lv:2 },
-  pearls:   { n:'Перлове намисто',  slot:'neck', p:90,  lv:3 },
-  lei:      { n:'Гавайські квіти',  slot:'neck', p:90,  lv:3 },
-  medal:    { n:'Золота медаль',    slot:'neck', p:130, lv:5 },
-  sweater:  { n:'Светр',            slot:'body', p:80,  lv:2 },
-  backpack: { n:'Рюкзачок',         slot:'body', p:90,  lv:2 },
-  cape:     { n:'Плащ супергероя',  slot:'body', p:110, lv:3 },
-  butterfly:{ n:'Крила метелика',   slot:'body', p:140, lv:4 },
-  wings:    { n:'Крила янгола',     slot:'body', p:180, lv:6 }
+  bow:       { n:'Рожевий бантик',   slot:'head', p:30,  lv:1, a:'top',  w:96,  ax:.5, ay:.5,  dx:-50, dy:6,  r:-.35 },
+  party:     { n:'Святковий ковпак', slot:'head', p:40,  lv:1, a:'top',  w:80,  ax:.5, ay:.95, dx:8,   dy:10, r:.18 },
+  beanie:    { n:'Шапка з помпоном', slot:'head', p:55,  lv:1, a:'top',  w:150, ax:.5, ay:.9,  dy:34 },
+  cap:       { n:'Кепка',            slot:'head', p:60,  lv:2, a:'top',  w:150, ax:.5, ay:.85, dy:32 },
+  flowers:   { n:'Віночок',          slot:'head', p:70,  lv:2, a:'top',  w:176, ax:.5, ay:.72, dy:30 },
+  chef:      { n:'Ковпак кухаря',    slot:'head', p:80,  lv:2, a:'top',  w:118, ax:.5, ay:.92, dy:20 },
+  headphones:{ n:'Навушники',        slot:'head', p:90,  lv:3, a:'eyes', w:292, ax:.5, ay:.72, dy:8 },
+  santa:     { n:'Шапка Санти',      slot:'head', p:90,  lv:3, a:'top',  w:152, ax:.42,ay:.9,  dy:30, r:.06 },
+  witch:     { n:'Капелюх відьми',   slot:'head', p:100, lv:3, a:'top',  w:172, ax:.5, ay:.9,  dy:20 },
+  cowboy:    { n:'Ковбойський капелюх', slot:'head', p:110, lv:4, a:'top', w:196, ax:.5, ay:.85, dy:20 },
+  tophat:    { n:'Циліндр',          slot:'head', p:120, lv:4, a:'top',  w:114, ax:.5, ay:.92, dy:14, r:.08 },
+  crown:     { n:'Золота корона',    slot:'head', p:150, lv:5, a:'top',  w:114, ax:.5, ay:.9,  dy:12 },
+  halo:      { n:'Німб',             slot:'head', p:160, lv:6, a:'top',  w:150, ax:.5, ay:.5,  dy:-52 },
+  glasses:   { n:'Окуляри-серця',    slot:'eyes', p:60,  lv:1, a:'eyes', w:236, ax:.5, ay:.5,  dy:2 },
+  round:     { n:'Круглі окуляри',   slot:'eyes', p:50,  lv:1, a:'eyes', w:236, ax:.5, ay:.5,  dy:2 },
+  sun:       { n:'Сонцезахисні',     slot:'eyes', p:80,  lv:2, a:'eyes', w:240, ax:.5, ay:.48, dy:2 },
+  star:      { n:'Окуляри-зірки',    slot:'eyes', p:90,  lv:3, a:'eyes', w:246, ax:.5, ay:.5,  dy:0 },
+  monocle:   { n:'Монокль',          slot:'eyes', p:110, lv:4, a:'eyes', w:96,  ax:.38,ay:.17, dx:54, dy:0 },
+  collar:    { n:'Нашийник із дзвіночком', slot:'neck', p:40, lv:1, a:'neck', w:150, ax:.5, ay:.3, dy:0 },
+  bowtie:    { n:'Метелик',          slot:'neck', p:45,  lv:1, a:'neck', w:108, ax:.5, ay:.5,  dy:8 },
+  bandana:   { n:'Бандана',          slot:'neck', p:50,  lv:1, a:'neck', w:152, ax:.5, ay:.15, dy:-4 },
+  scarf:     { n:'Шарфик',           slot:'neck', p:65,  lv:2, a:'neck', w:160, ax:.5, ay:.35, dy:2 },
+  pearls:    { n:'Перлове намисто',  slot:'neck', p:90,  lv:3, a:'neck', w:142, ax:.5, ay:.25, dy:-2 },
+  lei:       { n:'Гавайські квіти',  slot:'neck', p:90,  lv:3, a:'neck', w:168, ax:.5, ay:.32, dy:2 },
+  medal:     { n:'Золота медаль',    slot:'neck', p:130, lv:5, a:'neck', w:142, ax:.5, ay:.14, dy:-6 },
+  cape:      { n:'Плащ супергероя',  slot:'body', p:110, lv:3, a:'neck', w:232, ax:.5, ay:.05, dy:-4, behind:true },
+  butterfly: { n:'Крила метелика',   slot:'body', p:140, lv:4, a:'back', w:340, ax:.5, ay:.5,  dy:-10, behind:true },
+  wings:     { n:'Крила янгола',     slot:'body', p:180, lv:6, a:'back', w:360, ax:.5, ay:.55, dy:-6, behind:true }
 };
 function parseWear(w){
   const o = {}; if (!w) return o;
@@ -428,218 +274,198 @@ function parseWear(w){
   return o;
 }
 const wearStr = o => SLOTS.map(([s]) => o[s] ? s + ':' + o[s] : '').filter(Boolean).join(',');
-let tryOn = null; // {slot,id} — приміряння без купівлі
-
-const AM = (hex, r = 0.6, ex = {}) => std(hex, r, ex);
-const gold = () => AM('#ffcf4d', 0.28, { metalness:0.65 });
-function texCanvas(w, h, draw, rep){ return canvasTex(w, h, draw, rep); }
-const knitTex = (a, b) => texCanvas(64, 64, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 8); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1.5; for (let x = 0; x < w; x += 8) for (let y = 0; y < h; y += 8){ g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 8); g.lineTo(x + 8, y); g.stroke(); } }, [6, 2]);
-function heartShape(s){ const p = new T.Shape(); p.moveTo(0, -0.9*s); p.bezierCurveTo(-0.3*s, -0.6*s, -1.05*s, -0.15*s, -0.95*s, 0.35*s); p.bezierCurveTo(-0.85*s, 0.85*s, -0.2*s, 0.95*s, 0, 0.45*s); p.bezierCurveTo(0.2*s, 0.95*s, 0.85*s, 0.85*s, 0.95*s, 0.35*s); p.bezierCurveTo(1.05*s, -0.15*s, 0.3*s, -0.6*s, 0, -0.9*s); return p; }
-function starShape(r, r2){ const p = new T.Shape(); for (let i = 0; i < 10; i++){ const a = Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r2 : r; i ? p.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : p.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); } return p; }
-function rrectShape(w, h, r){ const p = new T.Shape(); p.moveTo(-w + r, -h); p.lineTo(w - r, -h); p.quadraticCurveTo(w, -h, w, -h + r); p.lineTo(w, h - r); p.quadraticCurveTo(w, h, w - r, h); p.lineTo(-w + r, h); p.quadraticCurveTo(-w, h, -w, h - r); p.lineTo(-w, -h + r); p.quadraticCurveTo(-w, -h, -w + r, -h); return p; }
-const frameOf = (shape, inner) => { const s = shape.clone ? shape : shape; s.holes = [inner]; return new T.ExtrudeGeometry(s, { depth:0.012, bevelEnabled:false, curveSegments:24 }); };
-const lensMat = (hex, op) => new T.MeshStandardMaterial({ color:C(hex), transparent:true, opacity:op, roughness:0.08, metalness:0.1, side:T.DoubleSide, depthWrite:false });
-
-// Опорні точки моделі
-const HT = new T.Vector3(0, 1.0, 0.36);               // маківка між вухами
-const EYEP = [new T.Vector3(0.112, 0.805, 0.615), new T.Vector3(-0.112, 0.805, 0.615)];
-const NECK = { p:new T.Vector3(0, 0.55, 0.26), rx:0.6, r:0.152 };   // локально: y уздовж шиї, z — уперед
-const BODY = { p:new T.Vector3(0, 0.365, 0.02) };    // тулуб уздовж z
-
-function onTop(g, dy = 0, tilt = 0.12){ g.position.copy(HT); g.position.y += dy; g.rotation.x = tilt; return g; }
-function neckGroup(){ const g = new T.Group(); g.position.copy(NECK.p); g.rotation.x = NECK.rx; return g; }
-function ring(r, tube, mat, y = 0){ const m = mesh(new T.TorusGeometry(r, tube, 10, 40).rotateX(Math.PI/2), mat, 0, y, 0); m.scale.z = 1.08; return m; }
-function glassesFrame(mk, lensGeo, lensHex, op, frameHex){
-  const g = new T.Group();
-  EYEP.forEach((e, i) => { const s = i ? -1 : 1; const f = new T.Group(); f.position.copy(e); f.rotation.y = 0.2*s;
-    f.add(mesh(mk(), AM(frameHex, 0.35))); const l = mesh(lensGeo(), lensMat(lensHex, op), 0, 0, 0.006); f.add(l); g.add(f);
-    const tm = mesh(new T.CylinderGeometry(0.008, 0.008, 0.16, 6).rotateX(Math.PI/2), AM(frameHex, 0.35), 0.222*s, 0.82, 0.53); tm.rotation.y = -0.32*s; g.add(tm); });
-  g.add(mesh(new T.CylinderGeometry(0.007, 0.007, 0.07, 6).rotateZ(Math.PI/2), AM(frameHex, 0.35), 0, 0.835, 0.632));
-  return g;
-}
-const BUILD = {
-  bow(){ const g = new T.Group(); for (const s of [-1, 1]){ const w = mesh(new T.ConeGeometry(0.06, 0.13, 14), AM('#ff6f9c', 0.55)); w.rotation.z = s*Math.PI/2; w.position.x = s*0.065; w.scale.z = 0.55; g.add(w); } g.add(mesh(new T.SphereGeometry(0.032, 12, 10), AM('#e23f71', 0.5)));
-    g.position.set(0.15, 0.97, 0.47); g.rotation.set(0.2, 0, -0.55); return g; },
-  party(){ const g = new T.Group(); const tx = texCanvas(64, 64, (c, w, h) => { c.fillStyle = '#7fd1ff'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff7aa5'; for (let i = -64; i < 64; i += 16){ c.beginPath(); c.moveTo(i, h); c.lineTo(i + 8, h); c.lineTo(i + 8 + 64, 0); c.lineTo(i + 64, 0); c.fill(); } c.fillStyle = '#ffd34d'; for (let i = 0; i < 9; i++){ c.beginPath(); c.arc((i*23) % 64, (i*37) % 64, 3, 0, 7); c.fill(); } }, [2, 1]);
-    g.add(mesh(new T.ConeGeometry(0.085, 0.24, 28, 1, true).translate(0, 0.12, 0), new T.MeshStandardMaterial({ map:tx, roughness:0.6, side:T.DoubleSide }), 0, 0, 0, true));
-    g.add(mesh(new T.SphereGeometry(0.035, 12, 10), AM('#ffd34d', 0.8), 0, 0.245, 0)); g.add(mesh(new T.TorusGeometry(0.085, 0.012, 8, 28).rotateX(Math.PI/2), AM('#ffffff', 0.9)));
-    onTop(g, 0.01, 0.05); g.position.x = 0.02; g.rotation.z = -0.22; return g; },
-  beanie(){ const g = new T.Group(); const tx = knitTex('#ff8a65', '#fff1e6');
-    const d = mesh(new T.SphereGeometry(0.15, 32, 16, 0, Math.PI*2, 0, Math.PI/2), new T.MeshStandardMaterial({ map:tx, roughness:1 }), 0, 0, 0, true); d.scale.set(1.05, 0.85, 1.05); g.add(d);
-    g.add(mesh(new T.TorusGeometry(0.155, 0.03, 10, 40).rotateX(Math.PI/2), AM('#fff1e6', 1))); g.add(mesh(new T.SphereGeometry(0.05, 14, 12), AM('#fff1e6', 1), 0, 0.14, 0));
-    g.scale.setScalar(1.08); return onTop(g, -0.025, 0.1); },
-  cap(){ const g = new T.Group(); const d = mesh(new T.SphereGeometry(0.135, 32, 14, 0, Math.PI*2, 0, Math.PI/2), AM('#e8473f', 0.7), 0, 0, 0, true); d.scale.y = 0.7; g.add(d);
-    const v = mesh(new T.CylinderGeometry(0.12, 0.12, 0.012, 32, 1, false, -Math.PI/2, Math.PI), AM('#ffffff', 0.7), 0, 0.005, 0.07, true); v.scale.z = 1.25; g.add(v);
-    g.add(mesh(new T.SphereGeometry(0.018, 8, 6), AM('#ffffff'), 0, 0.094, 0)); g.scale.setScalar(1.15); return onTop(g, 0.005, 0.15); },
-  flowers(){ const g = new T.Group(); g.add(mesh(new T.TorusGeometry(0.135, 0.011, 8, 40).rotateX(Math.PI/2), AM('#5f9b56', 0.8)));
-    const cols = ['#ff8fb2','#ffffff','#ffd34d','#c6a8ff','#ff8a65'];
-    for (let i = 0; i < 10; i++){ const a = i/10*Math.PI*2, f = new T.Group(); f.position.set(Math.cos(a)*0.135, 0.012, Math.sin(a)*0.135);
-      for (let k = 0; k < 5; k++){ const pe = mesh(new T.SphereGeometry(0.019, 8, 6), AM(cols[i % 5], 0.7), Math.cos(k*1.256)*0.019, 0, Math.sin(k*1.256)*0.019); pe.scale.y = 0.5; f.add(pe); }
-      f.add(mesh(new T.SphereGeometry(0.012, 8, 6), AM('#ffd34d', 0.6), 0, 0.006, 0)); g.add(f); }
-    g.scale.setScalar(1.2); return onTop(g, 0.012, 0.12); },
-  chef(){ const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.1, 0.105, 0.1, 28).translate(0, 0.05, 0), AM('#ffffff', 0.9), 0, 0, 0, true));
-    for (let i = 0; i < 6; i++){ const a = i/6*Math.PI*2; g.add(mesh(new T.SphereGeometry(0.065, 14, 10), AM('#ffffff', 0.9), Math.cos(a)*0.06, 0.15, Math.sin(a)*0.06, true)); }
-    g.add(mesh(new T.SphereGeometry(0.075, 14, 10), AM('#ffffff', 0.9), 0, 0.18, 0, true)); return onTop(g, -0.01, 0.06); },
-  headphones(){ const g = new T.Group(); const band = mesh(new T.TorusGeometry(0.3, 0.022, 10, 40, Math.PI), AM('#ff8fb2', 0.5), 0, 0.77, 0.37); g.add(band);
-    for (const s of [-1, 1]){ const cup = mesh(new T.CylinderGeometry(0.075, 0.075, 0.06, 24).rotateZ(Math.PI/2), AM('#7fd1c8', 0.5), 0.3*s, 0.77, 0.37, true); g.add(cup); g.add(mesh(new T.CylinderGeometry(0.06, 0.06, 0.02, 24).rotateZ(Math.PI/2), AM('#ffffff', 0.6), 0.335*s, 0.77, 0.37)); }
-    return g; },
-  santa(){ const g = new T.Group(); const top = new T.Group(); top.add(mesh(new T.ConeGeometry(0.11, 0.2, 28, 1, true).translate(0, 0.1, 0), AM('#e8323f', 0.8, { side:T.DoubleSide }), 0, 0, 0, true));
-    const tip = mesh(new T.ConeGeometry(0.045, 0.12, 16).translate(0, 0.06, 0), AM('#e8323f', 0.8), 0, 0.17, 0); tip.rotation.z = -1.0; top.add(tip);
-    top.add(mesh(new T.SphereGeometry(0.035, 12, 10), AM('#ffffff', 1), 0.1, 0.22, 0)); g.add(top);
-    g.add(mesh(new T.TorusGeometry(0.11, 0.035, 12, 36).rotateX(Math.PI/2), AM('#ffffff', 1))); onTop(g, -0.01, 0.1); g.rotation.z = -0.15; return g; },
-  witch(){ const g = new T.Group(); const pur = AM('#6b4fa8', 0.7); g.add(mesh(new T.CylinderGeometry(0.21, 0.21, 0.012, 40), pur, 0, 0, 0, true));
-    g.add(mesh(new T.CylinderGeometry(0.06, 0.1, 0.18, 28).translate(0, 0.09, 0), pur, 0, 0, 0, true));
-    const tip = mesh(new T.ConeGeometry(0.06, 0.16, 20).translate(0, 0.08, 0), pur, 0, 0.175, 0); tip.rotation.z = 0.6; g.add(tip);
-    g.add(mesh(new T.CylinderGeometry(0.101, 0.103, 0.03, 28, 1, true), AM('#ffcf4d', 0.5), 0, 0.03, 0)); g.add(mesh(new T.BoxGeometry(0.035, 0.03, 0.01), gold(), 0, 0.03, 0.103));
-    return onTop(g, 0.01, 0.12); },
-  cowboy(){ const g = new T.Group(); const br = AM('#a0673a', 0.85); const brim = mesh(new T.CylinderGeometry(0.22, 0.22, 0.012, 40), br, 0, 0, 0, true); brim.scale.set(1.1, 1, 0.85); g.add(brim);
-    for (const s of [-1, 1]){ const c = mesh(new T.CylinderGeometry(0.06, 0.06, 0.012, 20, 1, false, 0, Math.PI), br, 0.24*s, 0.04, 0); c.rotation.set(Math.PI/2, 0, s*Math.PI/2); c.scale.set(1, 1, 2.6); g.add(c); }
-    const cr = mesh(new T.CylinderGeometry(0.09, 0.11, 0.12, 28).translate(0, 0.06, 0), br, 0, 0, 0, true); cr.scale.z = 0.85; g.add(cr);
-    g.add(mesh(new T.CylinderGeometry(0.112, 0.112, 0.025, 28, 1, true), AM('#5b3018', 0.6), 0, 0.02, 0)); return onTop(g, 0.0, 0.12); },
-  tophat(){ const g = new T.Group(); const bl = AM('#2b2230', 0.45); g.add(mesh(new T.CylinderGeometry(0.16, 0.16, 0.012, 36), bl, 0, 0, 0, true));
-    g.add(mesh(new T.CylinderGeometry(0.095, 0.09, 0.2, 32).translate(0, 0.1, 0), bl, 0, 0, 0, true)); g.add(mesh(new T.CylinderGeometry(0.092, 0.092, 0.035, 32, 1, true), AM('#e8323f', 0.5), 0, 0.03, 0));
-    onTop(g, 0.0, 0.1); g.rotation.z = 0.15; return g; },
-  crown(){ const g = new T.Group(); g.add(mesh(new T.CylinderGeometry(0.105, 0.115, 0.065, 28, 1, true).translate(0, 0.032, 0), AM('#ffcf4d', 0.28, { metalness:0.65, side:T.DoubleSide }), 0, 0, 0, true));
-    for (let i = 0; i < 6; i++){ const a = i/6*Math.PI*2, sp = mesh(new T.ConeGeometry(0.024, 0.075, 6), gold(), Math.sin(a)*0.108, 0.1, Math.cos(a)*0.108); g.add(sp); g.add(mesh(new T.SphereGeometry(0.012, 8, 6), gold(), Math.sin(a)*0.108, 0.14, Math.cos(a)*0.108)); }
-    g.add(mesh(new T.SphereGeometry(0.02, 10, 8), AM('#ff3d7a', 0.15), 0, 0.035, 0.115)); g.add(mesh(new T.SphereGeometry(0.016, 10, 8), AM('#4fb3ff', 0.15), 0.08, 0.035, 0.08));
-    return onTop(g, -0.005, 0.1); },
-  halo(){ const g = new T.Group(); g.add(mesh(new T.TorusGeometry(0.12, 0.016, 10, 40).rotateX(Math.PI/2), new T.MeshStandardMaterial({ color:C('#ffe27a'), emissive:C('#ffd34d'), emissiveIntensity:0.9, roughness:0.3 }))); return onTop(g, 0.16, 0.12); },
-  glasses(){ return glassesFrame(() => frameOf(heartShape(0.085), heartShape(0.066)), () => new T.ShapeGeometry(heartShape(0.07)), '#ff7aa5', 0.4, '#ff2d6f'); },
-  round(){ return glassesFrame(() => new T.TorusGeometry(0.08, 0.008, 8, 32), () => new T.CircleGeometry(0.078, 28), '#dff3ff', 0.18, '#5b3b2a'); },
-  sun(){ return glassesFrame(() => frameOf(rrectShape(0.09, 0.07, 0.03), rrectShape(0.078, 0.058, 0.024)), () => new T.ShapeGeometry(rrectShape(0.08, 0.06, 0.025)), '#1b1f2a', 0.88, '#1b1b1b'); },
-  star(){ return glassesFrame(() => frameOf(starShape(0.1, 0.05), starShape(0.082, 0.04)), () => new T.ShapeGeometry(starShape(0.086, 0.043)), '#ffe066', 0.4, '#ffb21a'); },
-  monocle(){ const g = new T.Group(); const e = EYEP[1]; const f = new T.Group(); f.position.copy(e); f.rotation.y = -0.2;
-    f.add(mesh(new T.TorusGeometry(0.085, 0.01, 8, 32), gold())); f.add(mesh(new T.CircleGeometry(0.08, 28), lensMat('#e6f6ff', 0.2), 0, 0, 0.004)); g.add(f);
-    const pts = [new T.Vector3(e.x - 0.06, e.y - 0.06, e.z), new T.Vector3(e.x - 0.11, e.y - 0.2, e.z - 0.05), new T.Vector3(e.x - 0.13, e.y - 0.3, e.z - 0.12)];
-    g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 20, 0.004, 5), gold())); return g; },
-  collar(){ const g = neckGroup(); g.add(ring(NECK.r, 0.024, AM('#6f83cf', 0.6), 0));
-    g.add(mesh(new T.SphereGeometry(0.036, 14, 12), AM('#ffcf4d', 0.25, { metalness:0.7 }), 0, -0.035, NECK.r*1.08 + 0.02, true)); return g; },
-  bowtie(){ const g = neckGroup(); g.add(ring(NECK.r, 0.012, AM('#d8344a', 0.6), 0));
-    const tx = texCanvas(32, 32, (c, w, h) => { c.fillStyle = '#d8344a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; for (const [x, y] of [[6,6],[22,10],[12,22],[26,26]]){ c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); } });
-    const bt = new T.Group(); bt.position.set(0, -0.01, NECK.r*1.08 + 0.015); const m = new T.MeshStandardMaterial({ map:tx, roughness:0.6 });
-    for (const s of [-1, 1]){ const w = mesh(new T.ConeGeometry(0.05, 0.1, 4), m); w.rotation.z = s*Math.PI/2; w.position.x = s*0.05; w.scale.z = 0.5; bt.add(w); }
-    bt.add(mesh(new T.SphereGeometry(0.022, 10, 8), m)); g.add(bt); return g; },
-  bandana(){ const g = neckGroup(); const red = AM('#e8473f', 0.8, { side:T.DoubleSide }); g.add(ring(NECK.r, 0.02, red, 0));
-    const tri = mesh(new T.ConeGeometry(0.11, 0.15, 3, 1), red, 0, -0.06, NECK.r*1.08 + 0.005); tri.rotation.set(Math.PI, Math.PI/2, 0); tri.scale.set(0.25, 1, 1.2); g.add(tri);
-    for (let i = 0; i < 6; i++) g.add(mesh(new T.SphereGeometry(0.008, 6, 4), AM('#ffffff'), (i % 3 - 1)*0.03, -0.04 - Math.floor(i/3)*0.04, NECK.r*1.08 + 0.03)); return g; },
-  scarf(){ const g = neckGroup(); const tx = knitTex('#2fb5a8', '#e9fbf8'); const m = new T.MeshStandardMaterial({ map:tx, roughness:1 });
-    g.add(ring(NECK.r + 0.01, 0.045, m, 0));
-    for (const [x, rz, len] of [[0.05, 0.12, 0.16], [0.09, 0.32, 0.13]]){ const t = mesh(new T.BoxGeometry(0.06, len, 0.022).translate(0, -len/2, 0), m, x, -0.02, NECK.r + 0.04, true); t.rotation.z = rz; g.add(t); } return g; },
-  pearls(){ const g = neckGroup(); const m = AM('#fff8f0', 0.2, { metalness:0.15 });
-    for (let i = 0; i < 26; i++){ const a = i/26*Math.PI*2; g.add(mesh(new T.SphereGeometry(0.019, 10, 8), m, Math.sin(a)*NECK.r*1.06, -0.03 - Math.max(0, Math.cos(a))*0.04, Math.cos(a)*NECK.r*1.12)); } return g; },
-  lei(){ const g = neckGroup(); const cols = ['#ff6f9c','#ffd34d','#ff8a65','#ffffff','#c6a8ff'];
-    for (let i = 0; i < 22; i++){ const a = i/22*Math.PI*2; const f = mesh(new T.IcosahedronGeometry(0.03, 0), AM(cols[i % 5], 0.8), Math.sin(a)*(NECK.r + 0.02), -0.02 - Math.max(0, Math.cos(a))*0.05, Math.cos(a)*(NECK.r + 0.03)); f.rotation.set(i, i*2, 0); g.add(f); } return g; },
-  medal(){ const g = neckGroup(); g.add(ring(NECK.r, 0.014, AM('#3f6fe0', 0.6), 0));
-    const md = new T.Group(); md.position.set(0, -0.11, NECK.r + 0.035);
-    md.add(mesh(new T.CylinderGeometry(0.055, 0.055, 0.014, 32).rotateX(Math.PI/2), gold())); const st = mesh(new T.ExtrudeGeometry(starShape(0.032, 0.015), { depth:0.006, bevelEnabled:false }), AM('#ffb21a', 0.3, { metalness:0.6 }), 0, 0, 0.007); md.add(st);
-    md.add(mesh(new T.BoxGeometry(0.03, 0.09, 0.008), AM('#3f6fe0', 0.6), 0, 0.075, -0.005)); g.add(md); return g; },
-  sweater(){ const g = new T.Group(); g.position.copy(BODY.p); const tx = knitTex('#ff9fbf', '#ffffff'); const m = new T.MeshStandardMaterial({ map:tx, roughness:1, side:T.DoubleSide });
-    const c = mesh(new T.CylinderGeometry(0.152, 0.152, 0.34, 32, 1, true).rotateX(Math.PI/2), m, 0, 0, 0.0, true); c.scale.set(1, 0.84, 1); g.add(c);
-    for (const z of [-0.17, 0.17]){ const r = mesh(new T.TorusGeometry(0.152, 0.018, 8, 36), AM('#ff7aa5', 1), 0, 0, z); r.scale.set(1, 0.84, 1); g.add(r); } return g; },
-  backpack(){ const g = new T.Group(); g.position.copy(BODY.p); const y = AM('#ffc94d', 0.7);
-    const b = mesh(new T.BoxGeometry(0.2, 0.13, 0.2), y, 0, 0.16, -0.04, true); g.add(b);
-    g.add(mesh(new T.BoxGeometry(0.12, 0.05, 0.12), AM('#ff8a65', 0.7), 0, 0.13, -0.135));
-    for (const z of [0.04, -0.12]){ const r = mesh(new T.TorusGeometry(0.145, 0.012, 6, 32), AM('#ff8a65', 0.7), 0, 0.0, z); r.scale.set(1, 0.84, 1); g.add(r); } return g; },
-  cape(){ const g = new T.Group(); g.position.copy(BODY.p);
-    const c = mesh(new T.CylinderGeometry(0.168, 0.19, 0.46, 32, 1, true, Math.PI - 1.75, 3.5).rotateX(Math.PI/2), AM('#e8323f', 0.7, { side:T.DoubleSide }), 0, 0.005, -0.06, true); c.rotation.x = -0.12; c.scale.set(1.05, 0.9, 1); g.add(c);
-    g.add(mesh(new T.SphereGeometry(0.03, 12, 10), gold(), 0, 0.145, 0.19)); const st = mesh(new T.ExtrudeGeometry(starShape(0.06, 0.028), { depth:0.004, bevelEnabled:false }), AM('#ffd34d', 0.5), 0, 0.175, -0.06); st.rotation.x = -Math.PI/2; g.add(st); return g; },
-  butterfly(){ const g = new T.Group(); g.position.set(0, 0.5, 0.06); g.scale.setScalar(1.7);
-    const tx = texCanvas(128, 128, (c, w, h) => { const gr = c.createRadialGradient(64, 64, 5, 64, 64, 64); gr.addColorStop(0, '#ffd34d'); gr.addColorStop(0.5, '#ff8fb2'); gr.addColorStop(1, '#7b5fe0'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.8)'; for (const [x, y, r] of [[40,40,8],[90,50,6],[60,90,7]]){ c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
-    const m = new T.MeshStandardMaterial({ map:tx, roughness:0.5, side:T.DoubleSide, transparent:true, opacity:0.92 });
-    for (const s of [-1, 1]){ const w = new T.Group(); w.rotation.set(0, 0, s*0.55); const a = mesh(new T.CircleGeometry(0.11, 24), m, 0.1*s, 0.07, 0.02); a.scale.set(1, 1.25, 1); a.rotation.x = -0.55; const b = mesh(new T.CircleGeometry(0.075, 20), m, 0.08*s, 0.04, -0.11); b.rotation.x = -0.75; w.add(a, b); g.add(w); }
-    return g; },
-  wings(){ const g = new T.Group(); g.position.set(0, 0.48, 0.08); g.scale.setScalar(1.6); const m = AM('#ffffff', 0.55, { emissive:C('#fff3d6'), emissiveIntensity:0.25 });
-    for (const s of [-1, 1]){ const w = new T.Group(); w.position.x = 0.06*s; w.rotation.set(-0.35, 0, s*0.75);
-      for (let k = 0; k < 4; k++){ const f = mesh(new T.SphereGeometry(0.06, 14, 10), m, 0.05*s + k*0.035*s, 0.06 + k*0.045, -0.05 - k*0.035, true); f.scale.set(0.35, 1.1 + k*0.35, 2.0 - k*0.25); w.add(f); }
-      g.add(w); }
-    return g; }
-};
-const ACC = {};
-function buildAccessories(){
-  model.updateMatrixWorld(true);
-  for (const id in ACCS){
-    const g = BUILD[id](); g.visible = false; g.traverse(o => { if (o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
-    model.add(g); g.updateMatrixWorld(true);
-    const bone = model.getObjectByName(SLOT_BONE[ACCS[id].slot]); if (bone) bone.attach(g);
-    ACC[id] = g;
+let tryOn = null, WORN = {};
+function wear(){ WORN = parseWear(S.wear); if (tryOn) WORN[tryOn.slot] = tryOn.id; }
+const thumbOf = id => AP + 'acc/' + id + '.webp';
+function drawAcc(id, view, opt = {}){
+  const c = ACCS[id], im = IMG['acc/' + id]; if (!c || !im) return;
+  const R = RIG[view], anc = R[c.a] || R.top;
+  let w = c.w, dx = c.dx || 0, dy = c.dy || 0, r = c.r || 0, sx = 1;
+  if (view === 'side'){
+    if (c.slot === 'eyes') return;
+    if (c.slot === 'head'){ w *= .9; dx *= .5; r -= .12; if (c.a === 'eyes'){ dx = 10; dy += 70; w *= .8; } }
+    if (c.slot === 'neck'){ sx = .55; r = -.38; w *= .95; }
+    if (c.slot === 'body'){ if (id === 'cape'){ sx = .5; r = -1.38; } else { w *= .78; sx = .8; } }
   }
-  wear();
+  if (view === 'back'){ if (c.slot === 'eyes') return; if (c.a === 'eyes' && id !== 'headphones') return; dx *= -1; r *= -1; }
+  const h = w * im.height / im.width;
+  ctx.save(); ctx.translate(anc[0] + dx, anc[1] + dy); if (r) ctx.rotate(r); if (sx !== 1) ctx.scale(sx, 1);
+  if (opt.alpha != null) ctx.globalAlpha *= opt.alpha;
+  ctx.drawImage(im, -w * c.ax, -h * c.ay, w, h); ctx.restore();
 }
-function wear(){ const w = parseWear(S.wear); if (tryOn) w[tryOn.slot] = tryOn.id; for (const k in ACC) ACC[k].visible = Object.values(w).includes(k); }
 
-// мініатюри речей для гардероба (рендер справжньої 3D-речі)
-const THUMB = {};
-let thumbRT = null, thumbCv = null;
-function thumbOf(id){
-  if (THUMB[id] != null) return THUMB[id];
-  try {
-    const N = 128;
-    if (!thumbRT){ thumbRT = new T.WebGLRenderTarget(N, N); thumbRT.texture.encoding = T.sRGBEncoding; thumbCv = document.createElement('canvas'); thumbCv.width = thumbCv.height = N; }
-    const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x8a6a7a, 1.1)); const dl = new T.DirectionalLight(0xffffff, 0.9); dl.position.set(1, 2, 3); sc.add(dl);
-    const g = BUILD[id](); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); if (ACCS[id].slot === 'neck') g.rotation.x = 0.35;
-    const box = new T.Box3().setFromObject(g), c = box.getCenter(new T.Vector3()), s = box.getSize(new T.Vector3()).length();
-    g.position.sub(c); const pv = new T.Group(); pv.add(g); pv.rotation.set(0.25, -0.5, 0); sc.add(pv);
-    const cam = new T.PerspectiveCamera(30, 1, 0.01, 10); cam.position.set(0, 0, s*1.75); cam.lookAt(0, 0, 0);
-    const prevCol = renderer.getClearColor(new T.Color()), prevA = renderer.getClearAlpha(), sh = renderer.shadowMap.enabled;
-    renderer.shadowMap.enabled = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(thumbRT); renderer.clear(); renderer.render(sc, cam);
-    const px = new Uint8Array(N*N*4); renderer.readRenderTargetPixels(thumbRT, 0, 0, N, N, px);
-    renderer.setRenderTarget(null); renderer.setClearColor(prevCol, prevA); renderer.shadowMap.enabled = sh;
-    const cx = thumbCv.getContext('2d'), im = cx.createImageData(N, N);
-    for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y)*N*4, (N - y)*N*4), y*N*4);
-    cx.clearRect(0, 0, N, N); cx.putImageData(im, 0, 0); THUMB[id] = thumbCv.toDataURL('image/png');
-    g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-  } catch(e){ console.warn(e); THUMB[id] = ''; }
-  return THUMB[id];
+// ───────── Світ: підлога, глибина, камера ─────────
+const FLOOR = { x0:130, x1:734, y0:800, y1:1250 };
+const depth = y => 0.62 + 0.3 * (y - 800) / 520;
+const CS = 1.28;
+const SPOT = {
+  food:  { x:160, y:1070, w:170, img:'bowl_food' },
+  water: { x:330, y:1095, w:165, img:'bowl_water' },
+  bed:   { x:600, y:890,  w:390, img:'bed', split:.48 },
+  tub:   { x:432, y:1150, w:470, img:'tub', split:.42, show:0 },
+  yarn:  { x:560, y:1160, w:105, img:'yarn', rot:0 },
+  mouse: { x:0, y:0, w:120, img:'mouse', show:0, dir:1 },
+  wand:  { x:0, y:0, show:0 },
+  dot:   { x:0, y:0, show:0 },
+  brush: { x:0, y:0, show:0, rot:0 }
+};
+const CAM = { x:432, y:768, z:1, tx:432, ty:768, tz:1, focus:null };
+let BS = 1, VW = 390, VH = 844, DPR = 1;
+function resize(){
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(VW * DPR); canvas.height = Math.round(VH * DPR); canvas.style.width = VW + 'px'; canvas.style.height = VH + 'px';
+  BS = Math.max(VW / W0, VH / H0);
+  const hw = VW / (2 * BS); FLOOR.x0 = Math.max(110, 432 - hw + 175); FLOOR.x1 = Math.min(754, 432 + hw - 175);
 }
-// ───────── Рух і ШІ ─────────
+addEventListener('resize', resize); resize();
+function clampCam(){
+  const hw = VW / (2 * BS * CAM.z), hh = VH / (2 * BS * CAM.z);
+  CAM.x = Math.min(W0 - hw, Math.max(hw, CAM.x)); CAM.y = Math.min(H0 - hh, Math.max(hh, CAM.y));
+}
+const toScreen = (x, y) => [(x - CAM.x) * BS * CAM.z + VW / 2, (y - CAM.y) * BS * CAM.z + VH / 2];
+const toWorld = (sx, sy) => [(sx - VW / 2) / (BS * CAM.z) + CAM.x, (sy - VH / 2) / (BS * CAM.z) + CAM.y];
+
+// ───────── Котик: стан і анімації ─────────
+const P = { x:432, y:1060, z:0, view:'front', dir:-1, anim:'idle', t0:0, target:null, speed:0, onArrive:null, run:false, jump:null, mode:'idle', inBed:false, inTub:false, phase:0, faceTo:null };
+let cat = null, curA = 'Idle', blinkAt = 0;
+const nowS = () => performance.now() / 1000;
+const ANIM_OF = { Idle:'idle', Sit:'idle', Eat:'eat', Drink:'drink', Sleep:'sleep', Happy:'happy', Sad:'sad', Angry:'angry', Petting:'petting', Play:'play', Bath:'bath', Walk:'walk', Run:'run', Jump:'jump' };
+function playA(name){ curA = name; P.anim = ANIM_OF[name] || 'idle'; P.t0 = nowS(); if (!['walk','run','jump'].includes(P.anim)) P.view = 'front'; }
+const restAnim = () => (S.mood < 30 || S.health < 40) ? 'Sad' : 'Idle';
+function faceTo(){ /* у 2D котик повертається до глядача сам */ }
 let busy = false;
-const inObstacle = (x, z) => OBST.some(o => Math.hypot(x - o.x, z - o.z) < o.r);
-function goTo(x, z, run = false, opts = {}){
-  x = clamp(x, -RX + 0.45, RX - 0.45); z = clamp(z, -RZ + 0.45, RZ - 0.45);
-  return new Promise(res => { P.target = new T.Vector2(x, z); P.speed = run ? 1.45 : 0.55; P.onArrive = res; P.ignore = opts.ignore; P.timeout = performance.now() + 14000; playA(run ? 'Run' : 'Walk', 0.25, false, run ? 1.1 : 1.15); });
+function goTo(x, y, run = false){
+  x = clamp(x, FLOOR.x0, FLOOR.x1); y = clamp(y, FLOOR.y0, FLOOR.y1);
+  return new Promise(res => { P.target = { x, y }; P.run = run; P.onArrive = res; P.timeout = performance.now() + 15000; playA(run ? 'Run' : 'Walk'); });
 }
-function faceTo(x, z){ P.faceTo = Math.atan2(x - P.x, z - P.z); }
-async function doA(name, ms, opts = {}){ playA(name, opts.fade ?? 0.3, !!opts.once, opts.speed || 1); await sleepMs(ms); }
-function jumpTo(x, z, h = 0.45, ms = 700, endY = 0){
-  return new Promise(res => { const x0 = P.x, z0 = P.z, y0 = P.y, t0 = performance.now(); faceTo(x, z); P.target = null; playA('Jump', 0.12, true, 1.35); P.jumpT = { step(now){ const k = Math.min(1, (now - t0) / ms); P.x = x0 + (x - x0)*k; P.z = z0 + (z - z0)*k; P.y = y0 + (endY - y0)*k + 4*h*k*(1-k); if (k >= 1){ P.jumpT = null; res(); } } }; });
+async function doA(name, ms){ playA(name); await sleepMs(ms); }
+function jumpTo(x, y, h = 120, ms = 650){
+  return new Promise(res => { const x0 = P.x, y0 = P.y, t0 = performance.now(); P.target = null; if (Math.abs(x - x0) > 20){ P.view = 'side'; P.dir = x > x0 ? 1 : -1; } playA('Jump'); if (Math.abs(x - x0) > 20){ P.view = 'side'; }
+    P.jump = { step(now){ const k = Math.min(1, (now - t0) / ms); P.x = x0 + (x - x0) * k; P.y = y0 + (y - y0) * k; P.z = 4 * h * k * (1 - k); if (k >= 1){ P.jump = null; P.z = 0; res(); } } }; });
 }
 function updateCat(dt, now){
-  if (!cat) return;
-  if (P.jumpT) P.jumpT.step(now);
-  else if (P.target){
-    const dx = P.target.x - P.x, dz = P.target.y - P.z, d = Math.hypot(dx, dz);
-    if (d < 0.06 || now > P.timeout){ P.target = null; const cb = P.onArrive; P.onArrive = null; cb && cb(); }
-    else {
-      let vx = dx / d, vz = dz / d;
-      for (const o of OBST){ if (o.id && o.id === P.ignore) continue; const ox = P.x - o.x, oz = P.z - o.z, od = Math.hypot(ox, oz), m = o.r + 0.35; if (od < m && od > 1e-3){ const w = (m - od) / m * 2.2; vx += ox/od*w; vz += oz/od*w; } }
-      const vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
-      const step = Math.min(d, P.speed * dt); P.x += vx * step; P.z += vz * step;
-      P.faceTo = Math.atan2(vx, vz);
-    }
-  }
-  if (P.faceTo != null){ const d = ((P.faceTo - P.heading + Math.PI) % (Math.PI*2) + Math.PI*2) % (Math.PI*2) - Math.PI; P.heading += d * Math.min(1, dt * 9); }
-  cat.position.set(P.x, P.y, P.z); cat.rotation.y = P.heading;
+  if (P.jump){ P.jump.step(now); return; }
+  if (!P.target) return;
+  const dx = P.target.x - P.x, dy = P.target.y - P.y, d = Math.hypot(dx, dy);
+  if (d < 4 || now > P.timeout){ P.target = null; const cb = P.onArrive; P.onArrive = null; if (!busy || cb) {} cb && cb(); if (!P.target && (P.anim === 'walk' || P.anim === 'run')) playA('Idle'); return; }
+  const sp = (P.run ? 430 : 190) * depth(P.y), st = Math.min(d, sp * dt);
+  P.x += dx / d * st; P.y += dy / d * st; P.phase += st / (P.run ? 34 : 26);
+  if (Math.abs(dx) > Math.abs(dy) * 0.7){ P.view = 'side'; P.dir = dx > 0 ? 1 : -1; } else P.view = dy < 0 ? 'back' : 'front';
 }
+function catBox(){ const s = CS * depth(P.y), w = P.view === 'side' ? 260 : 150, sk = (P.inBed ? 175 : P.inTub ? 150 : 0) * s; return { x0:P.x - w * s, x1:P.x + w * s, y0:P.y - P.z * s - 560 * s + sk, y1:P.y - P.z * s + sk }; }
+function headWorld(){ const s = CS * depth(P.y); return [P.x, P.y - P.z * s - ((P.view === 'side' ? 470 : 480) - (P.inBed ? 175 : P.inTub ? 150 : 0)) * s]; }
+
+function drawImgAt(k, x, y){ const im = IMG[k]; if (im) ctx.drawImage(im, x, y); }
+function drawCat(T){
+  if (!IMG['cat/f_body']) return;
+  const s = CS * depth(P.y), t = T - P.t0, a = P.anim;
+  let view = P.view, expr = 'normal', hDy = 0, hRot = 0, sy = 1, sxk = 1, rot = 0, ox = 0, oz = 0, leg = 0, tail = Math.sin(T * 2.6) * .1;
+  // моргання
+  if (T > blinkAt + .13){ blinkAt = T + rnd(2.5, 5.5); }
+  if (a === 'idle'){ sy = 1 + .012 * Math.sin(T * 2.2); hRot = Math.sin(T * .7) * .035; }
+  else if (a === 'walk' || a === 'run'){ const ph = P.phase; leg = Math.sin(ph) * (a === 'run' ? .42 : .28); oz = Math.abs(Math.sin(ph)) * (a === 'run' ? 14 : 7); tail = Math.sin(ph * .5) * .16 - .04; if (view !== 'side') rot = Math.sin(ph) * .045; }
+  else if (a === 'jump'){ sy = P.z > 5 ? 1.06 : .94; leg = -.25; tail = .2; if (view === 'front') expr = 'happy'; }
+  else if (a === 'eat' || a === 'drink'){ hDy = 26 + 12 * Math.sin(t * 9); hRot = Math.sin(t * 4.5) * .04; expr = Math.floor(t / .7) % 2 ? 'sleepy' : 'normal'; }
+  else if (a === 'sleep'){ expr = 'sleepy'; sy = 1 + .025 * Math.sin(T * 1.4); hRot = .1; hDy = 10; }
+  else if (a === 'happy'){ expr = 'happy'; oz = Math.abs(Math.sin(t * 7.5)) * 26; sy = 1 + .03 * Math.sin(t * 15); }
+  else if (a === 'sad'){ hDy = 12; hRot = .13; sy = .985; }
+  else if (a === 'angry'){ expr = 'angry'; ox = Math.sin(t * 42) * 5; sy = 1.03; }
+  else if (a === 'petting'){ expr = 'sleepy'; rot = Math.sin(t * 3.2) * .045; hRot = Math.sin(t * 3.2) * .08; }
+  else if (a === 'play'){ expr = 'happy'; oz = Math.abs(Math.sin(t * 6)) * 34; rot = Math.sin(t * 3) * .07; }
+  else if (a === 'bath'){ expr = Math.floor(t / 1.1) % 2 ? 'sleepy' : 'happy'; rot = Math.sin(t * 2.5) * .05; }
+  if (view === 'front' && expr === 'normal' && (blinkAt - T) < .13 && a !== 'walk' && a !== 'run') expr = 'sleepy';
+  const R = RIG[view];
+  // тінь
+  if (!P.inBed && !P.inTub){
+    ctx.save(); ctx.translate(P.x, P.y); ctx.scale(s, s * .28); ctx.globalAlpha = .22 * Math.max(.3, 1 - P.z / 260);
+    const g = ctx.createRadialGradient(0, 0, 10, 0, 0, view === 'side' ? 240 : 150); g.addColorStop(0, '#4a2a5a'); g.addColorStop(1, 'rgba(74,42,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, view === 'side' ? 240 : 150, 0, 7); ctx.fill(); ctx.restore();
+  }
+  ctx.save();
+  if (P.inBed || P.inTub){ const sp = P.inBed ? SPOT.bed : SPOT.tub; ctx.beginPath(); ctx.rect(P.x - 600, 0, 1200, sp.y - (P.inBed ? 12 : 75 * depth(sp.y))); ctx.clip(); oz -= P.inBed ? 175 : 150; }
+  ctx.translate(P.x + ox * s, P.y - (P.z + oz) * s); ctx.rotate(rot); ctx.scale(s, s);
+  if (view === 'side' && P.dir === 1) ctx.scale(-1, 1);
+  ctx.scale(sxk, sy);
+  ctx.translate(-R.foot[0], -R.foot[1]);
+  const W = WORN, body = W.body;
+  if (view === 'front'){
+    if (body && ACCS[body].behind) drawAcc(body, 'front');
+    drawImgAt('cat/f_body', 0, 0);
+    if (W.neck) drawAcc(W.neck, 'front');
+    ctx.save(); ctx.translate(R.pivot[0], R.pivot[1]); ctx.rotate(hRot); ctx.translate(-R.pivot[0], -R.pivot[1] - 0); ctx.translate(0, hDy);
+    if (expr === 'normal') drawImgAt('cat/f_head', 0, 0);
+    else { const e = EXPR[expr], im = IMG['cat/h_' + expr]; if (im) ctx.drawImage(im, e.x, e.y, im.width * e.s, im.height * e.s); }
+    if (a === 'sad'){ ctx.fillStyle = 'rgba(120,190,255,.85)'; const ty = 215 + (t * 40 % 40); ctx.beginPath(); ctx.ellipse(92, ty, 5, 8, 0, 0, 7); ctx.fill(); }
+    if (W.eyes) drawAcc(W.eyes, 'front');
+    if (W.head) drawAcc(W.head, 'front');
+    ctx.restore();
+  } else if (view === 'side'){
+    ctx.save(); ctx.translate(R.tail[0], R.tail[1]); ctx.rotate(tail); ctx.translate(-R.tail[0], -R.tail[1]); drawImgAt('cat/s_tail', 0, 0); ctx.restore();
+    if (body && body !== 'cape') drawAcc(body, 'side');
+    ctx.save(); ctx.translate(R.hleg[0], R.hleg[1]); ctx.rotate(-leg); ctx.translate(-R.hleg[0], -R.hleg[1]); drawImgAt('cat/s_hleg', 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(R.fleg[0], R.fleg[1]); ctx.rotate(leg); ctx.translate(-R.fleg[0], -R.fleg[1]); drawImgAt('cat/s_fleg', 0, 0); ctx.restore();
+    drawImgAt('cat/s_body', 0, 0);
+    if (body === 'cape') drawAcc(body, 'side');
+    if (W.neck) drawAcc(W.neck, 'side');
+    if (W.head) drawAcc(W.head, 'side');
+  } else {
+    drawImgAt('cat/back', 0, 0);
+    if (W.neck) drawAcc(W.neck, 'back');
+    if (W.head) drawAcc(W.head, 'back');
+    if (body) drawAcc(body, 'back');
+  }
+  ctx.restore();
+}
+function drawProp(sp, k, opt = {}){
+  const im = IMG['props/' + (k || sp.img)]; if (!im) return;
+  const s = depth(sp.y) * (opt.scale ?? 1), w = (opt.w || sp.w) * s, h = w * im.height / im.width;
+  ctx.save(); ctx.translate(sp.x, sp.y); if (opt.rot) ctx.rotate(opt.rot); if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
+  if (opt.front){ const sy0 = im.height * opt.front; ctx.drawImage(im, 0, sy0, im.width, im.height - sy0, -w / 2, -h + h * opt.front, w, h * (1 - opt.front)); }
+  else ctx.drawImage(im, -w / 2, -h * (opt.ay ?? 1), w, h);
+  ctx.restore();
+}
+function drawScene(T){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#e6cdee'; ctx.fillRect(0, 0, VW, VH);
+  ctx.setTransform(DPR * BS * CAM.z, 0, 0, DPR * BS * CAM.z, DPR * (VW / 2 - CAM.x * BS * CAM.z), DPR * (VH / 2 - CAM.y * BS * CAM.z));
+  const bg = IMG['room/' + S.room] || IMG['room/living']; if (bg) ctx.drawImage(bg, 0, 0, W0, H0);
+  const list = [];
+  list.push([SPOT.bed.y - 1, () => drawProp(SPOT.bed)]);
+  list.push([SPOT.bed.y + .5, () => drawProp(SPOT.bed, null, { front:SPOT.bed.split })]);
+  list.push([SPOT.food.y, () => drawProp(SPOT.food)]);
+  list.push([SPOT.water.y, () => drawProp(SPOT.water)]);
+  if (SPOT.tub.show > .01){ list.push([SPOT.tub.y - 1, () => drawProp(SPOT.tub, null, { scale:SPOT.tub.show })]); list.push([SPOT.tub.y + .5, () => drawProp(SPOT.tub, null, { scale:SPOT.tub.show, front:SPOT.tub.split })]); }
+  list.push([SPOT.yarn.y, () => drawProp(SPOT.yarn, null, { rot:SPOT.yarn.rot, ay:.5 })]);
+  if (SPOT.mouse.show){ list.push([SPOT.mouse.y, () => { ctx.save(); ctx.translate(SPOT.mouse.x, SPOT.mouse.y); ctx.scale(SPOT.mouse.dir, 1); ctx.translate(-SPOT.mouse.x, -SPOT.mouse.y); drawProp(SPOT.mouse); ctx.restore(); }]); }
+  if (SPOT.dot.show) list.push([SPOT.dot.y, () => { ctx.save(); ctx.fillStyle = 'rgba(255,30,40,.9)'; ctx.shadowColor = '#ff2030'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.ellipse(SPOT.dot.x, SPOT.dot.y, 11, 6, 0, 0, 7); ctx.fill(); ctx.restore(); }]);
+  list.push([P.y + (P.inBed || P.inTub ? 0 : .2), () => drawCat(T)]);
+  list.sort((a, b) => a[0] - b[0]); for (const [, f] of list) f();
+  if (SPOT.wand.show){ const im = IMG['props/wand']; if (im){ const w = 260, h = w * im.height / im.width; ctx.save(); ctx.translate(SPOT.wand.x, SPOT.wand.y); ctx.rotate(Math.sin(T * 5) * .25 - .2); ctx.drawImage(im, -w * .1, -h * .05, w, h); ctx.restore(); } }
+  if (SPOT.brush.show){ const im = IMG['props/brush']; if (im){ const w = 150, h = w * im.height / im.width; ctx.save(); ctx.translate(SPOT.brush.x, SPOT.brush.y); ctx.rotate(SPOT.brush.rot); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); } }
+  if (P.mode === 'sleep' && S.room !== 'bedroom'){ ctx.fillStyle = 'rgba(40,30,90,.32)'; ctx.fillRect(0, 0, W0, H0); }
+}
+
+// ───────── ШІ ─────────
+const inObstacle = () => false;
 async function idleAI(){
   while (true){
-    await sleepMs(rnd(5000, 11000));
-    if (busy || !cat || P.mode !== 'idle' || P.target) continue;
+    await sleepMs(rnd(5000, 10000));
+    if (busy || !cat || P.mode !== 'idle' || P.target || sheetKind === 'ward') continue;
     const low = lowestNeed();
     if (low && Math.random() < 0.6){ askFor(low); if (!busy){ playA('Sad'); await sleepMs(2600); if (!busy && P.mode === 'idle' && !P.target) playA(restAnim()); } continue; }
     if (S.energy < 6){ await sleepRoutine(true); continue; }
     const r = Math.random();
-    if (r < 0.55){ let x, z, n = 0; do { x = rnd(-RX + 0.6, RX - 0.6); z = rnd(-RZ + 0.7, RZ - 0.7); } while (inObstacle(x, z) && ++n < 20); const run = Math.random() < 0.18 && S.energy > 30; await goTo(x, z, run); if (!busy && P.mode === 'idle') playA(restAnim()); }
-    else if (r < 0.7 && S.energy > 25){ setBusy(true); const b = SPOT.ball.position; await goTo(b.x - 0.5, b.z, true); await jumpTo(b.x - 0.15, b.z, 0.3, 550); rollBall(); await doA('Play', 1800); setBusy(false); playA(restAnim()); }
-    else playA(Math.random() < 0.5 ? 'Sit' : 'Idle');
+    if (r < 0.55){ const run = Math.random() < 0.18 && S.energy > 30; await goTo(rnd(FLOOR.x0, FLOOR.x1), rnd(FLOOR.y0 + 60, FLOOR.y1 - 40), run); if (!busy && P.mode === 'idle') playA(restAnim()); }
+    else if (r < 0.7 && S.energy > 25){ setBusy(true); const b = SPOT.yarn; await goTo(b.x + (P.x < b.x ? -150 : 150), b.y, true); await jumpTo(b.x + (P.x < b.x ? -40 : 40), b.y + 6, 90, 520); rollBall(); await doA('Play', 1600); setBusy(false); playA(restAnim()); }
+    else playA(Math.random() < 0.3 ? 'Happy' : 'Idle');
   }
 }
 function lowestNeed(){ const l = NEEDS.map(([k]) => [k, S[k]]).filter(x => x[1] < 30).sort((a, b) => a[1] - b[1]); return l[0] || null; }
 const ASK = { food:'Я голодний', water:'Хочу пити', mood:'Пограйся зі мною', clean:'Мене треба помити', energy:'Я дуже втомився', health:'Мені погано…' };
 function askFor([k]){ say(ASK[k], k, 2800); }
-function rollBall(){ const b = SPOT.ball; const a = rnd(0, Math.PI*2), dist = rnd(0.8, 1.8); let tx = clamp(b.position.x + Math.cos(a)*dist, -RX + 0.6, RX - 0.6), tz = clamp(b.position.z + Math.sin(a)*dist, -RZ + 0.8, RZ - 0.6); if (inObstacle(tx, tz)){ tx = rnd(-1, 1); tz = rnd(0, 1.2); } return tween(b.position, { x:tx, z:tz }, 900, () => { b.rotation.x += 0.2; b.rotation.z += 0.12; }); }
 const tweens = [];
 function tween(obj, to, ms, onStep){ const from = {}; for (const k in to) from[k] = obj[k]; return new Promise(res => tweens.push({ obj, from, to, ms, t0:performance.now(), onStep, res })); }
 function runTweens(now){ for (let i = tweens.length - 1; i >= 0; i--){ const tw = tweens[i], k = Math.min(1, (now - tw.t0) / tw.ms), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2; for (const p in tw.to) tw.obj[p] = tw.from[p] + (tw.to[p] - tw.from[p]) * e; tw.onStep && tw.onStep(k); if (k >= 1){ tweens.splice(i, 1); tw.res(); } } }
+function rollBall(){ const b = SPOT.yarn; const tx = clamp(b.x + rnd(-260, 260), FLOOR.x0 + 40, FLOOR.x1 - 40), ty = clamp(b.y + rnd(-120, 120), 1000, FLOOR.y1 - 20); const r0 = b.rot; return tween(b, { x:tx, y:ty, rot:r0 + (tx - b.x) / 40 }, 900); }
 
 // ───────── Дії догляду ─────────
 const ACT_BTNS = ['aFeed','aDrink','aPlay','aBath','aBrush'];
@@ -649,21 +475,17 @@ async function feedRoutine(fid){
   const f = FOODS[fid]; if (!f || guardBusy()) return;
   if (!(S.inv[fid] > 0)){ toast('Немає в запасі — купи в магазині'); return; }
   closeSheet(); setBusy(true);
-  const fill = SPOT.food.userData.fill; fill.material.color = C(f.c); fill.scale.setScalar(1);
-  await goTo(SPOT.food.position.x, SPOT.food.position.z + 0.6, S.food < 30);
-  faceTo(SPOT.food.position.x, SPOT.food.position.z); await sleepMs(250);
+  await goTo(SPOT.food.x + 10, SPOT.food.y - 28, S.food < 30);
   S.inv[fid]--; say('Смачно!', 'food', 2600);
-  playA('Eat'); const crumbs = setInterval(() => fxDot('#e8a24c'), 500);
-  await tween(fill.scale, { x:0.2, y:0.2, z:0.2 }, 3600);
-  clearInterval(crumbs);
+  playA('Eat'); const crumbs = setInterval(() => fxDot(f.c), 450);
+  await sleepMs(3600); clearInterval(crumbs);
   S.food = clamp(S.food + f.food); S.mood = clamp(S.mood + (f.mood || 0)); S.health = clamp(S.health + (f.health || 0));
   gain(8); hud(); save(); commit('feed');
   await doA('Happy', 1500); hearts(3); setBusy(false); playA(restAnim());
 }
 async function drinkRoutine(){
   if (guardBusy()) return; setBusy(true);
-  await goTo(SPOT.water.position.x, SPOT.water.position.z + 0.6);
-  faceTo(SPOT.water.position.x, SPOT.water.position.z); await sleepMs(250);
+  await goTo(SPOT.water.x, SPOT.water.y - 28);
   say('Буль-буль', 'water', 2400); await doA('Drink', 3200);
   S.water = clamp(S.water + 40); gain(5); hud(); save(); commit('drink');
   setBusy(false); playA(restAnim());
@@ -674,18 +496,18 @@ async function playRoutine(tid){
   if (S.energy < 12){ say('Я втомився…', 'energy', 1800); setBusy(true); await doA('Sad', 1800); setBusy(false); playA(restAnim()); return; }
   setBusy(true); say('Граємо!', 'play', 1800);
   if (tid === 'ball'){
-    for (let i = 0; i < 2; i++){ await rollBall(); const b = SPOT.ball.position; await goTo(b.x + (P.x < b.x ? -0.45 : 0.45), b.z, true); await jumpTo(b.x, b.z + 0.05, 0.35, 600); await doA('Play', 1500); }
+    for (let i = 0; i < 2; i++){ await rollBall(); const b = SPOT.yarn; const side = P.x < b.x ? -1 : 1; await goTo(b.x + side * 150, b.y, true); await jumpTo(b.x + side * 40, b.y + 6, 100, 560); await doA('Play', 1400); }
   } else if (tid === 'mouse'){
-    const m = SPOT.mouse; m.visible = true; m.position.set(clamp(P.x + 1, -RX + 0.6, RX - 0.6), 0, P.z);
-    for (let i = 0; i < 3; i++){ let tx = rnd(-RX + 0.8, RX - 0.8), tz = rnd(-RZ + 0.9, RZ - 0.8); if (inObstacle(tx, tz)){ tx = rnd(-1, 1); tz = rnd(0, 1.4); } m.rotation.y = Math.atan2(tx - m.position.x, tz - m.position.z); tween(m.position, { x:tx, z:tz }, 1200); await sleepMs(250); await goTo(tx, tz + 0.5, true); }
-    await jumpTo(m.position.x, m.position.z + 0.1, 0.4, 650); await doA('Play', 1800); m.visible = false;
+    const m = SPOT.mouse; m.show = 1; m.x = clamp(P.x + 200, FLOOR.x0, FLOOR.x1); m.y = P.y + 20;
+    for (let i = 0; i < 3; i++){ const tx = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30), ty = rnd(1000, FLOOR.y1 - 20); m.dir = tx > m.x ? -1 : 1; tween(m, { x:tx, y:ty }, 1100); await sleepMs(250); await goTo(tx + (tx > P.x ? -110 : 110), ty, true); }
+    await jumpTo(m.x, m.y + 4, 110, 600); await doA('Play', 1800); m.show = 0;
   } else if (tid === 'feather'){
-    const w = SPOT.wand; w.visible = true; w.position.set(P.x + 0.35, 0, P.z + 0.35);
-    faceTo(w.position.x, w.position.z); await doA('Play', 1600); await jumpTo(P.x + 0.1, P.z + 0.1, 0.5, 700); await doA('Play', 2200); w.visible = false;
+    const w = SPOT.wand; w.show = 1; w.x = P.x - 230 * CS * depth(P.y); w.y = P.y - 640 * CS * depth(P.y);
+    await doA('Play', 2600); await jumpTo(P.x, P.y, 160, 700); await doA('Play', 1800); w.show = 0;
   } else if (tid === 'laser'){
-    const d = SPOT.dot; d.visible = true;
-    for (let i = 0; i < 4; i++){ let tx = rnd(-RX + 0.8, RX - 0.8), tz = rnd(-RZ + 0.9, RZ - 0.8); if (inObstacle(tx, tz)){ tx = rnd(-1, 1); tz = rnd(0, 1.4); } d.position.set(tx, 0.012, tz); await goTo(tx, tz + 0.35, true); if (i % 2) await jumpTo(tx, tz + 0.05, 0.35, 600); }
-    d.visible = false; await doA('Play', 1400);
+    const d = SPOT.dot; d.show = 1;
+    for (let i = 0; i < 4; i++){ d.x = rnd(FLOOR.x0 + 30, FLOOR.x1 - 30); d.y = rnd(FLOOR.y0 + 80, FLOOR.y1 - 20); await goTo(d.x + (d.x > P.x ? -60 : 60), d.y, true); if (i % 2) await jumpTo(d.x, d.y + 3, 90, 520); }
+    d.show = 0; await doA('Play', 1400);
   }
   S.mood = clamp(S.mood + toy.mood); S.energy = clamp(S.energy - 14); S.food = clamp(S.food - 5); S.water = clamp(S.water - 6);
   gain(15, toy.coins); hud(); save(); commit('play');
@@ -694,30 +516,21 @@ async function playRoutine(tid){
 async function bathRoutine(){
   if (guardBusy()) return; setBusy(true);
   if (S.clean > 85){ say('Я й так чистий!', 'angry', 1800); await doA('Angry', 1800); setBusy(false); playA(restAnim()); return; }
-  const tub = SPOT.tub, tx = 0.2, tz = 0.9;
-  tub.position.set(tx, 0, tz); tub.visible = true; tub.scale.setScalar(0.01); await tween(tub.scale, { x:1, y:1, z:1 }, 450);
-  await goTo(tx + 1.0, tz + 0.1); await jumpTo(tx, tz, 0.55, 700, -0.12);
+  const tub = SPOT.tub; await tween(tub, { show:1 }, 450);
+  await goTo(tub.x + 260, tub.y + 20); await jumpTo(tub.x, tub.y - 30, 160, 700); P.inTub = true; P.view = 'front';
   say('Чисто!', 'clean', 3200); playA('Bath');
-  const bub = setInterval(fxBubble, 220);
-  for (const b of tub.userData.foam.children) tween(b.scale, { x:1.3, y:1.3, z:1.3 }, 1800);
-  await sleepMs(4200); clearInterval(bub);
-  await jumpTo(tx + 1.0, tz + 0.15, 0.5, 700, 0);
-  for (const b of tub.userData.foam.children) b.scale.setScalar(1);
-  await tween(tub.scale, { x:0.01, y:0.01, z:0.01 }, 400); tub.visible = false;
+  const bub = setInterval(fxBubble, 200); await sleepMs(4200); clearInterval(bub);
+  P.inTub = false; await jumpTo(tub.x + 260, tub.y + 30, 160, 700);
+  await tween(tub, { show:0 }, 400);
   S.clean = clamp(S.clean + 50); S.mood = clamp(S.mood - 4); gain(12); hud(); save(); commit('bath');
   await doA('Happy', 1500); hearts(2); setBusy(false); playA(restAnim());
 }
 async function brushRoutine(){
   if (guardBusy()) return; setBusy(true);
-  faceTo(camera.position.x, camera.position.z); playA('Petting'); say('Мур-р-р', 'heart', 2400);
-  const br = SPOT.brush; br.visible = true;
-  for (let i = 0; i < 4; i++){
-    const hx = Math.sin(P.heading), hz = Math.cos(P.heading);
-    br.position.set(P.x + hx*0.1, 0.8, P.z + hz*0.1); br.rotation.y = P.heading;
-    await tween(br.position, { x:P.x - hx*0.3, z:P.z - hz*0.3, y:0.6 }, 700);
-    hearts(1);
-  }
-  br.visible = false;
+  playA('Petting'); say('Мур-р-р', 'heart', 2400);
+  const br = SPOT.brush, s = CS * depth(P.y); br.show = 1;
+  for (let i = 0; i < 4; i++){ br.x = P.x - 90 * s; br.y = P.y - 330 * s; br.rot = -.4; await tween(br, { x:P.x + 90 * s, y:P.y - 250 * s, rot:.2 }, 650); hearts(1); }
+  br.show = 0;
   S.clean = clamp(S.clean + 15); S.mood = clamp(S.mood + 10); gain(10, 4); hud(); save(); commit('brush');
   await doA('Happy', 1200); setBusy(false); playA(restAnim());
 }
@@ -726,19 +539,18 @@ async function sleepRoutine(auto = false){
   if (P.mode === 'sleep'){ wake(false); return; }
   if (busy){ say('Зачекай', 'smile', 1000); return; }
   setBusy(true);
-  await goTo(SPOT.bed.x - 0.2, SPOT.bed.z + 1.0, false);
-  await jumpTo(SPOT.bed.x, SPOT.bed.z, 0.3, 600, 0.1);
-  P.mode = 'sleep'; playA('Sleep', 0.6); setNight(true);
+  const b = SPOT.bed; await goTo(b.x - 230, b.y + 60); await jumpTo(b.x, b.y - 22, 140, 650); P.inBed = true;
+  P.mode = 'sleep'; playA('Sleep');
   say(auto ? 'Хр-р-р…' : 'Добраніч!', 'moon', 2200);
   $('#sleepL').textContent = 'Збудити'; $('#aSleep').classList.add('alt'); setBusy(false);
   sleepIv = setInterval(fxZ, 1400);
 }
 function wake(grumpy){
   if (P.mode !== 'sleep') return;
-  clearInterval(sleepIv); P.mode = 'idle'; setNight(false);
+  clearInterval(sleepIv); P.mode = 'idle';
   $('#sleepL').textContent = 'Спати'; $('#aSleep').classList.remove('alt');
   gain(10); hud(); save(); commit('sleep');
-  (async () => { setBusy(true); await jumpTo(SPOT.bed.x - 0.2, SPOT.bed.z + 1.0, 0.3, 600, 0);
+  (async () => { setBusy(true); P.inBed = false; await jumpTo(SPOT.bed.x - 230, SPOT.bed.y + 70, 140, 650);
     if (grumpy && S.energy < 35){ say('Дай поспати!', 'angry', 1800); await doA('Angry', 1800); } else { say('Мяу! Я виспався', 'smile', 1800); await doA('Happy', 1200); }
     setBusy(false); playA(restAnim()); })();
 }
@@ -748,7 +560,7 @@ async function petCat(){
   const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
   if (busy) return;
   if (taps.length >= 6){ taps = []; setBusy(true); P.target = null; S.mood = clamp(S.mood - 6); hud(); say('Досить!', 'angry', 1600); await doA('Angry', 2000); setBusy(false); playA(restAnim()); return; }
-  setBusy(true); P.target = null; faceTo(camera.position.x, camera.position.z);
+  setBusy(true); P.target = null;
   S.mood = clamp(S.mood + 5); gain(2, Math.random() < 0.4 ? 1 : 0);
   hud(); save(); commit('pet', 4000); hearts(4); say('Мур-р-р', 'heart', 1500);
   await doA('Petting', 2200); setBusy(false); playA(restAnim());
@@ -758,7 +570,7 @@ function stroke(px){
   strokeLen += px; if (strokeLen < 160) return; strokeLen = 0;
   if (busy || P.mode === 'sleep') return;
   S.clean = clamp(S.clean + 1); S.mood = clamp(S.mood + 3); hearts(1); hud();
-  if (curA !== A.Petting){ P.target = null; faceTo(camera.position.x, camera.position.z); playA('Petting'); say('Мур-р-р', 'heart', 1200); }
+  if (curA !== 'Petting'){ P.target = null; playA('Petting'); say('Мур-р-р', 'heart', 1200); }
   clearTimeout(strokeT); strokeT = setTimeout(() => { if (!busy && P.mode === 'idle') playA(restAnim()); save(); commit('pet', 3000); }, 1600);
 }
 
@@ -772,24 +584,18 @@ const BI = {
 };
 let bubT, bubOn = false;
 function say(text, icon = 'smile', ms = 2200){ const b = $('#bubble'); b.innerHTML = (BI[icon] || '') + `<span>${esc(text)}</span>`; b.classList.add('on'); bubOn = true; clearTimeout(bubT); bubT = setTimeout(() => { b.classList.remove('on'); bubOn = false; }, ms); }
-const headPos = new T.Vector3();
-function headScreen(dy = 0){ if (!model) return [innerWidth/2, innerHeight/2]; const h = model.getObjectByName('head'); if (h) h.getWorldPosition(headPos); else headPos.set(P.x, 0.9, P.z); headPos.y += 0.3 + dy; const p = headPos.clone().project(camera); return [(p.x + 1)/2*innerWidth, (1 - p.y)/2*innerHeight]; }
+function headScreen(){ const [x, y] = headWorld(); const [sx, sy] = toScreen(x, y); return [sx, Math.max(110, sy - 6)]; }
 function fx(html, cls = 'fx', dx = 0, off = [0, 0]){ const [x, y] = headScreen(); const e = document.createElement('div'); e.className = cls; e.style.left = (x + off[0]) + 'px'; e.style.top = (y + off[1]) + 'px'; e.style.setProperty('--dx', dx + 'px'); e.innerHTML = html; document.body.appendChild(e); setTimeout(() => e.remove(), 2700); return e; }
-function hearts(n = 3){ for (let i = 0; i < n; i++) setTimeout(() => fx(`<svg width="${18 + Math.random()*12}" viewBox="0 0 22 22">${BI.heart.replace(/<\/?svg[^>]*>/g, '')}</svg>`, 'fx', rnd(-40, 40), [rnd(-40, 30), rnd(10, 60)]), i * 140); }
+function hearts(n = 3){ for (let i = 0; i < n; i++) setTimeout(() => fx(`<svg width="${18 + Math.random()*12}" viewBox="0 0 22 22">${BI.heart.replace(/<\/?svg[^>]*>/g, '')}</svg>`, 'fx', rnd(-40, 40), [rnd(-40, 30), rnd(20, 80)]), i * 140); }
 function fxText(t, c){ fx(`<b style="color:${c};font-size:20px;text-shadow:0 2px 0 #fff">${esc(t)}</b>`, 'fx', 10, [30, 30]); }
-function fxDot(c){ fx(`<span style="display:block;width:7px;height:7px;border-radius:4px;background:${c}"></span>`, 'fx', rnd(-20, 20), [rnd(-30, 30), 140]); }
-function fxBubble(){ const s = rnd(10, 26); fx(`<span style="display:block;width:${s}px;height:${s}px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 30% 30%,#fff,rgba(180,220,255,.35) 60%,rgba(255,255,255,.1))"></span>`, 'fx', rnd(-50, 50), [rnd(-70, 60), rnd(40, 120)]); }
+function fxDot(c){ fx(`<span style="display:block;width:7px;height:7px;border-radius:4px;background:${c}"></span>`, 'fx', rnd(-20, 20), [rnd(-30, 30), 150]); }
+function fxBubble(){ const s = rnd(10, 26); fx(`<span style="display:block;width:${s}px;height:${s}px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:radial-gradient(circle at 30% 30%,#fff,rgba(180,220,255,.35) 60%,rgba(255,255,255,.1))"></span>`, 'fx', rnd(-50, 50), [rnd(-80, 70), rnd(40, 150)]); }
 function fxZ(){ const e = fx('Z', 'zz', 0, [10, 20]); e.style.fontSize = rnd(18, 30) + 'px'; }
 
-// ───────── Дотики: камера / погладжування / «йди сюди» ─────────
-const ray = new T.Raycaster(), ndc = new T.Vector2();
+// ───────── Дотики: погладжування / «йди сюди» / клубок ─────────
 let down = null;
-const setNdc = e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); };
-canvas.addEventListener('pointerdown', e => {
-  setNdc(e); const onCat = !!cat && ray.intersectObjects(colliders, false).length > 0;
-  down = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:performance.now(), onCat, moved:0 };
-  if (onCat) controls.enabled = false;
-}, { capture:true });
+function hitCat(sx, sy){ if (!cat) return false; const [wx, wy] = toWorld(sx, sy), b = catBox(); return wx > b.x0 && wx < b.x1 && wy > b.y0 && wy < b.y1; }
+canvas.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, t:performance.now(), onCat:hitCat(e.clientX, e.clientY), moved:0 }; });
 canvas.addEventListener('pointermove', e => {
   if (!down) return; down.moved = Math.max(down.moved, Math.hypot(e.clientX - down.x, e.clientY - down.y));
   if (down.onCat) stroke(Math.hypot(e.clientX - down.lx, e.clientY - down.ly)); down.lx = e.clientX; down.ly = e.clientY;
@@ -799,14 +605,14 @@ canvas.addEventListener('pointerup', e => {
   if (tap){
     if (down.onCat) petCat();
     else if (!busy && P.mode === 'idle' && cat){
-      setNdc(e);
-      if (ray.intersectObject(SPOT.ball, true).length) playRoutine('ball');
-      else { const pt = new T.Vector3(); if (ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), pt) && Math.abs(pt.x) < RX && Math.abs(pt.z) < RZ){ goTo(pt.x, pt.z, Math.hypot(pt.x - P.x, pt.z - P.z) > 2.2).then(() => { if (!busy && P.mode === 'idle' && !P.target) playA(restAnim()); }); } }
+      const [wx, wy] = toWorld(e.clientX, e.clientY), y = SPOT.yarn, ys = depth(y.y) * y.w;
+      if (Math.hypot(wx - y.x, wy - y.y) < ys * .7) playRoutine('ball');
+      else if (wx > FLOOR.x0 - 60 && wx < FLOOR.x1 + 60 && wy > FLOOR.y0 - 30 && wy < FLOOR.y1 + 120){ goTo(wx, wy, Math.hypot(wx - P.x, wy - P.y) > 380).then(() => { if (!busy && P.mode === 'idle' && !P.target) playA(restAnim()); }); }
     }
   }
-  down = null; controls.enabled = true;
+  down = null;
 });
-canvas.addEventListener('pointercancel', () => { down = null; controls.enabled = true; });
+canvas.addEventListener('pointercancel', () => { down = null; });
 
 // ───────── Аркуші ─────────
 const ICON = {
@@ -817,7 +623,7 @@ const ICON = {
 };
 let sheetKind = '';
 function openSheet(kind, html){ sheetKind = kind; $('#sb').innerHTML = '<button class="sx" data-close="1" aria-label="Закрити"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' + html; $('#ov').hidden = false; }
-const closeSheet = () => { $('#ov').hidden = true; $('#ov').classList.remove('lite'); camera.clearViewOffset(); if (sheetKind === 'ward'){ tryOn = null; wear(); if (!busy && P.mode === 'idle') playA(restAnim()); } sheetKind = ''; };
+const closeSheet = () => { $('#ov').hidden = true; $('#ov').classList.remove('lite'); if (sheetKind === 'ward'){ tryOn = null; wear(); if (!busy && P.mode === 'idle') playA(restAnim()); } sheetKind = ''; };
 const lv = () => lvlOf(S.xp);
 function sheetFeed(){
   openSheet('feed', `<h2>Чим нагодувати?</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Їжу купуй тут або в магазині.</p>` + Object.entries(FOODS).map(([id, f]) => {
@@ -846,9 +652,7 @@ let wardSlot = 'head';
 function sheetWard(slot){
   if (slot) wardSlot = slot;
   if (sheetKind !== 'ward'){
-    if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(0, 0.5).then(() => { P.faceTo = 0; playA('Sit'); setBusy(false); }); }
-    const cx = P.mode === 'sleep' ? P.x : 0, cz = P.mode === 'sleep' ? P.z : 0.5;
-    controls.target.set(cx, 0.45, cz); camera.position.set(cx + 0.4, 1.15, cz + 2.9);
+    if (!busy && P.mode === 'idle' && cat){ setBusy(true); goTo(432, 880).then(() => { playA('Idle'); setBusy(false); }); }
   }
   const w = parseWear(S.wear);
   const tabs = `<div class="tabs" role="tablist">${SLOTS.map(([k, l]) => `<button role="tab" class="${wardSlot === k ? 'on' : ''}" data-wslot="${k}">${l}</button>`).join('')}</div>`;
@@ -860,9 +664,8 @@ function sheetWard(slot){
   const t = tryOn && ACCS[tryOn.id];
   const bar = t ? `<div class="wbar"><span>Приміряєш: <b>${t.n}</b></span><button class="pbtn" data-buy="acc:${tryOn.id}">Купити за ${t.p}</button></div>` : '';
   openSheet('ward', `<h2>Гардероб</h2><p>Монети: <b>${Math.round(S.coins)}</b>. Торкнись речі, щоб приміряти. Можна вдягти по одній речі на голову, очі, шию й тіло.</p>${tabs}${bar}<div class="wgrid">${items}</div><button class="pbtn alt" data-acc="__off" style="width:100%;margin-top:12px">Зняти все</button>`);
-  $('#ov').classList.add('lite'); frameWard();
+  $('#ov').classList.add('lite');
 }
-function frameWard(){ const w = innerWidth, h = innerHeight; camera.setViewOffset(w, h, 0, Math.round(h*0.15), w, h); }
 function wardTap(id){
   if (id === '__off'){ tryOn = null; S.wear = ''; wear(); save(); commit('shop'); sheetWard(); return; }
   const a = ACCS[id], own = S.owned.includes('acc:' + id);
@@ -882,7 +685,6 @@ function sheetSettings(){
   openSheet('settings', `<h2>Налаштування</h2>
     <label for="nm" style="font-weight:800">Ім’я котика</label>
     <div class="row" style="margin:6px 0 14px"><input class="inp" id="nm" maxlength="30" value="${esc(S.name)}"><button class="pbtn go" data-set="name">OK</button></div>
-    <div class="row" style="justify-content:space-between;margin-bottom:12px"><span style="font-weight:700">Тіні (вимкни, якщо телефон гріється)</span><button class="pbtn ${renderer.shadowMap.enabled ? 'go' : 'alt'}" data-set="shadows">${renderer.shadowMap.enabled ? 'Увімк.' : 'Вимк.'}</button></div>
     <p style="font-size:13px">${REMOTE ? `Котик спільний${REMOTE.partner ? ' з ' + esc(REMOTE.partner) : ''}: прогрес бачите ви обоє.` : 'Прогрес зберігається на цьому телефоні. Відкрий гру із застосунку «Ми», щоб котик став спільним.'}</p>
     <button class="pbtn alt" data-set="reset" style="width:100%">Почати спочатку</button>`);
 }
@@ -905,9 +707,8 @@ $('#ov').addEventListener('click', e => {
     else { S.owned.push(kind + ':' + id); if (kind === 'acc'){ const w = parseWear(S.wear); w[item.slot] = id; S.wear = wearStr(w); tryOn = null; wear(); hearts(3); say('Обнова!', 'heart', 1300); } }
     gain(3); hud(); save(); commit('shop'); toast(`Куплено: ${item.n}`); reopen();
   }
-  if (b.dataset.room){ if (busy || P.mode === 'sleep'){ toast('Зачекай, поки котик закінчить'); return; } S.room = b.dataset.room; closeSheet(); P.x = 0; P.z = 0.3; P.y = 0; buildRoom(S.room); save(); commit('room'); toast(`Ласкаво просимо: ${ROOMS[S.room].n}`); }
+  if (b.dataset.room){ if (busy || P.mode === 'sleep'){ toast('Зачекай, поки котик закінчить'); return; } S.room = b.dataset.room; closeSheet(); P.x = 432; P.y = 1060; P.z = 0; buildRoom(S.room); save(); commit('room'); toast(`Ласкаво просимо: ${ROOMS[S.room].n}`); }
   if (b.dataset.set === 'name'){ const v = $('#nm').value.trim().slice(0, 30); if (v){ S.name = v; save(); commit('rename'); closeSheet(); say(`Тепер я ${v}!`, 'heart'); } }
-  if (b.dataset.set === 'shadows'){ renderer.shadowMap.enabled = !renderer.shadowMap.enabled; LS.set('mi-pet3d-shadows', renderer.shadowMap.enabled); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); sheetSettings(); }
   if (b.dataset.set === 'reset'){ if (b.dataset.sure){ const nm = S.name; Object.assign(S, JSON.parse(JSON.stringify(DEF)), { name:nm }); buildRoom(S.room); wear(); hud(); save(); commit('reset'); closeSheet(); toast('Почнемо спочатку!'); } else { b.dataset.sure = '1'; b.textContent = 'Точно? Натисни ще раз'; } }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
@@ -922,7 +723,7 @@ function fromRow(r){
   decay(o, (Date.now() - Date.parse(r.stats_at)) / 36e5);
   const newRoom = r.room || 'living', roomChanged = newRoom !== S.room;
   Object.assign(S, o, { coins:r.coins, owned:Array.from(new Set(['ball', 'room:living', ...(r.owned || [])])), wear:r.wear || '', name:r.name, xp:r.xp || 0, room:newRoom, inv:r.inv || {} });
-  if (roomChanged && room && !busy && P.mode !== 'sleep'){ P.x = 0; P.z = 0.3; buildRoom(S.room); }
+  if (roomChanged && !busy && P.mode !== 'sleep'){ P.x = 432; P.y = 1060; buildRoom(S.room); }
   wear(); hud();
 }
 function commit(action, throttle = 0){
@@ -973,20 +774,18 @@ $('#gear').onclick = sheetSettings; $('#hpPill').onclick = sheetStats; $('#moodB
 $('#cnPill').onclick = () => toast('Монети: гра +10–18, чесання +4, погладжування іноді +1, новий рівень — бонус', 3200);
 
 // ───────── Цикл ─────────
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.6 ? 50 : 42; camera.updateProjectionMatrix(); if (sheetKind === 'ward') frameWard(); }
-addEventListener('resize', resize); resize();
-const clock = new T.Clock(); const prevTarget = new T.Vector3(); const wv = new T.Vector3();
-let secT = 0, running = true, started = false;
-document.addEventListener('visibilitychange', () => { const r = !document.hidden; if (r && !running && started){ running = true; clock.getDelta(); loop(); } else if (!r){ running = false; save(); } });
+let secT = 0, running = true, started = false, lastT = performance.now();
+document.addEventListener('visibilitychange', () => { const r = !document.hidden; if (r && !running && started){ running = true; lastT = performance.now(); requestAnimationFrame(loop); } else if (!r){ running = false; save(); } });
 function loop(){
   if (!running) return;
-  const dt = Math.min(0.05, clock.getDelta()), now = performance.now();
-  updateCat(dt, now); runTweens(now); mixer && mixer.update(dt);
-  if (cat){ prevTarget.copy(controls.target); controls.target.lerp(wv.set(P.x, 0.42 + P.y, P.z), 1 - Math.exp(-dt * 3)); camera.position.add(wv.copy(controls.target).sub(prevTarget)); }
-  controls.update();
-  if (room) for (const w of room.userData.walls){ wv.copy(camera.position).sub(w.position); w.visible = wv.dot(w.userData.normal) > 0.05; }
-  if (SPOT.wand && SPOT.wand.visible) SPOT.wand.userData.f.position.x = Math.sin(now / 260) * 0.25;
-  if (bubOn){ const [x, y] = headScreen(0.05); const b = $('#bubble'); b.style.left = x + 'px'; b.style.top = y + 'px'; }
+  const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  updateCat(dt, now); runTweens(now);
+  // камера: у гардеробі — ближче до котика й вище над аркушем
+  if (sheetKind === 'ward'){ CAM.tz = 1.12; CAM.tx = P.x; CAM.ty = P.y + VH * .02 / (BS * 1.12); }
+  else { CAM.tz = 1; CAM.tx = 432; CAM.ty = 768; }
+  const k = 1 - Math.exp(-dt * 5); CAM.x += (CAM.tx - CAM.x) * k; CAM.y += (CAM.ty - CAM.y) * k; CAM.z += (CAM.tz - CAM.z) * k; clampCam();
+  drawScene(now / 1000);
+  if (bubOn){ const [x, y] = headScreen(); const b = $('#bubble'); b.style.left = x + 'px'; b.style.top = y + 'px'; }
   secT += dt;
   if (secT >= 1){
     secT = 0;
@@ -994,17 +793,24 @@ function loop(){
     else decay(S, 1 / 3600);
     hud(); if (Math.random() < 0.1) save();
   }
-  renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
+function buildRoom(key){ loadImg('room/' + key, 'rooms/' + key + '.webp').catch(e => console.error(e)); }
 (async () => {
-  hud(); buildRoom(S.room); $('#lbar').style.width = '20%'; $('#ltxt').textContent = 'Завантажую котика…';
-  try { await loadCat(); }
+  hud(); wear(); $('#lbar').style.width = '10%'; $('#ltxt').textContent = 'Завантажую котика…';
+  const jobs = [loadImg('room/' + S.room, 'rooms/' + S.room + '.webp')]
+    .concat(CAT_FILES.map(f => loadImg('cat/' + f, 'cat/' + f + '.webp')))
+    .concat(PROP_FILES.map(f => loadImg('props/' + f, 'props/' + f + '.webp')));
+  let done = 0; jobs.forEach(j => j.then(() => { done++; $('#lbar').style.width = (10 + 90 * done / jobs.length) + '%'; }, () => {}));
+  try { await Promise.all(jobs); }
   catch(e){ console.error(e); $('#ltxt').textContent = 'Не вдалося завантажити котика. Перевір інтернет і онови сторінку.'; return; }
-  $('#load').classList.add('done'); started = true; loop();
+  for (const id in ACCS) loadImg('acc/' + id, 'acc/' + id + '.webp').catch(() => {});
+  if (S.room !== 'living') loadImg('room/living', 'rooms/living.webp').catch(() => {});
+  cat = true; playA('Idle'); CAM.x = 432; CAM.y = 768;
+  $('#load').classList.add('done'); started = true; requestAnimationFrame(loop);
   setTimeout(() => say(`Мяу! Я ${S.name}`, 'smile', 2400), 500);
   setTimeout(() => { $('#hint').style.opacity = 0; }, 7000);
-  if (/debug/.test(location.search)) window.__pet = { S, ACC, ACCS, wear, camera, controls, P, playA, get cat(){ return cat; }, scene, renderer, get busy(){ return busy; }, setBusy, sheetWard };
+  if (/debug/.test(location.search)) window.__pet = { S, ACCS, wear, P, playA, CAM, IMG, get busy(){ return busy; }, setBusy, sheetWard, SPOT };
   connect(); if (!/debug/.test(location.search)) idleAI();
 })();
 }
