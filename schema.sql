@@ -216,3 +216,8 @@ end $$;
 -- RPC react_message(p_id, p_emoji) — security definer, перевіряє is_member, ставить/знімає реакцію, шле пуш автору.
 -- Настрій дня: public.moods (couple_id, author_id, day, mood, note), unique(author_id, day); push на insert.
 -- Котик кличе: pets.alert_at + pg_cron 'mi-pet-alerts' (*/15) → pet_alerts() → push {kind:'pet'}.
+
+-- Списки: public.lists (title, kind shop|check, hidden — бачить лише автор) і public.list_items (text, category, done, added_by, done_by).
+-- RLS через can_see_list(); обидві таблиці в realtime (list_items без фільтра — RLS обмежує).
+-- Капсули часу: public.capsules (title, body, open_at). Партнер бачить вміст лише з open_at; до того — capsule_teasers() без тексту.
+-- pg_cron 'mi-capsules' щодня о 08:05 UTC → capsule_open_push(); тригер capsules_push — сповіщення про нову капсулу (без тексту).

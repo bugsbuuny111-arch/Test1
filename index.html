@@ -55,10 +55,10 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .top .sub{font-size:13px;color:var(--mute);margin-top:2px}
 .banner{border-radius:18px;padding:12px 14px;font-size:14px;margin-bottom:14px;background:rgba(255,184,107,.12);border:1px solid rgba(255,184,107,.3);color:#ffd7ae}
 .banner.info{background:rgba(170,150,255,.1);border-color:rgba(170,150,255,.25);color:#ddd4ff}
-.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);width:calc(100% - 28px);max-width:532px;height:64px;border-radius:32px;padding:6px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:rgba(40,28,40,.55);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi)}
+.tabs{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 14px);width:calc(100% - 28px);max-width:532px;height:64px;border-radius:32px;padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(40,28,40,.55);border:1px solid var(--line);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--hi)}
 .tab{border:0;background:none;color:rgba(235,235,245,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;border-radius:26px;cursor:pointer;transition:background .2s,color .2s}
 .tab.on{color:#fff;background:rgba(255,255,255,.14)}
-.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;letter-spacing:-.2px}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
 .tabs .tab{padding:0;min-width:0}
 .moods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
 .mood{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:16px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:background .2s,border-color .2s}
@@ -89,6 +89,14 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .hgrid b{font-size:11px;color:var(--mute);font-weight:600}
 .hc{position:relative;aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:12px}
 .hc.td{outline:1.5px solid var(--pink)}.hc i{position:absolute;right:3px;top:1px;font-size:9px;font-style:normal;font-weight:700}
+.lcard{display:flex;align-items:center;gap:12px;text-align:left;width:100%;color:inherit;font:inherit;cursor:pointer}
+.lic{width:40px;height:40px;border-radius:12px;background:rgba(255,105,180,.15);display:grid;place-items:center;flex:none}.lic svg{width:22px;height:22px;stroke:var(--pink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lprog{width:48px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;flex:none}.lprog i{display:block;height:100%;background:var(--pink)}
+.lcat{font-size:12.5px;color:var(--mute);margin:12px 0 2px;font-weight:600}.lcat:first-child{margin-top:0}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.li .lt{flex:1;min-width:0;overflow-wrap:anywhere}.li.done .lt{color:var(--mute);text-decoration:line-through}
+.li .who{font-size:11.5px;color:var(--mute);white-space:nowrap}.icon.sm{width:30px;height:30px;font-size:13px;opacity:.6}
+.cap{display:flex;gap:12px;align-items:flex-start;flex-direction:column}.cap.locked{flex-direction:row;align-items:center}.capic{font-size:26px;flex:none}
 .itime{font-size:56px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:6px 0 12px}
 .igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ist{padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.ist b{font-size:20px}.ist span{font-size:12px;color:var(--mute)}
@@ -190,11 +198,13 @@ const I = {
   left:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   right:'<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
   check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  checks:'<svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-3M4 12l2 2 3-3M4 18l2 2 3-3M12 7h8M12 13h8M12 19h8"/></svg>',
+  cart:'<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
 };
 
 const S = { cfg:null, sb:null, user:null, couple:null, members:[], tab:'home', preview:false, loading:true, err:null,
-  msgs:[], notes:[], events:[], rems:[], photos:[], isessions:[], iplaces:[], moods:[], intimOpen:false, intimSub:'timer', urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
+  msgs:[], notes:[], events:[], rems:[], photos:[], isessions:[], iplaces:[], moods:[], lists:[], items:[], caps:[], capTeasers:[], intimOpen:false, intimSub:'timer', urls:{}, rt:'off', cal:null, calSel:null, authMode:'login', authMsg:'', pairMode:'create', pendingDirty:false };
 
 // ───── Дати ─────
 const pad = n => String(n).padStart(2,'0');
@@ -334,7 +344,7 @@ function moodCard(){
     ${their && their.note ? `<p class="small" style="margin:4px 0 0">«${esc(their.note)}»</p>` : ''}
     <div class="moods" role="radiogroup" aria-label="Ваш настрій">${MOODS.map(([k, e, l]) => `<button class="mood ${my && my.mood === k ? 'on' : ''}" data-act="mood" data-id="${k}" role="radio" aria-checked="${my && my.mood === k}" aria-label="${l}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
     ${my ? `<form data-form="moodNote" class="row" style="margin-top:8px"><input name="note" maxlength="120" value="${esc(my.note || '')}" placeholder="Пару слів (необов’язково)" autocomplete="off" style="height:38px;border-radius:19px;padding:0 14px"><button class="btn ghost" style="min-height:38px;flex:none">OK</button></form>` : ''}
-    ${S.moods.length ? `<div class="mweek">${row(uid(), 'Я')}${p ? row(p.user_id, p.display_name) : ''}</div>` : ''}
+    ${S.moods.length ? `<button class="linkb" style="margin-top:10px" data-act="moodWeek">${S.moodWeek ? 'Сховати тиждень ▴' : 'Настрій за тиждень ▾'}</button>${S.moodWeek ? `<div class="mweek">${row(uid(), 'Я')}${p ? row(p.user_id, p.display_name) : ''}</div>` : ''}` : ''}
   </section>`;
 }
 async function loadMoods(){ const from = new Date(); from.setDate(from.getDate() - 14); S.moods = await q(S.sb.from('moods').select('*').eq('couple_id', cid()).gte('day', ymd(from)).order('day', { ascending:false })); }
@@ -373,7 +383,7 @@ function viewHome(){
       ${fromP ? `${quoteOf(fromP)}<p class="msg">${esc(fromP.text)}</p><div class="small mute" style="margin-top:2px">${esc(fmtDT(fromP.created_at))}</div>${reactBar(fromP)}` : `<p class="mute" style="margin:8px 0">${p ? 'Поки що тиша. Напишіть першим.' : S.preview ? 'Тут з’явиться повідомлення від партнера.' : 'Партнер ще не приєднався.'}</p>`}
       ${S.replyTo ? (() => { const o = S.msgs.find(x => x.id === S.replyTo); return `<div class="quote rq">↩ Відповідь на: ${esc((o?.text || '').slice(0, 70))}<button data-act="replyTo" data-id="" aria-label="Скасувати відповідь">✕</button></div>`; })() : ''}
       <form data-form="msg" class="row" style="margin-top:10px"><input name="text" maxlength="500" placeholder="Написати…" autocomplete="off" required style="border-radius:20px;height:40px;padding:0 16px"><button class="btn" style="width:40px;min-height:40px;padding:0;flex:none" aria-label="Надіслати"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
-      ${mine ? `<p class="small mute" style="margin:8px 0 0">Ваше останнє: ${esc(mine.text)} ${reactChips(mine)}</p>` : ''}
+      ${mine && reactsOf(mine).length ? `<p class="small mute" style="margin:8px 0 0">${esc(p ? p.display_name : 'Партнер')} відреагував(ла) ${reactChips(mine)} на «${esc(mine.text.slice(0, 40))}»</p>` : ''}
     </section>
     ${S.couple ? moodCard() : ''}
     ${nx ? `<button class="card ev" data-act="tab" data-id="cal"><div class="d"><span>${MONS[nx.when.getMonth()]}</span><b>${nx.when.getDate()}</b></div><div style="flex:1"><div style="font-weight:600">${esc(nx.e.title)}</div><div class="small mute">${esc(kindName(nx.e.kind))} · ${whenLabel(nx.when)}</div></div><span class="mute" aria-hidden="true">${I.right.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.2"')}</span></button>`
@@ -483,17 +493,136 @@ function petEditSheet(){
 }
 async function loadPet(){ S.pet = await q(S.sb.from('pets').select('*').eq('couple_id', cid()).maybeSingle()); }
 
-const TABS = [['home','Головна',I.home,viewHome],['photos','Фото',I.photo,viewPhotos],['notes','Нотатки',I.note,viewNotes],['cal','Календар',I.cal,viewCal],['rem','Нагадати',I.bell,viewRem],['intim','18+',I.flame,viewIntim]];
+
+// ───── Списки (покупки й чеклісти) ─────
+const CATS = [
+  ['Овочі й фрукти', /картопл|цибул|морк|помідор|томат|огір|банан|ябл|апельсин|мандарин|лимон|капуст|часник|перец|перц|зелен|кріп|петрушк|ягод|виноград|груш|авокадо|кабач|буряк|гриб|салат|шпинат|ківі|персик|слив/i],
+  ['Молочне й яйця', /молок|сир|кефір|йогурт|масл[оа] верш|вершк|сметан|ряжанк|творог|яйц|моцарел|бринз/i],
+  ['М’ясо й риба', /курк|кури|філе|свинин|ялович|фарш|ковбас|сосиск|риб|лосос|шинк|бекон|індич|креветк|тунець|оселед/i],
+  ['Хліб і випічка', /хліб|батон|булк|лаваш|багет|печив|торт|круасан|тісто/i],
+  ['Бакалія', /рис|гречк|макарон|спагет|борошн|цукор|сіль|олі[яї]|кав[аиу]|чай|круп|вівсян|консерв|соус|кетчуп|майонез|спеці|мед|горіх|пластівц|квасол|оцет/i],
+  ['Напої', /вод[аиу]|сік|соки|пиво|вин[оа]|кола|лимонад|шампанськ|мінерал/i],
+  ['Солодке', /шоколад|цукерк|морозив|зефір|мармелад|вафл|чипс/i],
+  ['Побут і гігієна', /папір|паперов|мил[оа]|шампун|порош|губк|пакет|серветк|зубн|гель|прокладк|дезодор|засіб|рушник|фольг|плівк|батарей|лампочк/i],
+  ['Для котика', /корм|наповнювач|котик|кота|кіт|ласощ/i]
+];
+const catOf = t => (CATS.find(([, re]) => re.test(t)) || ['Інше'])[0];
+const splitItems = txt => txt.split(/[\n,;]+/).map(x => x.replace(/^[\s\-•*·\d.)\]]+/, '').trim()).filter(Boolean).slice(0, 60).map(x => x.slice(0, 120));
+async function loadLists(){
+  const ls = await q(S.sb.from('lists').select('*').eq('couple_id', cid()).order('created_at', { ascending:false }));
+  const ids = ls.map(l => l.id);
+  S.lists = ls; S.items = ids.length ? await q(S.sb.from('list_items').select('*').in('list_id', ids).order('created_at')) : [];
+}
+function viewListsHome(){
+  const L = S.lists.find(l => l.id === S.listOpen);
+  if (L) return viewList(L);
+  const card = l => { const it = S.items.filter(i => i.list_id === l.id), d = it.filter(i => i.done).length;
+    return `<button class="card lcard" data-act="openList" data-id="${esc(l.id)}"><span class="lic">${l.kind === 'shop' ? I.cart : I.checks}</span>
+      <span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.title)}</b><span class="small mute">${it.length ? `${d} з ${it.length}` : 'порожньо'}${l.hidden ? ' · 🔒 лише ти' : ''}</span></span>
+      ${it.length ? `<span class="lprog"><i style="width:${Math.round(d / it.length * 100)}%"></i></span>` : ''}</button>`; };
+  return `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn" style="flex:1" data-act="newList" data-id="shop">${I.cart.replace('<svg','<svg width="18" height="18"')} Покупки</button><button class="btn ghost" style="flex:1" data-act="newList" data-id="check">${I.checks.replace('<svg','<svg width="18" height="18"')} Чекліст</button></div>
+    ${S.lists.length ? `<div class="list">${S.lists.map(card).join('')}</div>` : `<div class="card empty">${I.checks}<div>Створіть список покупок або чекліст: на вихідні, у поїздку, на свято. Відмічайте зроблене — партнер бачить одразу.</div></div>`}
+    <h2 class="ph-h" style="margin-top:22px">Нотатки</h2>${viewNotes()}`;
+}
+function viewList(L){
+  const it = S.items.filter(i => i.list_id === L.id), done = it.filter(i => i.done).length, mine = L.author_id === uid();
+  const row = i => `<div class="li ${i.done ? 'done' : ''}"><button class="chk ${i.done ? 'on' : ''}" data-act="toggleItem" data-id="${esc(i.id)}" aria-label="${i.done ? 'Зняти позначку' : 'Позначити'}">${i.done ? I.check : ''}</button>
+    <span class="lt">${esc(i.text)}</span><span class="who">${i.done && i.done_by ? (i.done_by === uid() ? 'ти' : esc(nameOf(i.done_by))) : (i.added_by !== uid() ? 'додав(ла) ' + esc(nameOf(i.added_by)) : '')}</span>
+    <button class="icon sm" data-act="delItem" data-id="${esc(i.id)}" aria-label="Видалити">✕</button></div>`;
+  let body = '';
+  if (!it.length) body = `<div class="card empty" style="margin-top:12px">Додайте перші пункти. Можна вставити одразу кілька — через кому або з нового рядка.</div>`;
+  else if (L.kind === 'shop'){
+    const todo = it.filter(i => !i.done), groups = {};
+    todo.forEach(i => { (groups[i.category || 'Інше'] = groups[i.category || 'Інше'] || []).push(i); });
+    const order = [...CATS.map(c => c[0]), 'Інше'];
+    body = `<div class="card" style="margin-top:12px">${Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(g => `<div class="lcat">${esc(g)}</div>${groups[g].map(row).join('')}`).join('') || '<p class="mute" style="margin:4px 0">Усе куплено 🎉</p>'}
+      ${done ? `<div class="lcat">Куплено · ${done}</div>${it.filter(i => i.done).map(row).join('')}` : ''}</div>`;
+  } else body = `<div class="card" style="margin-top:12px">${[...it.filter(i => !i.done), ...it.filter(i => i.done)].map(row).join('')}</div>`;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn ghost" style="min-height:38px;padding:0 12px" data-act="openList" data-id="">${I.left.replace('<svg','<svg width="16" height="16"')} Списки</button>
+      <span class="small mute">${done} з ${it.length}${L.hidden ? ' · 🔒 бачиш лише ти' : ''}</span></div>
+    <h2 style="margin:0 0 10px;font-size:24px;overflow-wrap:anywhere">${esc(L.title)}</h2>
+    <form data-form="items" class="row" style="gap:8px"><input name="text" maxlength="2000" placeholder="${L.kind === 'shop' ? 'Хліб, молоко, банани…' : 'Новий пункт'}" autocomplete="off" required><button class="btn" style="flex:none">Додати</button></form>
+    ${body}
+    ${it.length ? `<div class="row" style="gap:8px;margin-top:12px">${done ? `<button class="btn ghost" style="flex:1" data-act="clearDone">Прибрати ${L.kind === 'shop' ? 'куплене' : 'зроблене'}</button><button class="btn ghost" style="flex:1" data-act="resetList">Зняти галочки</button>` : ''}</div>` : ''}
+    ${mine || !L.hidden ? `<button class="btn ghost w danger" style="margin-top:10px" data-act="delList">Видалити список</button>` : ''}`;
+}
+function newListSheet(kind){
+  sheet(`<h2>${kind === 'shop' ? 'Новий список покупок' : 'Новий чекліст'}</h2><form data-form="newList"><input type="hidden" name="kind" value="${kind}">
+    <input name="title" maxlength="80" required placeholder="${kind === 'shop' ? 'Покупки на вихідні' : 'Речі в поїздку'}" autocomplete="off">
+    <label class="row" style="gap:10px;margin:14px 0 4px;align-items:flex-start"><input type="checkbox" name="hidden" style="width:22px;height:22px;flex:none;margin-top:2px"><span><b>Прихований список</b><br><span class="small mute">Бачиш лише ти — для ідей подарунків і сюрпризів.</span></span></label>
+    <label class="small mute" style="display:block;margin-top:12px">Пункти (необов’язково) — через кому або з нового рядка</label>
+    <textarea name="items" rows="4" maxlength="2000" placeholder="${kind === 'shop' ? 'молоко\nхліб\nмандарини' : 'паспорт\nзарядка\nкупальник'}"></textarea>
+    <button class="btn w" style="margin-top:14px">Створити</button></form>`);
+}
+async function addItems(listId, txt){
+  const L = S.lists.find(l => l.id === listId); const arr = splitItems(txt); if (!arr.length) return 0;
+  await q(S.sb.from('list_items').insert(arr.map(t => ({ list_id:listId, text:t, category:L && L.kind === 'shop' ? catOf(t) : '', added_by:uid() }))));
+  await q(S.sb.from('lists').update({ updated_at:new Date().toISOString() }).eq('id', listId));
+  return arr.length;
+}
+
+// ───── Капсули часу ─────
+async function loadCaps(){
+  const [a, b] = await Promise.all([q(S.sb.from('capsules').select('*').eq('couple_id', cid()).order('open_at')), S.sb.rpc('capsule_teasers', { p_couple:cid() })]);
+  if (b.error) throw b.error;
+  S.caps = a; S.capTeasers = b.data || [];
+}
+function capDaysLeft(d){ return dayDiff(today(), parseD(d)); }
+function viewCaps(){
+  const td = ymd(today());
+  const opened = S.caps.filter(c => c.open_at <= td).sort((a, b) => b.open_at.localeCompare(a.open_at));
+  const mineLocked = S.caps.filter(c => c.open_at > td && c.author_id === uid());
+  const locked = [...mineLocked.map(c => ({ ...c, mine:true })), ...S.capTeasers.map(c => ({ ...c, mine:false }))].sort((a, b) => a.open_at.localeCompare(b.open_at));
+  const lockCard = c => { const n = capDaysLeft(c.open_at); return `<div class="card cap locked"><div class="capic">🔒</div><div style="flex:1;min-width:0">
+    <b>${c.mine ? esc(c.title) : `Капсула від ${esc(nameOf(c.author_id))}`}</b><div class="small mute">Відкриється ${esc(fmtD(c.open_at))} · через ${n} ${plural(n, 'день', 'дні', 'днів')}</div>
+    ${c.mine ? `<div class="small mute">Текст бачиш лише ти, ${esc(partner()?.display_name || 'партнер')} — у день відкриття.</div>` : ''}</div>
+    ${c.mine ? `<button class="icon" data-act="delCap" data-id="${esc(c.id)}" aria-label="Видалити">✕</button>` : ''}</div>`; };
+  const openCard = c => `<div class="card cap"><div class="row" style="justify-content:space-between;gap:8px"><b style="overflow-wrap:anywhere">💌 ${esc(c.title)}</b><span class="small mute" style="flex:none">${esc(fmtD(c.open_at))}</span></div>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0">${esc(c.body)}</p><div class="small mute">Від ${esc(nameOf(c.author_id))} · написано ${esc(fmtD(c.created_at.slice(0, 10)))}</div></div>`;
+  return `<button class="btn w" style="margin-bottom:14px" data-act="newCap">💌 Написати лист у майбутнє</button>
+    ${locked.length ? `<h2 class="ph-h">Чекають свого дня</h2><div class="list">${locked.map(lockCard).join('')}</div>` : ''}
+    ${opened.length ? `<h2 class="ph-h" style="margin-top:18px">Відкриті</h2><div class="list">${opened.map(openCard).join('')}</div>` : ''}
+    ${!locked.length && !opened.length ? `<div class="card empty">💌<div>Напишіть лист, який відкриється в майбутньому: на річницю, Новий рік чи просто через рік. До того дня партнер побачить лише замочок.</div></div>` : ''}`;
+}
+function newCapSheet(){
+  const t = today(), d1 = new Date(t); d1.setDate(d1.getDate() + 1);
+  const ny = new Date(t.getFullYear() + 1, 0, 1), yr = new Date(t.getFullYear() + 1, t.getMonth(), t.getDate());
+  let ann = null; if (S.couple && S.couple.start_date){ const s = parseD(S.couple.start_date); ann = new Date(t.getFullYear(), s.getMonth(), s.getDate()); if (ann <= t) ann.setFullYear(ann.getFullYear() + 1); }
+  const quick = [ann && ['На річницю', ann], ['На Новий рік', ny], ['Через рік', yr]].filter(Boolean);
+  sheet(`<h2>Лист у майбутнє</h2><form data-form="cap">
+    <input name="title" maxlength="80" required placeholder="Для нас через рік" autocomplete="off">
+    <textarea name="body" rows="6" maxlength="4000" required placeholder="Що хочеш сказати собі й партнеру в той день?" style="margin-top:10px"></textarea>
+    <label class="small mute" style="display:block;margin-top:10px">Коли відкрити</label>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${quick.map(([l, d]) => `<button type="button" class="btn ghost" style="min-height:34px;padding:0 10px;font-size:13px" data-act="capQuick" data-id="${ymd(d)}">${l}</button>`).join('')}</div>
+    <input name="open_at" id="capDate" type="date" min="${ymd(d1)}" value="${ymd(ann || yr)}" required>
+    <p class="small mute">Після збереження текст не можна змінити — лише видалити. Партнер отримає сповіщення, що капсула є, але без тексту.</p>
+    <button class="btn w" style="margin-top:8px">Закласти капсулу</button></form>`);
+}
+
+// ───── Вкладки-об’єднання ─────
+function viewPlans(){
+  const sub = S.planSub || 'cal';
+  return `<div class="seg" role="tablist"><button class="${sub === 'cal' ? 'on' : ''}" data-act="planSub" data-id="cal">Події</button><button class="${sub === 'rem' ? 'on' : ''}" data-act="planSub" data-id="rem">Нагадування</button></div>${sub === 'cal' ? viewCal() : viewRem()}`;
+}
+function viewMem(){
+  const sub = S.memSub || 'photos';
+  return `<div class="seg" role="tablist"><button class="${sub === 'photos' ? 'on' : ''}" data-act="memSub" data-id="photos">Фото</button><button class="${sub === 'caps' ? 'on' : ''}" data-act="memSub" data-id="caps">Капсули часу</button></div>${sub === 'photos' ? viewPhotos() : viewCaps()}`;
+}
+const TAB_ALIAS = { cal:['plans', 'planSub', 'cal'], rem:['plans', 'planSub', 'rem'], notes:['lists'], photos:['mem', 'memSub', 'photos'] };
+function aliasTab(id){ const a = TAB_ALIAS[id]; if (!a) return id; if (a[1]) S[a[1]] = a[2]; return a[0]; }
+
+const TABS = [['home','Головна',I.home,viewHome],['plans','Плани',I.cal,viewPlans],['lists','Списки',I.checks,viewListsHome],['mem','Спогади',I.photo,viewMem],['intim','18+',I.flame,viewIntim]];
 function viewShell(){
   const t = TABS.find(x => x[0] === S.tab) || TABS[0];
   const head = t[0] === 'home' ? `Ми <span style="color:var(--pink)">♥</span>` : t[1];
   let note = '';
   if (S.preview) note = `<div class="banner">Режим перегляду: сервер не підключено, тож дані не зберігаються й не синхронізуються. <button class="btn ghost" style="min-height:34px;padding:0 10px;font-size:13px;margin-top:6px" data-act="exitPreview">Підключити сервер</button></div>`;
   else if (S.rt !== 'on') note = `<div class="banner info">Синхронізація в реальному часі ${S.rt === 'wait' ? 'підключається…' : 'недоступна — зміни партнера з’являться після оновлення сторінки.'}</div>`;
-  const right = t[0] === 'photos'
+  const isPh = t[0] === 'mem' && (S.memSub || 'photos') === 'photos';
+  const right = isPh
     ? `<label class="btn ghost" for="fileIn" style="padding:0 16px" role="button" tabindex="0">${I.plus.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2.4"')}Додати</label>`
     : `<button class="icon gb" data-act="settings" aria-label="Налаштування">${I.gear}</button>`;
-  const sub = t[0] === 'photos' ? `<div class="sub">${S.photos.length} спільних фото</div>` : '';
+  const sub = isPh ? `<div class="sub">${S.photos.length} спільних фото</div>` : '';
   return `<div class="wrap"><div class="top"><div><h1>${head}</h1>${sub}</div>${right}</div>
     ${note}<main id="view">${t[3]()}</main></div>
     <button class="fab" data-act="pet" aria-label="${S.pet ? 'Улюбленець ' + esc(S.pet.name) : 'Завести улюбленця'} (бета)">${S.pet ? petSvg(S.pet.kind, petColor(S.pet.kind, S.pet.breed), 46) : PAW}<span class="beta">β</span></button>
@@ -721,14 +850,14 @@ async function loadPhotos(){
     res.forEach(r => { if (r.signedUrl) S.urls[r.path] = r.signedUrl; });
   }
 }
-const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow, intim_sessions:loadIntim, intim_places:loadIntim, moods:loadMoods };
+const LOADERS = { pets:loadPet, messages:loadMsgs, notes:loadNotes, events:loadEvents, reminders:loadRems, photos:loadPhotos, couple_members:loadMembers, couples:loadCoupleRow, intim_sessions:loadIntim, intim_places:loadIntim, moods:loadMoods, lists:loadLists, list_items:loadLists, capsules:loadCaps };
 
 async function loadCouple(){
   const mem = await q(S.sb.from('couple_members').select('couple_id').eq('user_id', uid()).maybeSingle());
   if (!mem){ S.couple = null; return; }
   S.couple = { id: mem.couple_id };
   await loadCoupleRow();
-  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos(), loadPet().catch(() => { S.pet = null; }), loadIntim().catch(e => { console.error(e); S.isessions = []; S.iplaces = []; }), loadMoods().catch(e => { console.error(e); S.moods = []; })]);
+  await Promise.all([loadMembers(), loadMsgs(), loadNotes(), loadEvents(), loadRems(), loadPhotos(), loadPet().catch(() => { S.pet = null; }), loadIntim().catch(e => { console.error(e); S.isessions = []; S.iplaces = []; }), loadMoods().catch(e => { console.error(e); S.moods = []; }), loadLists().catch(e => { console.error(e); S.lists = []; S.items = []; }), loadCaps().catch(e => { console.error(e); S.caps = []; S.capTeasers = []; })]);
   subscribe();
 }
 let chan;
@@ -737,7 +866,8 @@ function subscribe(){
   S.rt = 'wait';
   chan = S.sb.channel('couple-' + cid());
   Object.keys(LOADERS).forEach(t => {
-    chan.on('postgres_changes', { event:'*', schema:'public', table:t, filter: t === 'couples' ? `id=eq.${cid()}` : `couple_id=eq.${cid()}` },
+    const flt = t === 'couples' ? `id=eq.${cid()}` : t === 'list_items' ? null : `couple_id=eq.${cid()}`;
+    chan.on('postgres_changes', Object.assign({ event:'*', schema:'public', table:t }, flt ? { filter:flt } : {}),
       run(async () => { await LOADERS[t](); render(); }));
   });
   chan.subscribe(status => { S.rt = status === 'SUBSCRIBED' ? 'on' : (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') ? 'off' : 'wait'; render(); });
@@ -817,6 +947,20 @@ if (NYS && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.body.appendChild(sn);
 }
 const ACT = {
+  moodWeek: () => { S.moodWeek = !S.moodWeek; render(); },
+  planSub: id => { S.planSub = id; render(); },
+  memSub: id => { S.memSub = id; render(); },
+  openList: id => { S.listOpen = id || null; render(); scrollTo(0, 0); },
+  newList: k => { if (guard()) newListSheet(k); },
+  toggleItem: run(async id => { if (!guard()) return; const i = S.items.find(x => x.id === id); if (!i) return; i.done = !i.done; i.done_by = i.done ? uid() : null; render();
+    await q(S.sb.from('list_items').update({ done:i.done, done_by:i.done_by }).eq('id', id)); }),
+  delItem: run(async id => { if (!guard()) return; S.items = S.items.filter(x => x.id !== id); render(); await q(S.sb.from('list_items').delete().eq('id', id)); }),
+  clearDone: run(async () => { if (!guard()) return; const ids = S.items.filter(i => i.list_id === S.listOpen && i.done).map(i => i.id); if (!ids.length) return; await q(S.sb.from('list_items').delete().in('id', ids)); await loadLists(); render(); toast('Прибрано'); }),
+  resetList: run(async () => { if (!guard()) return; await q(S.sb.from('list_items').update({ done:false, done_by:null }).eq('list_id', S.listOpen).eq('done', true)); await loadLists(); render(); toast('Галочки знято'); }),
+  delList: () => ask('Видалити список з усіма пунктами?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('lists').delete().eq('id', S.listOpen)); S.listOpen = null; await loadLists(); render(); }),
+  newCap: () => { if (guard()) newCapSheet(); },
+  capQuick: d => { const el = $('#capDate'); if (el) el.value = d; },
+  delCap: id => ask('Видалити капсулу? Її не можна буде відновити.', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('capsules').delete().eq('id', id)); await loadCaps(); render(); }),
   chat: () => { S.msgPick = null; sheetChat(); },
   msgPick: id => { S.msgPick = S.msgPick === id ? null : id; sheetChat(); },
   replyTo: id => { S.replyTo = id || null; if (id && $('#ovl').innerHTML) closeSheet(); render(); if (id) setTimeout(() => $('[data-form=msg] [name=text]')?.focus(), 50); },
@@ -836,7 +980,7 @@ const ACT = {
   intimManual: () => { if (guard()) intimManualSheet(); },
   placeToggle: run(async id => { if (!guard()) return; const p = S.iplaces.find(x => x.id === id); await q(S.sb.from('intim_places').update({ status: p.status === 'done' ? 'wish' : 'done' }).eq('id', id)); await loadIntim(); render(); }),
   placeDel: id => ask('Видалити місце зі списку?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('intim_places').delete().eq('id', id)); await loadIntim(); render(); }),
-  tab: id => { if (id !== 'intim') S.intimOpen = false; S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
+  tab: id => { id = aliasTab(id); if (id !== 'intim') S.intimOpen = false; if (id !== 'lists') S.listOpen = null; S.tab = id; if (id !== 'cal') S.calSel = null; render(); scrollTo(0, 0); },
   settings: () => settingsSheet(),
   close: closeSheet,
   closeOv: (id, el, e) => { if (e.target === el) closeSheet(); },
@@ -891,6 +1035,14 @@ const ACT = {
   delRem: id => ask('Видалити нагадування?', 'Видалити', async () => { if (!guard()) return; await q(S.sb.from('reminders').delete().eq('id', id)); await loadRems(); render(); })
 };
 const FORM = {
+  newList: async d => { if (!guard()) return; const title = d.title.trim(); if (!title) return;
+    const r = await q(S.sb.from('lists').insert({ couple_id:cid(), author_id:uid(), title, kind:d.kind === 'check' ? 'check' : 'shop', hidden:!!d.hidden }).select('*').single());
+    if (d.items && d.items.trim()){ S.lists.unshift(r); await addItems(r.id, d.items); }
+    closeSheet(); await loadLists(); S.tab = 'lists'; S.listOpen = r.id; render(); toast(d.hidden ? 'Прихований список створено 🔒' : 'Список створено'); },
+  items: async (d, f) => { if (!guard() || !S.listOpen) return; const n = await addItems(S.listOpen, d.text); f.reset(); await loadLists(); render(); setTimeout(() => $('[data-form=items] [name=text]')?.focus(), 30); if (n > 1) toast(`Додано ${n} пунктів`); },
+  cap: async d => { if (!guard()) return; const t = d.title.trim(), b = d.body.trim(); if (!t || !b) return;
+    if (!(d.open_at > ymd(today()))) return toast('Оберіть дату в майбутньому');
+    await q(S.sb.from('capsules').insert({ couple_id:cid(), author_id:uid(), title:t, body:b, open_at:d.open_at })); closeSheet(); await loadCaps(); render(); toast('Капсулу закладено 💌'); },
   moodNote: async d => { if (!guard()) return; const my = S.moods.find(m => m.author_id === uid() && m.day === ymd(today())); if (!my) return; await q(S.sb.from('moods').update({ note:d.note.trim().slice(0, 120) }).eq('id', my.id)); document.activeElement?.blur(); await loadMoods(); render(); toast('Збережено'); },
   place: async (d, f) => { if (!guard()) return; const name = d.name.trim(); if (!name) return; await q(S.sb.from('intim_places').insert({ couple_id:cid(), author_id:uid(), name, status:d.status === 'done' ? 'done' : 'wish' })); f.reset(); await loadIntim(); render(); toast('Місце додано'); },
   intimManual: async d => {
@@ -967,7 +1119,7 @@ try {
   const inv = sp.get('invite') || (location.hash.match(/^#invite-([A-Za-z0-9]{6})$/) || [])[1];
   if (inv){ LS.set('mi_invite', inv.toUpperCase()); S.pairMode = 'join'; history.replaceState(null, '', location.pathname); }
 } catch(e){}
-const goTab = t => { if (t === 'pet'){ S.openPet = true; if (!S.loading && S.couple){ S.openPet = false; petSheet(); } return; } if (TABS.some(x => x[0] === t)){ S.tab = t; if (!S.loading) render(); } };
+const goTab = t => { t = aliasTab(t); if (t === 'pet'){ S.openPet = true; if (!S.loading && S.couple){ S.openPet = false; petSheet(); } return; } if (TABS.some(x => x[0] === t)){ S.tab = t; if (!S.loading) render(); } };
 goTab(location.hash.slice(1));
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.register('sw.js').catch(() => {});
