@@ -8,7 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 //  {kind:'morning'} + x-push-secret            — ранкове повідомлення (pg_cron)
 // Токен бота — секрет TELEGRAM_BOT_TOKEN у Supabase → Edge Functions → Secrets.
 
-const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+const TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim().replace(/^["']|["']$/g, "").replace(/^bot/i, "").trim();
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const APP = "https://bugsbuuny111-arch.github.io/Test1/";
 const TZ = "Europe/Kyiv";
@@ -376,7 +376,7 @@ Deno.serve(async (req) => {
         { command: "mood", description: "Настрій дня" }, { command: "cat", description: "Котик" }, { command: "list", description: "Списки" }, { command: "msg", description: "Написати партнеру" },
       ] });
       await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Ми ❤️", web_app: { url: APP } } });
-      return json({ webhook: a.ok, bot: await username() });
+      return json({ webhook: a.ok, bot: await username(), error: a.ok ? undefined : a.description, token_format_ok: /^\d{6,}:[\w-]{30,}$/.test(TOKEN) });
     }
 
     const hdr = req.headers.get("x-telegram-bot-api-secret-token");

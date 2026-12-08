@@ -11,7 +11,7 @@ import webpush from "npm:web-push@3.6.7";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const TG_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+const TG_TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim().replace(/^["']|["']$/g, "").replace(/^bot/i, "").trim();
 const APP = "https://bugsbuuny111-arch.github.io/Test1/";
 
 const cors = {
