@@ -255,7 +255,7 @@ async function onMessage(m: any) {
   }
   const c = await ctxFor(chat);
   if (!c) {
-    return show(chat, "Привіт! Я бот застосунку «Ми ❤️».\n\nЩоб я вас упізнав, відкрийте застосунок → ⚙️ → <b>«Підключити Telegram»</b>.", kb([[app()]]));
+    return show(chat, "🐾 <b>Вітаю в «Ми ❤️»!</b>\nЦе ваш затишний простір на двох: повідомлення, настрій, календар, спогади й спільний котик.\n\nНатисніть <b>«Відкрити»</b>, щоб увійти. А щоб сюди приходили сповіщення, у застосунку відкрийте ⚙️ → <b>«Підключити Telegram»</b>.", kb([[app("Відкрити")]]));
   }
   const cmd = text.startsWith("/") ? text.split(/[\s@]/)[0].toLowerCase() : "";
   if (cmd) {
@@ -375,7 +375,11 @@ Deno.serve(async (req) => {
         { command: "menu", description: "Меню" }, { command: "days", description: "Скільки днів разом" }, { command: "today", description: "Що сьогодні" },
         { command: "mood", description: "Настрій дня" }, { command: "cat", description: "Котик" }, { command: "list", description: "Списки" }, { command: "msg", description: "Написати партнеру" },
       ] });
-      await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Ми ❤️", web_app: { url: APP } } });
+      await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Відкрити", web_app: { url: APP } } });
+      // Імʼя й описи, які Telegram показує в профілі бота та на порожньому чаті
+      await tg("setMyName", { name: "Ми ❤️" });
+      await tg("setMyShortDescription", { short_description: "Затишний простір для вас двох: повідомлення, настрій, спогади й котик 🐾" });
+      await tg("setMyDescription", { description: "🐾 Вітаю в «Ми ❤️»!\n\nЦе ваш затишний простір на двох: повідомлення, настрій дня, календар, нагадування, списки, спогади й спільний котик.\n\nНатисніть «Почати», а потім «Відкрити»." });
       return json({ webhook: a.ok, bot: await username(), error: a.ok ? undefined : a.description, token_format_ok: /^\d{6,}:[\w-]{30,}$/.test(TOKEN) });
     }
 
