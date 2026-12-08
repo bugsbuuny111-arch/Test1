@@ -201,6 +201,7 @@ a.ev,button.ev{width:100%;text-align:left;color:inherit;text-decoration:none;cur
 <div id="app"><div class="splash"><div><div class="logo">Ми <span style="color:var(--pink)">♥</span></div><p class="mute">Завантаження…</p></div></div></div>
 <div id="ovl"></div>
 <div id="toast" role="status"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -810,11 +811,12 @@ function settingsSheet(){
         <div class="code">${esc(S.couple?.invite_code || '——————')}</div>
         ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
     <label class="f">Сповіщення на цьому телефоні</label><div id="pushBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
+    <label class="f">Telegram-бот</label><div id="tgBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
     ${homeSettingsHtml()}
     <p class="small" style="margin:14px 0 0">${S.couple?.key_check ? (S.pkey ? '🔒 Фото зашифровані, ключ є на цьому телефоні' : '🔒 Фото зашифровані, на цьому телефоні немає ключа') : '🔓 Фото ще не зашифровані'}</p>
     <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
     ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
-  refreshPush();
+  refreshPush(); refreshTg();
 }
 
 // ───── Push-сповіщення ─────
@@ -1101,6 +1103,38 @@ async function afterAuth(noAsk){
   else if (!noAsk) maybeAskMood();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.loading && S.user) setTimeout(maybeAskMood, 400); });
+// ───── Telegram: мінізастосунок і привʼязка бота ─────
+const TGA = window.Telegram?.WebApp?.initData ? window.Telegram.WebApp : null;   // відкрито всередині Telegram
+if (TGA){ try { TGA.ready(); TGA.expand(); TGA.setHeaderColor('#07050a'); TGA.setBackgroundColor('#07050a'); } catch(e){} }
+const tgFn = async (body, auth) => {
+  const h = { 'Content-Type':'application/json', apikey:S.cfg.key };
+  if (auth){ const { data } = await S.sb.auth.getSession(); h.Authorization = 'Bearer ' + data.session.access_token; }
+  const r = await fetch(`${S.cfg.url}/functions/v1/tg`, { method:'POST', headers:h, body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+};
+// Вхід без пароля: Telegram підтверджує, хто відкрив мінізастосунок, бот знаходить привʼязаний акаунт
+async function tgLogin(){
+  try {
+    const j = await tgFn({ kind:'webapp_login', initData:TGA.initData });
+    if (!j.token_hash) return null;
+    const { data, error } = await S.sb.auth.verifyOtp({ token_hash:j.token_hash, type:'magiclink' });
+    if (error) throw error;
+    return data.user || null;
+  } catch(e){ console.error(e); return null; }
+}
+async function refreshTg(){
+  const box = $('#tgBox'); if (!box) return;
+  let h;
+  if (S.preview || !S.user) h = '<span class="small mute">Бот запрацює після підключення сервера.</span>';
+  else {
+    const { data } = await S.sb.from('tg_links').select('username').eq('user_id', S.user.id).maybeSingle();
+    h = data
+      ? `<div class="small" style="margin-bottom:10px"><span class="dot ok"></span>Підключено${data.username ? ' (@' + esc(data.username) + ')' : ''}: сповіщення, котик, настрій і списки в чаті з ботом</div><button class="btn ghost w" data-act="tgUnlink">Відключити Telegram</button>`
+      : `<div class="small mute" style="margin-bottom:10px">Сповіщення й швидкі дії в Telegram, а застосунок відкривається прямо в ньому — без пароля.</div><button class="btn w" data-act="tgLink">Підключити Telegram</button>`;
+  }
+  if ($('#tgBox')) $('#tgBox').innerHTML = h;
+}
+
 async function initSb(){
   S.loading = true; S.err = null; render();
   if (!window.supabase){ S.loading = false; S.err = 'Не вдалося завантажити бібліотеку Supabase. Перевірте інтернет.'; render(); return; }
@@ -1109,6 +1143,7 @@ async function initSb(){
     const { data, error } = await S.sb.auth.getSession();
     if (error) throw error;
     S.user = data.session?.user || null;
+    if (!S.user && TGA?.initData) S.user = await tgLogin();
     S.sb.auth.onAuthStateChange((ev, s) => { const u = s?.user || null; if ((u?.id) !== (S.user?.id)){ S.user = u; afterAuth(); } else S.user = u; });
   } catch(e){ S.loading = false; S.err = errMsg(e); render(); return; }
   await afterAuth();
@@ -1297,6 +1332,14 @@ const ACT = {
     if (sub){ await q(S.sb.rpc('remove_push_subscription', { p_endpoint:sub.endpoint })); await sub.unsubscribe(); }
     toast('Сповіщення вимкнено'); refreshPush();
   }),
+  tgLink: run(async () => {
+    if (!guard()) return;
+    const w = TGA ? null : window.open('', '_blank');     // вікно відкриваємо одразу, інакше браузер заблокує
+    let j; try { j = await tgFn({ kind:'link' }, true); } catch(e){ if (w) w.close(); throw e; }
+    if (TGA) TGA.openTelegramLink(j.url); else if (w) w.location = j.url; else location.href = j.url;
+    toast('Натисніть «Start» у Telegram — і бот підключиться', 4500);
+  }),
+  tgUnlink: () => ask('Відключити Telegram? Бот перестане надсилати сповіщення.', 'Відключити', async () => { await q(S.sb.from('tg_links').delete().eq('user_id', S.user.id)); toast('Telegram відключено'); refreshTg(); }),
   pushTest: run(async () => {
     const { data } = await S.sb.auth.getSession();
     const r = await fetch(`${S.cfg.url}/functions/v1/push`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:S.cfg.key, Authorization:'Bearer ' + data.session.access_token }, body:JSON.stringify({ kind:'test' }) });
