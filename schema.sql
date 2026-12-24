@@ -230,3 +230,8 @@ alter table public.photos add column if not exists adult boolean not null defaul
 
 -- Зашифровані фото вантажаться як application/octet-stream
 update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','image/heif','image/gif','application/octet-stream'] where id = 'photos';
+
+-- ── API-ключі для Muse (асистент від Meta) ──
+-- api_keys(id, couple_id, user_id, name, prefix, key_hash sha256, created_at, last_used_at); RLS: власник бачить свої.
+-- RPC create_api_key(p_name) → повертає ключ 'mi_…' один раз (зберігається лише хеш); revoke_api_key(p_id).
+-- Edge function muse-api (verify_jwt=false, Bearer mi_…): lists, items, reminders, events, notes, moods, messages. Документація: muse.md

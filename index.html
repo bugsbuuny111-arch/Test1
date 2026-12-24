@@ -122,8 +122,8 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 .hinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.htitle{font-weight:700;font-size:16px;line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.hchip{font:inherit;font-size:12.5px;color:var(--ink,#fff);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .udot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px #1a0710}
-.hmood{flex:none;display:flex;flex-direction:column;gap:6px;align-self:center;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.hm{display:flex;flex-direction:column;align-items:center;min-width:50px;padding:5px 4px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.hmood{flex:none;display:flex;flex-direction:column;gap:6px;align-self:center;height:auto;min-height:0;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.hm{flex:none;justify-content:center;display:flex;flex-direction:column;align-items:center;min-width:50px;padding:5px 4px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
 .hm b{font-size:24px;line-height:1.1}.hm small{font-size:10.5px;color:var(--mute);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm.empty b{font-size:20px;opacity:.6}.hm.pulse{border-color:var(--pink);animation:hmp 1.6s ease-in-out infinite}@keyframes hmp{50%{box-shadow:0 0 0 4px rgba(255,92,138,.25)}}
 .hnote{width:100%;margin-top:10px;font-size:13px;color:var(--mute);overflow-wrap:anywhere;text-align:left}
@@ -452,6 +452,30 @@ function maybeAskMood(){
   if (S.moods.some(m => m.author_id === uid() && m.day === td)) return;
   LS.set('mi-moodask-' + td, 1); moodAskSheet(true);
 }
+const MUSE_API = DEFAULT_CFG.url + '/functions/v1/muse-api';
+const MUSE_DOC = 'https://bugsbuuny111-arch.github.io/Test1/muse.md';
+async function loadKeys(){ S.apiKeys = S.preview ? [] : await q(S.sb.from('api_keys').select('id,name,prefix,created_at,last_used_at').order('created_at')); }
+function museHtml(){
+  if (!S.couple || S.preview) return '';
+  const ks = S.apiKeys;
+  return `<div class="card" id="museSet" style="margin-top:12px;padding:14px"><b>🤖 Muse (ШІ від Meta)</b>
+    <div class="small mute" style="margin:2px 0 8px">Ключ дає Muse доступ від твого імені: списки, нагадування, події, нотатки, настрій і повідомлення. Фото та 18+ — ні.</div>
+    ${ks == null ? `<button class="linkb" data-act="museLoad">Показати ключі</button>` : `${ks.map(k => `<div class="hset"><span>${esc(k.name)} · <code>${esc(k.prefix)}…</code><br><small class="mute">${k.last_used_at ? 'використано ' + esc(fmtDT(k.last_used_at)) : 'ще не використовувався'}</small></span><button class="linkb" style="color:var(--pink)" data-act="museRevoke" data-id="${esc(k.id)}">Відкликати</button></div>`).join('')}
+      ${ks.length < 5 ? `<button class="btn ghost w" style="margin-top:8px" data-act="museNew">＋ Створити ключ для Muse</button>` : ''}`}</div>`;
+}
+function museKeySheet(key){
+  const prompt = `Підключи мій застосунок «Ми ❤️». Прочитай інструкцію: ${MUSE_DOC} і використовуй мій ключ з облікових даних MI_API_KEY як Bearer token.`;
+  sheet(`<h2>Ключ для Muse</h2>
+    <p class="small" style="margin:6px 0 0;color:var(--pink)">Скопіюй зараз — повністю ключ більше не покажеться.</p>
+    <div class="quote" style="margin-top:10px;word-break:break-all;white-space:normal;overflow:visible;font-family:ui-monospace,monospace;font-size:13px">${esc(key)}</div>
+    <button class="btn w" style="margin-top:10px" data-act="museCopy" data-id="${esc(key)}">Скопіювати ключ</button>
+    <h3 style="font-size:16px;margin:16px 0 6px">Як підключити</h3>
+    <ol class="small" style="margin:0;padding-left:18px;line-height:1.6"><li>У Muse: Налаштування → Конектори → додати свій (custom).</li><li>Збережи ключ як облікові дані з назвою <b>MI_API_KEY</b>.</li><li>Надішли Muse це повідомлення:</li></ol>
+    <div class="quote" style="margin-top:8px;font-size:13px;white-space:normal;overflow:visible">${esc(prompt)}</div>
+    <button class="btn ghost w" style="margin-top:10px" data-act="museCopy" data-id="${esc(prompt)}">Скопіювати повідомлення</button>
+    <p class="small mute" style="margin:12px 0 0">Не надсилай ключ у звичайних чатах. Якщо він десь засвітився — відклич його в налаштуваннях і створи новий.</p>`);
+}
+
 function homeSettingsHtml(){
   const c = homeCfg(), name = k => HOME_BLOCKS.find(b => b[0] === k)[1];
   return `<div class="card" id="homeSet" style="margin-top:12px;padding:14px"><b>Блоки на головній</b><div class="small mute" style="margin-bottom:6px">Лише на цьому телефоні</div>
@@ -811,6 +835,7 @@ function settingsSheet(){
         ${S.couple ? `<div class="small mute" style="overflow-wrap:anywhere;margin-bottom:10px">${esc(link)}</div><button class="btn w" data-act="copyInvite">Скопіювати посилання</button>` : ''}</div>`}
     <label class="f">Сповіщення на цьому телефоні</label><div id="pushBox" class="card" style="padding:14px"><span class="small mute">Перевіряю…</span></div>
     ${homeSettingsHtml()}
+    ${museHtml()}
     <p class="small" style="margin:14px 0 0">${S.couple?.key_check ? (S.pkey ? '🔒 Фото зашифровані, ключ є на цьому телефоні' : '🔒 Фото зашифровані, на цьому телефоні немає ключа') : '🔓 Фото ще не зашифровані'}</p>
     <p class="small" style="margin:14px 0"><span class="dot ${S.rt === 'on' ? 'ok' : ''}"></span>${S.preview ? 'Сервер не підключено' : S.rt === 'on' ? 'Синхронізація активна' : 'Синхронізація в реальному часі недоступна'}${S.cfg ? ` · ${esc(hostOf(S.cfg.url))}` : ''}</p>
     ${S.preview ? '<button class="btn w" data-act="exitPreview">Підключити сервер</button>' : `<button class="btn ghost w" data-act="signOut">Вийти з акаунта</button><button class="btn danger w" style="margin-top:10px" data-act="changeServer">Змінити сервер</button>`}`);
@@ -1250,6 +1275,10 @@ const ACT = {
   moodSel: k => { S.moodSel = k; document.querySelectorAll('[data-act=moodSel]').forEach(b => { const on = b.dataset.id === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); const sb = $('#moodSave'); if (sb) sb.disabled = false; },
   homeTog: k => { const c = homeCfg(); c.off = c.off.includes(k) ? c.off.filter(x => x !== k) : [...c.off, k]; LS.set('mi-home', c); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
   homeMv: v => { const [k, d] = v.split('|'), c = homeCfg(), i = c.order.indexOf(k), j = i + Number(d); if (j < 0 || j >= c.order.length) return; [c.order[i], c.order[j]] = [c.order[j], c.order[i]]; LS.set('mi-home', c); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
+  museLoad: run(async () => { await loadKeys(); const m = $('#museSet'); if (m) m.outerHTML = museHtml(); }),
+  museNew: run(async () => { if (!guard()) return; const { data, error } = await S.sb.rpc('create_api_key', { p_name:'Muse' }); if (error) throw error; await loadKeys(); museKeySheet(data); }),
+  museCopy: run(async v => { await navigator.clipboard.writeText(v); toast('Скопійовано'); }),
+  museRevoke: id => ask('Відкликати ключ? Muse одразу втратить доступ.', 'Відкликати', run(async () => { const { error } = await S.sb.rpc('revoke_api_key', { p_id:id }); if (error) throw error; await loadKeys(); settingsSheet(); toast('Ключ відкликано'); })),
   homeReset: () => { LS.del('mi-home'); render(); const hs = $('#homeSet'); if (hs) hs.outerHTML = homeSettingsHtml(); },
   close: closeSheet,
   closeOv: (id, el, e) => { if (e.target === el) closeSheet(); },
